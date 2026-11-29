@@ -1,0 +1,45 @@
+// Small interface symbols share the same optical size and stroke weight.
+const iconPaths = {
+  studio: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16m0-9h12"/>',
+  budget: '<path d="M5 3.5h14v17l-3-1.7-4 1.7-4-1.7L5 20.5zM8.5 8h7m-7 4h7m-7 4H12"/>',
+  book: '<path d="M3 5.5c3-.8 6.2-.3 9 1.4 2.8-1.7 6-2.2 9-1.4v13c-3-.8-6.2-.3-9 1.5-2.8-1.8-6-2.3-9-1.5zm9 1.4v13"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  pin: '<path d="M18.5 10c0 4.5-6.5 10-6.5 10s-6.5-5.5-6.5-10a6.5 6.5 0 0 1 13 0z"/><circle cx="12" cy="10" r="2"/>',
+  save: '<path d="M4.5 4.5h12.8l2.2 2.4v12.6h-15zM8 4.5V10h8V4.5M8 19.5v-6h8v6"/>',
+  area: '<path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M9 15l6-6m-4 0h4v4"/>',
+  rooms: '<path d="M3.5 4.5h17v15h-17zm7 0v9m0 3v3m0-10H16m3 0h1.5m-17 4H8"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3" y="5" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="3" y="17" width="2" height="2"/>',
+  wallet: '<path d="M19.5 8V5H6a2.5 2.5 0 0 0 0 5h14v9H6a2.5 2.5 0 0 1-2.5-2.5v-9M20 13h-4.5v3H20"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  grid: '<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  wall: '<path d="M3 5h18v14H3zM3 10h18M3 14.5h18M9 5v5m6 0v4.5M9 14.5V19"/>',
+  roller: '<rect x="3" y="4" width="14" height="6" rx="1.5"/><path d="M17 7h3v5l-9 2v3"/><rect x="9.5" y="17" width="3" height="4" rx=".7"/>',
+  tiles: '<path d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/>',
+  panels: '<path d="M4 4h16v16H4zM9.3 4v16m5.4-16v16M4 11h5.3m0 3.5h5.4m0-6H20"/>',
+  door: '<path d="M4 20h16M6 20V4h12v16M9 20V7l6 1v12m-2.5-7h.2"/>',
+  blueprint: '<path d="M5 4h14v16H5zM5 12h8m-2-8v5m3 3h5m-6 0v8"/>',
+  pointer: '<path d="m5 3.5 13 9-6.4 1.1-3.3 6.1z"/>',
+  hand: '<path d="M7.5 12V7a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-4.5a1.5 1.5 0 0 1 3 0V12 9a1.5 1.5 0 0 1 3 0v5c0 4-2 6.5-6.5 6.5-2.7 0-4.3-.8-6-3l-3-4a1.6 1.6 0 0 1 2.4-2z"/>',
+  polygon: '<path d="m6 6 11-2 3 12-12 4z"/><rect x="4" y="4" width="3.5" height="3.5"/><rect x="15.5" y="2" width="3.5" height="3.5"/><rect x="18" y="14.5" width="3.5" height="3.5"/><rect x="6" y="18" width="3.5" height="3.5"/>',
+  ruler: '<path d="m3.5 15.5 12-12 5 5-12 12zm4-3.8 2 2m.9-5 2 2m1.2-5 2 2"/>',
+  count: '<circle cx="7" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
+  expand: '<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>',
+  fit: '<path d="M8 3.5H4v4m12-4h4v4M4 16.5v4h4m12-4v4h-4"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  check: '<path d="m4.5 12 4.7 4.7L19.5 6.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/>',
+  tune: '<path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  calculator: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 4h1m3 0h1m3 0h.1m-8 4h1m3 0h1m3 0h.1"/>',
+  print: '<path d="M7 8V4h10v4M7 17H4V9h16v8h-3M7 14h10v6H7zm10-3h.1"/>',
+  export: '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+  upload: '<path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/>',
+  cross: '<path d="m6 6 12 12m0-12L6 18"/>',
+  file: '<path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h5"/>',
+  eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  trash: '<path d="M4 7h16m-13 0 .8 13h8.4L17 7M9 7V4h6v3m-5 3v7m4-7v7"/>',
+  folder: '<path d="M3.5 6a1 1 0 0 1 1-1h5l2 2H20v12H3.5z"/>',
+  flag: '<path d="M5 21V4m0 1c5-4 9 4 14 0v9c-5 4-9-4-14 0"/>'
+};
+function icon(name) {
+  return '<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + (iconPaths[name] || '') + '</svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(slot => { slot.outerHTML = icon(slot.dataset.icon); });

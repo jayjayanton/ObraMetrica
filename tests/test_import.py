@@ -1,4 +1,5 @@
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import ezdxf, fitz
@@ -18,6 +19,34 @@ def make_sample(path):
     m.add_line((0,0),(8,0),dxfattribs={'layer':'A-MUROS'})
     d.layouts.new('Planta alta')
     d.saveas(path)
+
+class PageAssets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.paths = set()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        source = attrs.get('href') if tag == 'link' else attrs.get('src')
+        if source and tag in ('script', 'link', 'img'):
+            self.paths.add(source)
+
+
+class TestWorkspace(unittest.TestCase):
+    def test_local_server_serves_assets_linked_from_home(self):
+        client = TestClient(app)
+        page = client.get('/')
+        self.assertEqual(page.status_code, 200)
+        assets = PageAssets()
+        assets.feed(page.text)
+        self.assertTrue(assets.paths)
+        for path in assets.paths:
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.content)
+                self.assertNotIn('text/html', response.headers['content-type'])
+
 
 class TestImport(unittest.TestCase):
     def setUp(self):
