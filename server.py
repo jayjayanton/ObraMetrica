@@ -4,6 +4,7 @@ import base64, math, os, shutil, subprocess, tempfile
 from collections import Counter
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import ezdxf
 from ezdxf import path as ezpath
 from ezdxf.addons import odafc
@@ -12,6 +13,7 @@ import fitz
 
 ROOT=Path(__file__).parent
 app=FastAPI(title='ObraMétrica',version='0.1.0')
+app.mount('/assets', StaticFiles(directory=ROOT/'static'/'assets'), name='assets')
 MAX_BYTES=35*1024*1024
 MAX_SHAPES=25000
 MAX_ROOMS=500
