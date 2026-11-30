@@ -1,0 +1,5 @@
+# Own-plan material preview
+
+The original estimator and example remain available. The **Trabaja con tus propios planos** navigation opens `static/own-plans/index.html`. Import a previously processed ObraMétrica review-project JSON (up to 5 MiB). Confirm scale and review a room, then calculate flooring, wall tile, paint or skirting. All processing in this fallback stays in the browser. Approval and simple local topology checks are not independent certification. The geometry is read-only; use the CAD review engine for splits, merges and boundary corrections. Estimates are session-local; export the material CSV before leaving. No actual drawing or private model is published.
+
+The full automatic DXF review API and material calculator are committed in the private ML repository. The hosted service creation was blocked by missing Render GitHub repository access; no nonworking upload endpoint is linked. Once the service is live and tested, add its URL to this navigation. The original manual estimator is unchanged.

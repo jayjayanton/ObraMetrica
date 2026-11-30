@@ -388,3 +388,8 @@ dialog::backdrop { background: #162024a6; }
   tr { break-inside: avoid; }
   .budget-foot { justify-content: flex-end; }
 }
+
+/* Independent own-plan workspace; preserve the original navigation and estimator. */
+.main-nav .own-plans-nav{display:flex;align-items:center;justify-content:center;align-self:stretch;padding:0 .85rem;font-size:.84rem;font-weight:620;line-height:1.2;color:#f2c7ab;text-decoration:none;max-width:11rem;text-align:center;white-space:normal;border-left:1px solid #ffffff20}.main-nav .own-plans-nav:hover{background:#ffffff0b;color:white}.main-nav .own-plans-nav:focus-visible{outline-offset:-4px}
+@media(max-width:1100px){.mast-inner{gap:.7rem}.main-nav .own-plans-nav{padding:.4rem .6rem;max-width:9rem}}
+@media(max-width:720px){.main-nav{display:grid;grid-template-columns:auto 1fr auto;gap:.12rem}.main-nav .own-plans-nav{grid-column:1/-1;max-width:none;border-left:0;border-top:1px solid #ffffff20;min-height:2.65rem;justify-content:center;text-align:center}}
