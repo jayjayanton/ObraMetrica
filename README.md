@@ -43,3 +43,7 @@ La muestra DXF sintética generada por las pruebas en `tests/` permite reproduci
 ## Demo web
 
 El frontend estático puede publicarse desde la rama `main` (raíz) con GitHub Pages. La demo no requiere servidor; la importación de DXF/PDF y DWG completo requiere ejecutar el backend local. Los precios son ilustrativos.
+
+## Experimental hybrid measurement workspace
+
+The new CAD/CNN room review interface is version-controlled in [review/](review/README.md). It supports layer-aware preprocessing, automatic room candidates and interactive boundary corrections through the private local review API. This prototype does not replace the live GitHub Pages application; production API hosting and independent validation remain pending.
