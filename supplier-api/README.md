@@ -1,0 +1,7 @@
+# Standalone URL importer
+
+This service isolates product metadata retrieval from the private CAD/CNN backend. It uses the existing JSON-LD extractor and fixed, operator-authorized feed/page configuration. No external product site is enabled by default. The owner-controlled synthetic demo page is explicitly authorized for testing only. Demo quotes are labeled as such and are not purchases or real prices.
+
+Render free preview: `pip install -r supplier-api/requirements.txt`; start `uvicorn app:app --app-dir supplier-api --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 8 --no-access-log`. Demo environment: `OBRA_PRODUCT_IMPORT_AUTHORIZED=1`, `OBRA_PRODUCT_IMPORT_ORIGIN=https://jayjayanton.github.io`, `OBRA_PRODUCT_IMPORT_PATH_PREFIX=/ObraMetrica/static/own-plans/demo-products/`. Set a real supplier origin/path or authorized feed only after permission for retrieval and use is established. No secret belongs in Git. CORS is limited to the existing Pages origin; CORS is not authentication. Requests and output are bounded and rate-limited by the extraction module. The public service never receives room geometry; calculations remain in the browser. A blocked or incomplete page falls back to manual confirmation. Do not use this as a general-purpose URL proxy. No Selenium, NLP, database, model or customer files are required.
+
+Tests: `cd supplier-api && python -m unittest test_product_import test_app`. These mock upstream retrieval; hosted smoke tests separately verify actual network retrieval of the synthetic demo.
