@@ -1,16 +1,120 @@
-/* Quantity takeoff from approved room geometry. No inferred wall heights/openings. */
-(function(root){'use strict';
-const number=(v,name,min=0,max=1e7)=>{if(v===''||v===null||v===undefined||typeof v==='boolean')throw Error('Enter '+name+'.');let n=Number(v);if(!Number.isFinite(n)||n<min||n>max)throw Error('Invalid '+name+'.');return n};
-function measure(g){if(g?.type!=='Polygon'||!Array.isArray(g.coordinates)||!g.coordinates.length)throw Error('Expected reviewed polygon.');let area=0,perimeter=0;g.coordinates.forEach((ring,i)=>{if(ring.length<4)throw Error('Invalid ring.');let a=0,p=0,x0=ring[0][0],y0=ring[0][1];for(let j=0;j<ring.length-1;j++){let [x,y]=ring[j],[u,v]=ring[j+1];if(![x,y,u,v].every(Number.isFinite))throw Error('Invalid coordinates.');a+=(x-x0)*(v-y0)-(u-x0)*(y-y0);p+=Math.hypot(u-x,v-y)}if(ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])throw Error('Open polygon.');area+=(i?-1:1)*Math.abs(a)/2;perimeter+=p});if(!Number.isFinite(area)||area<=0||!Number.isFinite(perimeter))throw Error('Invalid geometry.');return {area,perimeter}}
-function calculate(room,scale,opts){if(!scale||!room?.reviewed)throw Error('Confirm scale and approve this space first.');let {area,perimeter}=measure(room.geometry),kind=opts.kind,waste=number(opts.waste,'waste (%)',0,100),net=0,raw=0,unit='m²',basis='',detail={};
-if(kind==='floor'){net=area;raw=net;basis='Reviewed net floor area (holes excluded)';}
-else {let length=number(opts.length,'confirmed length of applicable wall faces',.001,perimeter+1e-6);detail.wall_length_m=length;
-if(kind==='skirting'){let gaps=number(opts.gaps,'confirmed opening/excluded length',0,length);net=length-gaps;raw=net;unit='m';detail.excluded_length_m=gaps;basis='Confirmed wall-face length less door gaps / exclusions';}
-else if(kind==='wall_tile'||kind==='paint'){let height=number(opts.height,'confirmed finish height (m)',.001,100),gross=length*height,deduct=number(opts.deduct,'confirmed opening/excluded area (m²)',0,gross);net=gross-deduct;detail.height_m=height;detail.excluded_area_m2=deduct;raw=net;basis='Wall-face length × finish height − confirmed opening/excluded area';if(kind==='paint'){let coats=number(opts.coats,'number of coats',1,20);if(!Number.isInteger(coats))throw Error('Coats must be a whole number.');let coverage=number(opts.coverage,'coverage (m²/L per coat)',.001,1000);raw=net*coats/coverage;unit='L';detail.coats=coats;detail.coverage_m2_per_l=coverage;basis+='; coats ÷ product coverage';}}
-else throw Error('Unknown material type.');}
-if(net<=0)throw Error('No remaining surface to finish.');let required=raw*(1+waste/100),pack=null,packages=null,purchase=required,price=null,cost=null;
-if(opts.pack!==''&&opts.pack!=null){pack=number(opts.pack,'pack size / coverage',.0001,1e6);packages=Math.ceil(required/pack-1e-10);purchase=packages*pack;}
-if(opts.price!==''&&opts.price!=null){price=number(opts.price,'material price per '+unit,0,1e8);cost=price*purchase;}
-return {kind,room_id:room.id,room_name:room.name,net,net_unit:kind==='skirting'?'m':'m²',required,purchase,unit,waste,pack,packages,price,cost,basis,detail,area_m2:area,perimeter_m:perimeter};}
-root.ObraQuantity={measure,calculate};if(typeof module!=='undefined')module.exports=root.ObraQuantity;
-})(typeof window!=='undefined'?window:globalThis);
+/* Measurements and material quantities for an approved room. */
+(function (root) {
+  'use strict';
+
+  function readNumber(value, label, min, max) {
+    if (value == null || typeof value === 'boolean' || String(value).trim() === '') {
+      throw Error('Ingresa ' + label + '.');
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number) || number < min || number > max) {
+      throw Error('Revisa ' + label + '. El valor está fuera del rango permitido.');
+    }
+    return number;
+  }
+
+  function measure(geometry) {
+    if (geometry?.type !== 'Polygon' || !Array.isArray(geometry.coordinates) || !geometry.coordinates.length) {
+      throw Error('El ambiente debe tener un contorno poligonal.');
+    }
+
+    let area = 0;
+    let perimeter = 0;
+    geometry.coordinates.forEach((ring, index) => {
+      if (!Array.isArray(ring) || ring.length < 4) {
+        throw Error('Cada contorno necesita al menos tres vértices y un punto de cierre.');
+      }
+
+      const first = ring[0];
+      const last = ring[ring.length - 1];
+      if (!Array.isArray(first) || !Array.isArray(last) || first[0] !== last[0] || first[1] !== last[1]) {
+        throw Error('El contorno del ambiente debe estar cerrado.');
+      }
+
+      let twiceArea = 0;
+      for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1];
+        const b = ring[i];
+        if (!Array.isArray(a) || !Array.isArray(b) ||
+            !Number.isFinite(a[0]) || !Number.isFinite(a[1]) ||
+            !Number.isFinite(b[0]) || !Number.isFinite(b[1])) {
+          throw Error('Las coordenadas del ambiente deben ser numéricas.');
+        }
+        // Shift to a local origin to retain precision in georeferenced drawings.
+        twiceArea += (a[0] - first[0]) * (b[1] - first[1]) - (b[0] - first[0]) * (a[1] - first[1]);
+        perimeter += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      }
+      const ringArea = Math.abs(twiceArea) / 2;
+      area += index === 0 ? ringArea : -ringArea;
+    });
+    if (!Number.isFinite(area) || area <= 0 || !Number.isFinite(perimeter)) {
+      throw Error('Revisa el contorno del ambiente. Su superficie debe ser mayor que cero.');
+    }
+    return {area, perimeter};
+  }
+
+  function calculate(room, scaleConfirmed, options) {
+    if (!scaleConfirmed || !room?.reviewed) {
+      throw Error('Confirma la escala y aprueba el ambiente antes de calcular.');
+    }
+    const {area, perimeter} = measure(room.geometry);
+    const {kind} = options;
+    const waste = readNumber(options.waste, 'el porcentaje de desperdicio (0 a 100)', 0, 100);
+    const detail = {};
+    let net = area;
+    let materialQuantity = area;
+    let unit = 'm²';
+    let basis = 'Reviewed net floor area (holes excluded)';
+
+    if (kind !== 'floor') {
+      if (!['skirting', 'wall_tile', 'paint'].includes(kind)) throw Error('Elige un material de la lista.');
+      const length = readNumber(options.length, 'la longitud de las paredes que vas a cubrir', 0.001, perimeter + 1e-6);
+      detail.wall_length_m = length;
+      if (kind === 'skirting') {
+        const gaps = readNumber(options.gaps, 'la longitud de puertas y tramos excluidos', 0, length);
+        detail.excluded_length_m = gaps;
+        net = length - gaps;
+        materialQuantity = net;
+        unit = 'm';
+        basis = 'Confirmed wall-face length less door gaps / exclusions';
+      } else {
+        const height = readNumber(options.height, 'la altura del acabado en metros', 0.001, 100);
+        const gross = length * height;
+        const deduct = readNumber(options.deduct, 'el área de vanos y superficies excluidas', 0, gross);
+        detail.height_m = height;
+        detail.excluded_area_m2 = deduct;
+        net = gross - deduct;
+        materialQuantity = net;
+        basis = 'Wall-face length × finish height − confirmed opening/excluded area';
+        if (kind === 'paint') {
+          const coats = readNumber(options.coats, 'el número de manos de pintura (1 a 20)', 1, 20);
+          if (!Number.isInteger(coats)) throw Error('Ingresa un número entero de manos de pintura.');
+          const coverage = readNumber(options.coverage, 'el rendimiento de la pintura en m²/L por mano', 0.001, 1000);
+          detail.coats = coats;
+          detail.coverage_m2_per_l = coverage;
+          materialQuantity = net * coats / coverage;
+          unit = 'L';
+          basis += '; coats ÷ product coverage';
+        }
+      }
+    }
+    if (net <= 0) throw Error('Las deducciones cubren todo el tramo o la superficie. Revisa sus medidas.');
+
+    const required = materialQuantity * (1 + waste / 100);
+    const pack = options.pack === '' || options.pack == null ? null :
+      readNumber(options.pack, 'la cantidad por empaque', 0.0001, 1e6);
+    const packages = pack === null ? null : Math.max(1, Math.ceil(required / pack - 1e-10));
+    const purchase = packages === null ? required : packages * pack;
+    const price = options.price === '' || options.price == null ? null :
+      readNumber(options.price, 'el precio por ' + unit, 0, 1e8);
+
+    return {
+      kind, room_id: room.id, room_name: room.name, net, net_unit: kind === 'skirting' ? 'm' : 'm²',
+      required, purchase, unit, waste, pack, packages, price, cost: price === null ? null : price * purchase,
+      basis, detail, area_m2: area, perimeter_m: perimeter
+    };
+  }
+
+  root.ObraQuantity = {measure, calculate};
+  if (typeof module !== 'undefined') module.exports = root.ObraQuantity;
+})(typeof window === 'undefined' ? globalThis : window);

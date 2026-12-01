@@ -1,9 +1,15 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const fmt = (value, digits = 2) => Number(value).toLocaleString('es-EC', {
-  minimumFractionDigits: digits, maximumFractionDigits: digits
-});
+const fixedNumbers = new Map();
+function fmt(value, digits = 2) {
+  if (!fixedNumbers.has(digits)) {
+    fixedNumbers.set(digits, new Intl.NumberFormat('es-EC', {
+      minimumFractionDigits: digits, maximumFractionDigits: digits
+    }));
+  }
+  return fixedNumbers.get(digits).format(value);
+}
 const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
 const money = value => dollars.format(value);
 const htmlEntities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
@@ -27,6 +33,14 @@ function pathLen(vertices, closed = false) {
   for (let index = 1; index < vertices.length; index++) length += dist(vertices[index - 1], vertices[index]);
   if (closed && vertices.length > 1) length += dist(vertices.at(-1), vertices[0]);
   return length;
+}
+
+// A completed room's vertices stay in drawing units. Reuse its area across scale
+// changes and cost edits; the live, unfinished trace is calculated separately.
+const roomAreas = new WeakMap();
+function roomArea(room) {
+  if (!roomAreas.has(room.points)) roomAreas.set(room.points, polyArea(room.points));
+  return roomAreas.get(room.points);
 }
 
 const TASKS = [
@@ -85,7 +99,7 @@ function candidates() {
 }
 
 function currentRooms() {
-  return candidates().filter(room => selected.has(room.id));
+  return sheet().rooms.filter(room => selected.has(room.id) && !hiddenLayers.has(room.layer));
 }
 
 function bounds() {
@@ -208,6 +222,7 @@ function openProject(next, loadedItems = [], markup = 0) {
   $('override').value = '';
   resetView();
   render();
+  renderBudget();
 }
 
 function quantity() {
@@ -230,7 +245,7 @@ function quantity() {
   } else if (rooms.length && scale) {
     desc = rooms.length === 1 ? rooms[0].name : `${rooms.length} ambientes`;
     source = rooms.some(room => !room.reviewed) ? 'Candidatos geométricos · confirmar' : 'Ambientes seleccionados';
-    if (horizontal) q = rooms.reduce((total, room) => total + polyArea(room.points), 0) * scale ** 2;
+    if (horizontal) q = rooms.reduce((total, room) => total + roomArea(room), 0) * scale ** 2;
     if (verticalFinish) {
       const perimeter = rooms.reduce((total, room) => total + pathLen(room.points, true), 0);
       q = perimeter * scale * num('height') - num('deduct');
@@ -254,8 +269,8 @@ function quantity() {
   };
 }
 
-function cost() {
-  const measured = quantity().q ?? 0;
+function cost(quantityValue = quantity().q) {
+  const measured = quantityValue ?? 0;
   const materials = measured * num('mat') * (1 + num('waste') / 100);
   const labor = measured * num('labor');
   const equipment = measured * num('equip');

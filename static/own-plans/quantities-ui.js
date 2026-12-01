@@ -1,12 +1,191 @@
-/* Independent material estimate list. Geometry edits invalidate affected estimates. */
-(()=>{'use strict';const q=id=>document.getElementById(id),names={floor:'Piso / Flooring',wall_tile:'Revestimiento de muro / Wall tile',paint:'Pintura / Paint',skirting:'Zócalo / Skirting'},f=(v,n=2)=>Number(v).toFixed(n),signature=r=>JSON.stringify([r.id,r.name,r.geometry,r.reviewed]);let estimates=[],current=null,lastRoom=null,lastProject=null;
-const value=id=>q(id).value;
-function selectedRoom(){return selected.length===1?room(selected[0]):null}
-function sync(reset=false){if(reset){estimates=[];lastRoom=null}if(!P)return;const r=selectedRoom(),valid=!!(r&&r.reviewed&&P.scale_confirmed),sig=r?signature(r):null;let before=estimates.length;estimates=estimates.filter(e=>{const x=room(e.room_id);return P.scale_confirmed&&x?.reviewed&&e.signature===signature(x)});if(before>estimates.length)q('qty-note').textContent='Changed or unapproved geometry: outdated quantities removed. Recalculate them.';if(sig!==lastRoom){lastRoom=sig;['qty-length','qty-height','qty-deduct','qty-gaps','qty-coverage','qty-pack','qty-price'].forEach(id=>q(id).value='');q('qty-coats').value='2';q('qty-waste').value='10';q('qty-kind').value='floor';q('qty-note').textContent=valid?'Confirm applicable dimensions for walls and openings.':'Select one space, confirm the drawing scale, then approve its geometry.';}q('qty-room').textContent=r?r.name:'No single space selected';q('qty-controls').disabled=!valid;q('qty-length').placeholder=r?'Maximum suggested: '+f(ObraQuantity.measure(r.geometry).perimeter)+' m':'Confirm length';preview();table()}
-function preview(){let kind=value('qty-kind'),wall=kind==='wall_tile'||kind==='paint';q('qty-wall-length').hidden=kind==='floor';q('qty-wall-height').hidden=!wall;q('qty-area-deduction').hidden=!wall;q('qty-linear-deduction').hidden=kind!=='skirting';q('qty-coats-wrap').hidden=kind!=='paint';q('qty-cover-wrap').hidden=kind!=='paint';q('qty-pack-label').textContent='Optional pack coverage ('+(kind==='paint'?'L':kind==='skirting'?'m':'m²')+')';q('qty-price-label').textContent='Optional material price per '+(kind==='paint'?'L':kind==='skirting'?'m':'m²')+' (USD)';current=null;q('qty-add').disabled=true;let r=selectedRoom();if(!r?.reviewed||!P?.scale_confirmed){q('qty-result').textContent='Approval required.';return}try{current=ObraQuantity.calculate(r,P.scale_confirmed,{kind,waste:value('qty-waste'),length:value('qty-length'),height:value('qty-height'),deduct:value('qty-deduct'),gaps:value('qty-gaps'),coats:value('qty-coats'),coverage:value('qty-coverage'),pack:value('qty-pack'),price:value('qty-price')});q('qty-result').textContent=f(current.required)+' '+current.unit+' incl. waste'+(current.packages!==null?' · '+current.packages+' packs ('+f(current.purchase)+' '+current.unit+')':'')+(current.cost!==null?' · $'+f(current.cost):'');q('qty-add').disabled=false;}catch(e){q('qty-result').textContent=e.message}}
-function table(){let tbody=q('qty-rows');tbody.replaceChildren();for(let i=0;i<estimates.length;i++){let e=estimates[i],tr=document.createElement('tr');for(const s of [e.room_name,names[e.kind],f(e.net)+' '+e.net_unit,f(e.required)+' '+e.unit,e.packages===null?'—':e.packages+' packs',e.cost===null?'—':'$'+f(e.cost)]){let td=document.createElement('td');td.textContent=s;tr.appendChild(td)}let td=document.createElement('td'),b=document.createElement('button');b.type='button';b.className='mini';b.textContent='Remove';b.onclick=()=>{estimates.splice(i,1);table()};td.appendChild(b);tr.appendChild(td);tbody.appendChild(tr)}q('qty-export').disabled=!estimates.length;q('qty-total').textContent=estimates.length?estimates.length+' items · priced materials $'+f(estimates.reduce((s,e)=>s+(e.cost??0),0))+(estimates.some(e=>e.cost===null)?' (excludes unpriced items)':''):'No quantities added yet.'}
-q('qty-controls').addEventListener('input',preview);q('qty-controls').addEventListener('change',preview);q('qty-add').onclick=()=>{preview();const r=selectedRoom();if(!current||!r)return;let e={...current,signature:signature(r)};let i=estimates.findIndex(x=>x.room_id===e.room_id&&x.kind===e.kind);if(i>=0)estimates[i]=e;else estimates.push(e);table();q('qty-note').textContent='Added / updated '+names[e.kind]+' for '+r.name+'.'};
-q('qty-export').onclick=()=>{sync();let rows=[['room','material','net_surface','net_unit','quantity_including_waste','purchase_quantity','unit','waste_pct','pack_size','packs','price_usd_per_unit','material_cost_usd','wall_length_m','height_m','excluded_area_m2','excluded_length_m','coats','coverage_m2_per_l','basis'],...estimates.map(e=>[e.room_name,names[e.kind],e.net,e.net_unit,e.required,e.purchase,e.unit,e.waste,e.pack,e.packages,e.price,e.cost,e.detail.wall_length_m,e.detail.height_m,e.detail.excluded_area_m2,e.detail.excluded_length_m,e.detail.coats,e.detail.coverage_m2_per_l,e.basis])];const cell=x=>{let s=String(x??'');if(typeof x==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};save('obrametrica_material_quantities.csv',rows.map(r=>r.map(cell).join(',')).join('\n'),'text/csv')};
-// Wrap existing view updates rather than modifying the geometry editor. Reset on new document.
-let originalRender=render,originalInit=init;render=function(){originalRender();sync()};init=function(p){estimates=[];lastRoom=null;originalInit(p);sync(true)};sync();
+/* Material takeoff for the currently approved room. Estimates belong to the open project. */
+(() => {
+  'use strict';
+
+  const fields = Object.fromEntries(
+    [...document.querySelectorAll('[id^="qty-"]')].map(node => [node.id.slice(4), node])
+  );
+  const names = {floor: 'Piso', wall_tile: 'Revestimiento de pared', paint: 'Pintura', skirting: 'Zócalo'};
+  const csvNames = {
+    floor: 'Piso / Flooring', wall_tile: 'Revestimiento de muro / Wall tile',
+    paint: 'Pintura / Paint', skirting: 'Zócalo / Skirting'
+  };
+  const number = new Intl.NumberFormat('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const currency = new Intl.NumberFormat('es-EC', {style: 'currency', currency: 'USD'});
+  const fieldNames = ['kind', 'waste', 'length', 'height', 'deduct', 'gaps', 'coats', 'coverage', 'pack', 'price'];
+  let estimates = [];
+  let lastSelection;
+  let selectionWasReady;
+  let current = null;
+
+  const selectedRoom = () => selected.length === 1 ? room(selected[0]) : null;
+  const signature = space => JSON.stringify([space.id, space.name, space.geometry, space.reviewed]);
+  const packsText = count => count === 1 ? '1 empaque' : count + ' empaques';
+
+  function preview() {
+    const kind = fields.kind.value;
+    const walls = kind === 'wall_tile' || kind === 'paint';
+    const unit = kind === 'paint' ? 'L' : kind === 'skirting' ? 'm' : 'm²';
+    fields['wall-length'].hidden = kind === 'floor';
+    fields['wall-height'].hidden = !walls;
+    fields['area-deduction'].hidden = !walls;
+    fields['linear-deduction'].hidden = kind !== 'skirting';
+    fields['coats-wrap'].hidden = kind !== 'paint';
+    fields['cover-wrap'].hidden = kind !== 'paint';
+    fields['pack-label'].textContent = 'Cantidad por empaque (' + unit + ', opcional)';
+    fields['price-label'].textContent = 'Precio por ' + unit + ' (USD, opcional)';
+    fields.add.disabled = true;
+    current = null;
+
+    const space = selectedRoom();
+    if (!space?.reviewed || !P?.scale_confirmed) {
+      fields.result.textContent = 'Pendiente de aprobación';
+      return;
+    }
+    try {
+      const options = Object.fromEntries(fieldNames.map(key => [key, fields[key].value]));
+      current = ObraQuantity.calculate(space, P.scale_confirmed, options);
+      const parts = [number.format(current.required) + ' ' + current.unit + ' con desperdicio'];
+      if (current.packages !== null) {
+        parts.push(packsText(current.packages) + ' (' + number.format(current.purchase) + ' ' + current.unit + ')');
+      }
+      if (current.cost !== null) parts.push(currency.format(current.cost));
+      fields.result.textContent = parts.join(' · ');
+      fields.add.disabled = false;
+    } catch (error) {
+      fields.result.textContent = error.message;
+    }
+  }
+
+  function renderTable() {
+    const rows = document.createDocumentFragment();
+    let totalCost = 0;
+    let unpriced = 0;
+    estimates.forEach((entry, index) => {
+      const row = document.createElement('tr');
+      const values = [
+        entry.room_name, names[entry.kind], number.format(entry.net) + ' ' + entry.net_unit,
+        number.format(entry.required) + ' ' + entry.unit,
+        entry.packages === null ? '—' : packsText(entry.packages),
+        entry.cost === null ? '—' : currency.format(entry.cost)
+      ];
+      values.forEach(value => { row.insertCell().textContent = value; });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'mini';
+      remove.dataset.index = index;
+      remove.textContent = 'Quitar';
+      remove.setAttribute('aria-label', 'Quitar ' + names[entry.kind] + ' de ' + entry.room_name);
+      row.insertCell().append(remove);
+      rows.append(row);
+      if (entry.cost === null) unpriced++;
+      else totalCost += entry.cost;
+    });
+    fields.rows.replaceChildren(rows);
+    fields.export.disabled = !estimates.length;
+
+    if (!estimates.length) {
+      fields.total.textContent = 'Aún no hay materiales en la lista.';
+      return;
+    }
+    const lineCount = estimates.length === 1 ? '1 rubro' : estimates.length + ' rubros';
+    const pending = unpriced ? ' · ' + unpriced + ' sin precio' : '';
+    fields.total.textContent = lineCount + ' · Materiales con precio ' + currency.format(totalCost) + pending;
+  }
+
+  function sync() {
+    const space = selectedRoom();
+    const ready = !!(space?.reviewed && P?.scale_confirmed);
+    const selectedSignature = space ? signature(space) : null;
+    // A room may appear in multiple materials. Compare its geometry once per update.
+    const signatures = new Map();
+    if (space) signatures.set(space.id, selectedSignature);
+    const valid = estimates.filter(entry => {
+      if (!P?.scale_confirmed) return false;
+      if (!signatures.has(entry.room_id)) {
+        const source = room(entry.room_id);
+        signatures.set(entry.room_id, source?.reviewed ? signature(source) : null);
+      }
+      return entry.signature === signatures.get(entry.room_id);
+    });
+    const removed = valid.length !== estimates.length;
+    if (removed) {
+      estimates = valid;
+      renderTable();
+    }
+
+    const changed = lastSelection !== selectedSignature || selectionWasReady !== ready;
+    if (changed) {
+      lastSelection = selectedSignature;
+      selectionWasReady = ready;
+      for (const key of ['length', 'height', 'deduct', 'gaps', 'coverage', 'pack', 'price']) fields[key].value = '';
+      fields.coats.value = '2';
+      fields.waste.value = '10';
+      fields.kind.value = 'floor';
+      fields.room.textContent = space?.name || 'Sin ambiente seleccionado';
+      fields.controls.disabled = !ready;
+      fields.length.placeholder = space ? 'Hasta ' + number.format(ObraQuantity.measure(space.geometry).perimeter) + ' m' : 'Longitud medida';
+      if (ready) fields.note.textContent = 'Elige el material e ingresa las medidas y el precio que correspondan.';
+      else if (!P) fields.note.textContent = 'Abre un proyecto revisado para calcular sus materiales.';
+      else if (!space) fields.note.textContent = 'Selecciona un ambiente en el plano o en la lista.';
+      else if (!P.scale_confirmed) fields.note.textContent = 'Confirma la escala del plano para aprobar este ambiente.';
+      else fields.note.textContent = 'Aprueba el contorno del ambiente para calcular los materiales.';
+      preview();
+    }
+    if (removed) fields.note.textContent = 'Se retiraron los materiales de ambientes modificados. Revisa sus medidas antes de agregarlos nuevamente.';
+  }
+
+  fields.controls.addEventListener('input', preview);
+  fields.add.addEventListener('click', () => {
+    preview();
+    if (!current) return;
+    const entry = {...current, signature: signature(selectedRoom())};
+    const index = estimates.findIndex(item => item.room_id === entry.room_id && item.kind === entry.kind);
+    if (index < 0) estimates.push(entry);
+    else estimates[index] = entry;
+    renderTable();
+    fields.note.textContent = names[entry.kind] + ' de ' + entry.room_name + (index < 0 ? ' se agregó' : ' se actualizó') + ' en la lista.';
+  });
+
+  fields.rows.addEventListener('click', event => {
+    const button = event.target.closest('button[data-index]');
+    if (!button) return;
+    estimates.splice(Number(button.dataset.index), 1);
+    renderTable();
+    const remaining = fields.rows.querySelectorAll('button');
+    (remaining[Math.min(Number(button.dataset.index), remaining.length - 1)] || fields.add).focus();
+  });
+
+  fields.export.addEventListener('click', () => {
+    sync();
+    if (!estimates.length) return;
+    const rows = [[
+      'room', 'material', 'net_surface', 'net_unit', 'quantity_including_waste', 'purchase_quantity',
+      'unit', 'waste_pct', 'pack_size', 'packs', 'price_usd_per_unit', 'material_cost_usd',
+      'wall_length_m', 'height_m', 'excluded_area_m2', 'excluded_length_m', 'coats', 'coverage_m2_per_l', 'basis'
+    ]];
+    for (const item of estimates) {
+      rows.push([
+        item.room_name, csvNames[item.kind], item.net, item.net_unit, item.required, item.purchase, item.unit,
+        item.waste, item.pack, item.packages, item.price, item.cost, item.detail.wall_length_m,
+        item.detail.height_m, item.detail.excluded_area_m2, item.detail.excluded_length_m,
+        item.detail.coats, item.detail.coverage_m2_per_l, item.basis
+      ]);
+    }
+    const csvCell = value => {
+      let text = String(value ?? '');
+      if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+      return '"' + text.replaceAll('"', '""') + '"';
+    };
+    save('obrametrica_material_quantities.csv', rows.map(row => row.map(csvCell).join(',')).join('\n'), 'text/csv');
+  });
+
+  document.addEventListener('obra:project-opened', () => {
+    estimates = [];
+    lastSelection = undefined;
+    renderTable();
+  });
+  document.addEventListener('obra:view-updated', sync);
+  renderTable();
+  sync();
 })();

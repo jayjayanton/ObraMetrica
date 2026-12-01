@@ -27,7 +27,7 @@ function setMode(nextMode) {
     selected.clear();
     $('override').value = '';
   }
-  render();
+  renderSelection();
 }
 
 function coord(event) {
@@ -46,7 +46,7 @@ function zoom(factor, at) {
   if (width * factor < fitBox[2] / 100 || width * factor > fitBox[2] * 20) return;
   const [cx, cy] = at || [x + width / 2, y + height / 2];
   box = [cx + (x - cx) * factor, cy + (y - cy) * factor, width * factor, height * factor];
-  renderCanvas();
+  renderViewport();
 }
 
 function intersects(vertices) {
@@ -147,7 +147,7 @@ function chooseRoom(id) {
   $('override').value = '';
   if (selected.has(id)) selected.delete(id);
   else selected.add(id);
-  render();
+  renderSelection();
 }
 
 function switchSheet(index) {
@@ -181,17 +181,29 @@ drawingElement.addEventListener('pointerdown', event => {
   points.push(point);
   if (mode === 'region' && points.length === 2) createRegion();
   else if (mode === 'calibrate' && points.length === 2) calibrate();
-  else renderCanvas();
+  else renderTrace();
 });
+
+let panFrame = 0;
+function paintPan() {
+  panFrame = 0;
+  renderViewport();
+}
+
 drawingElement.addEventListener('pointermove', event => {
   if (!dragging || dragging.pointer !== event.pointerId) return;
   const [x, y, width, height] = dragging.box;
   box = [x - (event.clientX - dragging.x) / dragging.scale, y - (event.clientY - dragging.y) / dragging.scale, width, height];
-  renderCanvas();
+  if (!panFrame) panFrame = requestAnimationFrame(paintPan);
 });
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   drawingElement.addEventListener(name, event => {
-    if (dragging?.pointer === event.pointerId) dragging = null;
+    if (dragging?.pointer !== event.pointerId) return;
+    dragging = null;
+    if (panFrame) {
+      cancelAnimationFrame(panFrame);
+      paintPan();
+    }
   });
 }
 drawingElement.addEventListener('wheel', event => {
@@ -232,7 +244,9 @@ $('allRooms').addEventListener('click', () => {
   const ids = candidates().map(room => room.id);
   selected = ids.every(id => selected.has(id)) ? new Set() : new Set(ids);
   manual = null;
-  stopDrawing();
+  mode = 'select';
+  points = [];
+  renderSelection();
 });
 $('unit').addEventListener('change', () => {
   const scale = Number($('unit').value);
@@ -253,7 +267,7 @@ $('zoomIn').addEventListener('click', () => zoom(.8));
 $('zoomOut').addEventListener('click', () => zoom(1.25));
 $('fitBtn').addEventListener('click', () => {
   resetView();
-  renderCanvas();
+  renderViewport();
 });
 $('renameRoom').addEventListener('click', () => {
   const room = currentRooms()[0];
@@ -269,7 +283,7 @@ $('renameRoom').addEventListener('click', () => {
 for (const id of costFields) $(id).addEventListener('input', renderCost);
 $('markup').addEventListener('input', () => {
   changedProjects.add(project);
-  renderBudget();
+  renderBudgetTotals();
 });
 $('addItem').addEventListener('click', () => {
   const measure = quantity();
@@ -280,7 +294,7 @@ $('addItem').addEventListener('click', () => {
   items.push({
     name, qty: measure.q, unit: measure.unit, source: measure.source, sheet: sheet().name,
     location: measure.desc, mat: num('mat'), labor: num('labor'), equip: num('equip'),
-    waste: num('waste'), height: num('height'), deduct: num('deduct'), total: cost().total
+    waste: num('waste'), height: num('height'), deduct: num('deduct'), total: cost(measure.q).total
   });
   changedProjects.add(project);
   renderBudget();
@@ -354,87 +368,14 @@ $('exportBtn').addEventListener('click', () => {
 });
 $('printBtn').addEventListener('click', () => window.print());
 
-const routes = { estudio: 'navWorkspace', presupuesto: 'navBudget', guia: 'navAbout' };
-let currentRoute;
-
-function routeFromLocation() {
-  const route = location.hash.slice(1);
-  return Object.hasOwn(routes, route) ? route : 'estudio';
-}
-
-function applyRoute(route, focusContent = false) {
-  if (currentRoute === route) {
-    if (focusContent) window.scrollTo(0, 0);
-    return;
-  }
-  if (currentRoute === 'estudio') {
-    if (viewerPanel.classList.contains('viewer-expanded')) expandViewer(false);
-    if (document.fullscreenElement === viewerPanel) document.exitFullscreen().catch(() => {});
-  }
-  currentRoute = route;
-  $('workspaceContext').textContent = route === 'presupuesto' ? 'Presupuesto del proyecto' : 'Estudio de cantidades';
-  $('work').classList.toggle('hidden', route === 'guia');
-  $('studio').classList.toggle('hidden', route !== 'estudio');
-  $('budget').classList.toggle('hidden', route !== 'presupuesto');
-  $('about').classList.toggle('hidden', route !== 'guia');
-  for (const [key, id] of Object.entries(routes)) {
-    const nav = $(id);
-    nav.classList.toggle('active', key === route);
-    if (key === route) nav.setAttribute('aria-current', 'page');
-    else nav.removeAttribute('aria-current');
-  }
-  if (focusContent) {
-    const panel = route === 'guia' ? $('about') : route === 'presupuesto' ? $('budget') : $('work');
-    panel.tabIndex = -1;
-    panel.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }
-}
-
-function navigate(route) {
-  if (location.hash !== '#' + route) {
-    // A native hash creates a history entry for both HTTP and a directly opened local file.
-    location.hash = route;
-  }
-  applyRoute(route, true);
-}
-
-function showWork() {
-  navigate('estudio');
-}
-
-for (const [route, id] of Object.entries(routes)) {
-  $(id).addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    navigate(route);
-  });
-}
-document.querySelector('.skip').addEventListener('click', event => {
-  event.preventDefault();
-  const panel = currentRoute === 'guia' ? $('about') : currentRoute === 'presupuesto' ? $('budget') : $('work');
-  panel.tabIndex = -1;
-  panel.focus();
-});
-for (const shortcut of document.querySelectorAll('[data-jump]')) {
-  shortcut.addEventListener('click', () => {
-    const panel = $(shortcut.dataset.jump);
-    panel.tabIndex = -1;
-    panel.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'start' });
-  });
-}
-for (const id of ['aboutDemo', 'emptyStudio']) $(id).addEventListener('click', showWork);
-$('reviewBudget').addEventListener('click', () => navigate('presupuesto'));
-$('demoBtn').addEventListener('click', () => {
+function loadDemo() {
   if (projectHasChanges() && !confirm('¿Abrir el ejemplo y descartar los cambios pendientes en este proyecto?')) return;
   openProject(DEMO());
   selected.add('pbr1');
   setTask('floor');
+  setPanel('viewerPanel');
   showWork();
-});
-window.addEventListener('hashchange', () => applyRoute(routeFromLocation(), true));
-applyRoute(routeFromLocation());
+}
 
 const viewerPanel = $('viewerPanel');
 const fullscreenButton = $('viewerFull');

@@ -1,6 +1,7 @@
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 from tempfile import TemporaryDirectory
 import ezdxf, fitz
 from fastapi.testclient import TestClient
@@ -46,6 +47,22 @@ class TestWorkspace(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.content)
                 self.assertNotIn('text/html', response.headers['content-type'])
+
+
+    def test_review_workspace_assets_and_return_to_studio(self):
+        client = TestClient(app)
+        review_path = '/own-plans/index.html'
+        response = client.get(review_path)
+        self.assertEqual(response.status_code, 200)
+        assets = PageAssets()
+        assets.feed(response.text)
+        for asset in assets.paths:
+            with self.subTest(asset=asset):
+                file = client.get(urljoin(review_path, asset))
+                self.assertEqual(file.status_code, 200)
+                self.assertNotIn('text/html', file.headers['content-type'])
+        self.assertIn('../index.html#estudio', response.text)
+        self.assertEqual(client.get('/index.html').content, client.get('/').content)
 
 
 class TestImport(unittest.TestCase):

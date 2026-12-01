@@ -14,6 +14,7 @@ import fitz
 ROOT=Path(__file__).parent
 app=FastAPI(title='ObraMétrica',version='0.1.0')
 app.mount('/assets', StaticFiles(directory=ROOT/'static'/'assets'), name='assets')
+app.mount('/own-plans', StaticFiles(directory=ROOT/'static'/'own-plans', html=True), name='own-plans')
 MAX_BYTES=35*1024*1024
 MAX_SHAPES=25000
 MAX_ROOMS=500
@@ -141,6 +142,7 @@ def read_dwg(path,tmp):
         raise ValueError('El conversor DWG no generó un DXF utilizable.')
     raise ValueError('No hay conversor DWG local. Instala ODA File Converter (revisa su licencia) o un conversor LibreDWG compatible; alternativamente exporta el dibujo a DXF.')
 
+@app.get('/index.html', include_in_schema=False)
 @app.get('/')
 def home():return FileResponse(ROOT/'static'/'index.html')
 

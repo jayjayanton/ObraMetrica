@@ -1,32 +1,400 @@
-/* Supplier preview: local offers, or a same-origin explicitly authorized feed endpoint. */
-(()=>{'use strict';const el=id=>document.getElementById(id),S=window.ObraSuppliers,section=el('supplier-panel');if(!section||!S)return;let manual=[],imported=[],remote=[],results=[],chosen=null,lastSignature=null,searchId=0;const val=id=>el(id).value, money=x=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(x),fmt=(x,n=2)=>Number(x).toFixed(n),selectedRoom=()=>selected.length===1?room(selected[0]):null,approved=()=>!!(selectedRoom()?.reviewed&&P?.scale_confirmed),sig=()=>{let r=selectedRoom();return JSON.stringify([r?.id,r?.name,r?.geometry,r?.reviewed,P?.scale_confirmed])},msg=s=>el('sp-status').textContent=s;
-const api=section.dataset.api||'', importApi=section.dataset.importApi||'', L=window.ObraProductLink, base='https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos';
-const demoUrl='https://jayjayanton.github.io/ObraMetrica/static/own-plans/demo-products/marble-look.html', demoSupplier='ObraMétrica DEMO — no es una oferta comercial';
-function opts(id,obj,exclude=[]){for(const [v,t] of Object.entries(obj))if(!exclude.includes(v)){let o=document.createElement('option');o.value=v;o.textContent=t;el(id).append(o)}}opts('sp-offer-material',S.materials);opts('sp-offer-finish',S.finishes,['any']);el('sp-unit').value='box';el('sp-offer-material').value='porcelain';el('sp-offer-finish').value='marble';
-function criteria(){return {material:val('sp-material'),finish:val('sp-finish'),min:val('sp-min'),max:val('sp-max'),waste:val('sp-waste'),supplier:val('sp-supplier')}}
-function offers(){const list=new Map();for(const x of [...imported,...remote,...manual])list.set(JSON.stringify([x.supplier,x.sku||x.url]),x);return [...list.values()]}
-function suppliers(){let e=el('sp-supplier'),v=e.value;e.replaceChildren();let all=document.createElement('option');all.value='';all.textContent='Todos';e.append(all);for(const s of [...new Set(offers().map(x=>x.supplier))].sort()){let o=document.createElement('option');o.value=s;o.textContent=s;e.append(o)}e.value=[...e.options].some(o=>o.value===v)?v:''}
-function hideResult(){chosen=null;el('sp-selected').hidden=true}
-function resetResults(){searchId++;results=[];el('sp-rows').replaceChildren();hideResult()}
-function sync(){let r=selectedRoom(),s=sig();el('sp-room').textContent=r?`${r.name} · ${fmt(ObraQuantity.measure(r.geometry).area)} m²`:'Selecciona un ambiente';el('sp-controls').disabled=!approved();if(s!==lastSignature){lastSignature=s;resetResults();msg(approved()?'Selecciona tipo de piso, rango de precio y busca ofertas.':'Confirma escala y aprueba un ambiente antes de cotizar.')}}
-function searchLocal(extra=''){resetResults();if(!approved()){msg('Aprueba un ambiente antes de cotizar.');return}try{results=S.filter(offers(),criteria(),selectedRoom(),P.scale_confirmed);for(const item of results){let tr=document.createElement('tr'),o=item.offer,q=item.quote;let td=document.createElement('td'),a=document.createElement('a');a.textContent=o.name;a.href=o.url;a.target='_blank';a.rel='noopener noreferrer';td.append(a);let sub=document.createElement('small');sub.textContent=o.supplier+(o.sku?' · '+o.sku:'')+' · '+S.materials[o.material]+' / '+S.finishes[o.finish];td.append(sub);tr.append(td);for(const t of [money(o.price_m2),q.packages==null?fmt(q.purchase)+' m²':q.packages+' cajas / '+fmt(q.purchase)+' m²',money(q.cost)]){let c=document.createElement('td');c.textContent=t;tr.append(c)}let c=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='Cotizar';b.onclick=()=>select(item);c.append(b);tr.append(c);el('sp-rows').append(tr)}msg(`${results.length} oferta(s) de ${offers().length} disponibles en esta sesión. ${extra||'Precios ingresados/importados; verifica la ficha antes de comprar.'}`);if(results.length===1)select(results[0]);}catch(e){msg(e.message)}}
-function select(item){if(!approved())return;const o=item.offer,q=S.quote(selectedRoom(),P.scale_confirmed,o,val('sp-waste'));chosen={offer:o,quote:q,signature:sig()};el('sp-selected').hidden=false;el('sp-selected-name').textContent=o.name;el('sp-selected-meta').textContent=`${o.supplier} · ${S.materials[o.material]} · ${S.finishes[o.finish]} · ${o.source==='manual'?'Precio introducido por el usuario':'Catálogo suministrado'}${o.observed_at?' · '+o.observed_at.slice(0,10):''}`;let rows=[['Superficie neta',fmt(q.net)+' m²'],['Precio normalizado',money(o.price_m2)+'/m²'],['Área neta × precio',money(q.net_cost)],['Superficie con desperdicio',fmt(q.required)+' m²'],['Costo sin redondear cajas',money(q.required_cost)]];if(q.packages!=null)rows.push(['Cobertura por caja',fmt(o.coverage_m2,3)+' m²'],['Precio por caja',money(o.price_unit==='box'?o.price:o.price*o.coverage_m2)],['Cajas necesarias',String(q.packages)],['Superficie a comprar',fmt(q.purchase)+' m²']);rows.push(['Total estimado de material',money(q.cost)]);let dl=el('sp-breakdown');dl.replaceChildren();for(const [k,v] of rows){let a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}el('sp-product-link').href=o.url}
-async function search(){if(!approved())return;if(!api){searchLocal();return}const token=++searchId;const c=criteria();msg('Consultando catálogo autorizado…');try{const params=new URLSearchParams({material:c.material,finish:c.finish,min_price_m2:c.min,max_price_m2:c.max});let res=await fetch(api+'?'+params,{cache:'no-store',signal:AbortSignal.timeout(15000)});let data=await res.json();if(token!==searchId)return;if(!res.ok||data.status!=='ok'){remote=[];suppliers();searchLocal('Consulta automática no disponible. Puedes agregar precios manualmente.');return}let a=S.feed(data.offers);remote=a.offers;suppliers();searchLocal('Catálogo autorizado consultado; confirma disponibilidad con el proveedor.');}catch(e){if(token===searchId){remote=[];suppliers();searchLocal('Catálogo remoto no disponible.')}}}
-let importToken=0, activeImportUrl=null;
-const importMsg=s=>el('sp-import-status').textContent=s;
-function fillDraft(d){const fields={supplier:'sp-name',name:'sp-product',sku:'sp-sku',material:'sp-offer-material',finish:'sp-offer-finish',price:'sp-price',price_unit:'sp-unit',coverage_m2:'sp-coverage'};for(const [key,id] of Object.entries(fields)){if(d[key]!==null&&d[key]!==undefined&&d[key]!==''&&(key!=='price'||d.currency==='USD'))el(id).value=String(d[key]);}el('sp-coverage').required=val('sp-unit')==='box';}
-function beginImport(url){activeImportUrl=url;el('sp-url').value=url;for(const id of ['sp-product','sp-sku','sp-price','sp-coverage','sp-unit','sp-offer-material','sp-offer-finish'])el(id).value='';el('sp-coverage').required=false;el('sp-name').value=url===demoUrl?demoSupplier:new URL(url).hostname;el('sp-import-open').href=url;el('sp-import-open').hidden=false;el('sp-copy-text').value='';resetResults();}
-async function importLink(){let token=++importToken;try{let url=L.canonical(val('sp-import-url'));beginImport(url);const o=L.matching(offers(),url);if(o){fillDraft(o);importMsg('Coincidencia exacta en las ofertas de esta sesión. Confirma precio, unidad, material y cobertura.');return}if(!importApi){importMsg('Enlace listo. Esta vista no consulta sitios externos automáticamente; copia los datos visibles o importa un catálogo autorizado.');el('sp-copy-details').open=true;return}importMsg('Buscando una ficha autorizada…');const response=await fetch(importApi,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),cache:'no-store',signal:AbortSignal.timeout(60000)});const data=await response.json();if(token!==importToken||activeImportUrl!==url)return;if(!response.ok||data.status!=='ok'||!data.draft){importMsg('No se pudo obtener una ficha autorizada y única. Copia los datos o completa los campos.');el('sp-copy-details').open=true;return}if(L.canonical(data.draft.url)!==url)throw Error('El enlace devuelto no coincide.');fillDraft(data.draft);if(url===demoUrl)el('sp-name').value=demoSupplier;importMsg(data.source==='demo_page'?'DEMO: datos extraídos de una página de prueba en Internet. Precio simulado, no es una oferta comercial.':'Datos recuperados de una fuente autorizada. Revisa la variante, precio, moneda, unidad y cobertura; confirma los campos faltantes.');}catch(e){if(token===importToken){importMsg('Importación no disponible: '+e.message+' Puedes completar los campos manualmente.');el('sp-copy-details').open=true}}}
-el('sp-import-link').onclick=importLink;if(el('sp-import-demo'))el('sp-import-demo').onclick=()=>{el('sp-import-url').value=demoUrl;importLink()};el('sp-import-url').addEventListener('input',()=>{importToken++;activeImportUrl=null;el('sp-import-open').hidden=true;importMsg('Pulsa Importar enlace para iniciar una nueva ficha.');});
-el('sp-copy-parse').onclick=()=>{try{const url=L.canonical(val('sp-import-url'));if(url!==activeImportUrl)throw Error('Importa primero el enlace.');importToken++;const draft=L.productFacts(val('sp-copy-text'));if(!Object.keys(draft).length)throw Error('No se encontraron datos inequívocos. Introduce los valores manualmente.');for(const id of ['sp-price','sp-unit','sp-coverage'])el(id).value='';fillDraft(draft);importMsg('Datos copiados interpretados localmente. Confirma todos los valores antes de cotizar.');}catch(e){importMsg(e.message)}};
-el('sp-form').addEventListener('input',()=>{importToken++;});
-el('sp-form').onsubmit=e=>{e.preventDefault();importToken++;try{let o=S.normalize({name:val('sp-product'),supplier:L.canonical(val('sp-url'))===demoUrl?demoSupplier:val('sp-name'),sku:val('sp-sku'),material:val('sp-offer-material'),finish:val('sp-offer-finish'),currency:'USD',price:val('sp-price'),price_unit:val('sp-unit'),coverage_m2:val('sp-coverage'),url:val('sp-url'),observed_at:new Date().toISOString()});manual=manual.filter(x=>x.supplier!==o.supplier||(x.sku||x.url)!==(o.sku||o.url));manual.push(o);suppliers();if(approved()){searchLocal('Oferta confirmada; la cotización directa no depende de los filtros.');select({offer:o});msg('Oferta confirmada. Cotización directa para el ambiente seleccionado.');}else msg('Oferta agregada. Selecciona un ambiente aprobado para cotizar.');}catch(e){msg(e.message)}};
-el('sp-unit').onchange=()=>el('sp-coverage').required=val('sp-unit')==='box';el('sp-search').onclick=search;el('sp-controls').addEventListener('input',()=>{resetResults();if(approved())msg('Filtros modificados. Pulsa Buscar / comparar.');el('sp-browse').href=val('sp-material')==='porcelain'?base+'/porcelanato':base});
-el('sp-feed').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;if(file.size>1024*1024)throw Error('Catálogo máximo: 1 MiB.');let f=S.feed(JSON.parse(await file.text()));imported=f.offers;suppliers();el('sp-feed-count').textContent=`${f.offers.length} válidas · ${f.errors.length} descartadas`;if(approved())searchLocal();else msg('Catálogo importado; selecciona un ambiente aprobado.')}catch(e){msg(e.message)}finally{e.target.value=''}};
-el('sp-template').onclick=e=>{e.preventDefault();save('plantilla_ofertas.json',JSON.stringify({offers:[{name:'REEMPLAZAR POR PRODUCTO AUTORIZADO',supplier:'Proveedor',sku:'',material:'porcelain',finish:'marble',currency:'USD',price:0,price_unit:'box',coverage_m2:0,observed_at:'YYYY-MM-DD',url:'https://example.com/producto'}]},null,2),'application/json')};
-function current(){if(!chosen||chosen.signature!==sig()||!approved())throw Error('La geometría o la selección cambió. Vuelve a cotizar.');return chosen}
-el('sp-use').onclick=()=>{try{let {offer:o,quote:q}=current();el('qty-kind').value='floor';el('qty-waste').value=q.waste;el('qty-pack').value=o.coverage_m2??'';el('qty-price').value=o.price_m2;el('qty-controls').dispatchEvent(new Event('input',{bubbles:true}));el('qty-panel').scrollIntoView({behavior:'smooth',block:'start'});msg('Precio y cobertura copiados a Cantidades. Pulsa Agregar / actualizar para incluirlos en la lista. El enlace se conserva en Exportar cotización CSV.');}catch(e){msg(e.message)}};
-el('sp-export').onclick=()=>{try{let {offer:o,quote:q}=current();const rows=[['ambiente','proveedor','producto','SKU','material','acabado','url','fecha_precio','origen_precio','USD_m2','area_neta_m2','desperdicio_pct','area_requerida_m2','cobertura_caja_m2','cajas','area_compra_m2','precio_publicado','unidad_precio','total_USD'],[q.room_name,o.supplier,o.name,o.sku,o.material,o.finish,o.url,o.observed_at,o.source,q.price_m2,q.net,q.waste,q.required,o.coverage_m2,q.packages,q.purchase,o.price,o.price_unit,q.cost.toFixed(2)]];const cell=x=>{let s=String(x??'');if(typeof x==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};save('obrametrica_cotizacion_material.csv',rows.map(r=>r.map(cell).join(',')).join('\n'),'text/csv')}catch(e){msg(e.message)}};
-// Keep supplier data local to this page; invalidate quoted room after any geometry change.
-let prevRender=render,prevInit=init;render=function(){prevRender();sync()};init=function(p){resetResults();lastSignature=null;prevInit(p);sync()};if(api)el('sp-source-note').textContent='Consulta el catálogo autorizado cuando esté configurado; también puedes añadir una oferta manual o importar JSON. No se consultan sitios sin autorización.';sync();
+/* Local offer intake works independently of the selected review project. */
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const panel = el('supplier-panel');
+  const catalog = window.ObraSuppliers;
+  const links = window.ObraProductLink;
+  if (!panel || !catalog || !links) return;
+
+  const api = panel.dataset.api;
+  const importApi = panel.dataset.importApi;
+  const catalogUrl = 'https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos';
+  const demoUrl = 'https://jayjayanton.github.io/ObraMetrica/static/own-plans/demo-products/marble-look.html';
+  const demoSupplier = 'ObraMétrica DEMO — no es una oferta comercial';
+  const fields = Object.fromEntries([...panel.querySelectorAll('[id^="sp-"]')].map(node => [node.id.slice(3), node]));
+  const val = key => fields[key].value;
+  const money = new Intl.NumberFormat('es-EC', {style: 'currency', currency: 'USD'}).format;
+  const format = new Intl.NumberFormat('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format;
+  const formatCoverage = new Intl.NumberFormat('es-EC', {maximumFractionDigits: 3}).format;
+  const selectedRoom = () => selected.length === 1 ? room(selected[0]) : null;
+  const approved = () => !!(selectedRoom()?.reviewed && P?.scale_confirmed);
+  const message = text => { fields.status.textContent = text; };
+  const importMessage = text => { fields['import-status'].textContent = text; };
+  let manual = [];
+  let imported = [];
+  let remote = [];
+  let offers = [];
+  let results = [];
+  let chosen = null;
+  let lastSignature;
+  let searchId = 0;
+  let importToken = 0;
+  let activeImportUrl = null;
+
+  function roomSignature(space) {
+    return space ? JSON.stringify([space.id, space.name, space.geometry, space.reviewed, P.scale_confirmed]) : null;
+  }
+
+  for (const [value, label] of Object.entries(catalog.materials)) fields['offer-material'].add(new Option(label, value));
+  for (const [value, label] of Object.entries(catalog.finishes)) {
+    if (value !== 'any') fields['offer-finish'].add(new Option(label, value));
+  }
+  fields.unit.value = 'box';
+  fields['offer-material'].value = 'porcelain';
+  fields['offer-finish'].value = 'marble';
+
+  function refreshOffers() {
+    const previous = fields.supplier.value;
+    const byKey = new Map();
+    for (const offer of [...imported, ...remote, ...manual]) {
+      byKey.set(JSON.stringify([offer.supplier, offer.sku || offer.url]), offer);
+    }
+    offers = [...byKey.values()];
+    const suppliers = [...new Set(offers.map(offer => offer.supplier))].sort();
+    fields.supplier.replaceChildren(new Option('Todos', ''), ...suppliers.map(name => new Option(name, name)));
+    fields.supplier.value = suppliers.includes(previous) ? previous : '';
+  }
+
+  function resetResults() {
+    searchId++;
+    results = [];
+    chosen = null;
+    fields.rows.replaceChildren();
+    fields.selected.hidden = true;
+  }
+
+  function sync() {
+    fields.controls.hidden = !P;
+    fields.controls.disabled = !approved();
+    const space = selectedRoom();
+    const signature = roomSignature(space);
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+    resetResults();
+    fields.room.textContent = space ? space.name + ' · ' + format(ObraQuantity.measure(space.geometry).area) + ' m²' : 'Sin ambiente seleccionado';
+    if (approved()) message('Elige el material y el rango de precio para comparar ofertas.');
+    else if (P) message('Confirma la escala y aprueba un ambiente para comparar ofertas.');
+    else message('Abre un proyecto revisado para cotizar productos por ambiente.');
+  }
+
+  function criteria() {
+    return {
+      material: val('material'), finish: val('finish'), min: val('min'), max: val('max'),
+      waste: val('waste'), supplier: val('supplier')
+    };
+  }
+
+  function selectOffer(offer, quote) {
+    if (!approved()) return;
+    quote ??= catalog.quote(selectedRoom(), P.scale_confirmed, offer, val('waste'));
+    chosen = {offer, quote, signature: roomSignature(selectedRoom())};
+    fields.selected.hidden = false;
+    fields['selected-name'].textContent = offer.name;
+    const source = offer.source === 'manual' ? 'Precio confirmado por el usuario' : 'Precio de catálogo';
+    const meta = [offer.supplier, catalog.materials[offer.material], catalog.finishes[offer.finish], source];
+    if (offer.observed_at) meta.push(offer.observed_at.slice(0, 10));
+    fields['selected-meta'].textContent = meta.join(' · ');
+    const lines = [
+      ['Superficie neta', format(quote.net) + ' m²'],
+      ['Precio por metro cuadrado', money(offer.price_m2) + '/m²'],
+      ['Costo sobre superficie neta', money(quote.net_cost)],
+      ['Superficie con desperdicio', format(quote.required) + ' m²'],
+      ['Costo con desperdicio', money(quote.required_cost)]
+    ];
+    if (quote.packages !== null) {
+      lines.push(
+        ['Cobertura por caja', formatCoverage(offer.coverage_m2) + ' m²'],
+        ['Precio por caja', money(offer.price_unit === 'box' ? offer.price : offer.price * offer.coverage_m2)],
+        ['Cajas necesarias', String(quote.packages)], ['Superficie a comprar', format(quote.purchase) + ' m²']
+      );
+    }
+    lines.push(['Total estimado de material', money(quote.cost)]);
+    const breakdown = document.createDocumentFragment();
+    for (const [label, value] of lines) {
+      const term = document.createElement('dt');
+      const cost = document.createElement('dd');
+      term.textContent = label;
+      cost.textContent = value;
+      breakdown.append(term, cost);
+    }
+    fields.breakdown.replaceChildren(breakdown);
+    fields['product-link'].href = offer.url;
+  }
+
+  function searchLocal(extra = '') {
+    resetResults();
+    if (!approved()) return;
+    try {
+      results = catalog.filter(offers, criteria(), selectedRoom(), P.scale_confirmed);
+      const rows = document.createDocumentFragment();
+      for (const [index, {offer, quote}] of results.entries()) {
+        const row = document.createElement('tr');
+        const link = document.createElement('a');
+        link.textContent = offer.name;
+        link.href = offer.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const meta = document.createElement('small');
+        meta.textContent = [offer.supplier, offer.sku, catalog.materials[offer.material], catalog.finishes[offer.finish]].filter(Boolean).join(' · ');
+        row.insertCell().append(link, meta);
+        row.insertCell().textContent = money(offer.price_m2);
+        let purchase = format(quote.purchase) + ' m²';
+        if (quote.packages !== null) purchase = quote.packages + (quote.packages === 1 ? ' caja · ' : ' cajas · ') + purchase;
+        row.insertCell().textContent = purchase;
+        row.insertCell().textContent = money(quote.cost);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Cotizar';
+        button.setAttribute('aria-label', 'Cotizar ' + offer.name);
+        button.dataset.index = index;
+        row.insertCell().append(button);
+        rows.append(row);
+      }
+      fields.rows.replaceChildren(rows);
+      const count = results.length === 1 ? '1 oferta coincide' : results.length + ' ofertas coinciden';
+      message(count + ' con los filtros. ' + (extra || (offers.length ? 'Verifica los precios y la disponibilidad con el proveedor.' : 'Agrega una oferta o importa un catálogo.')));
+      if (results.length === 1) selectOffer(results[0].offer, results[0].quote);
+    } catch (error) {
+      message(error.message);
+    }
+  }
+
+  fields.rows.addEventListener('click', event => {
+    const index = event.target.closest('button[data-index]')?.dataset.index;
+    const item = results[index];
+    if (item) selectOffer(item.offer, item.quote);
+  });
+
+  async function search() {
+    if (!approved()) return;
+    if (!api) {
+      searchLocal();
+      return;
+    }
+    const token = ++searchId;
+    const filters = criteria();
+    message('Consultando el catálogo autorizado…');
+    try {
+      const params = new URLSearchParams({material: filters.material, finish: filters.finish, min_price_m2: filters.min, max_price_m2: filters.max});
+      const response = await fetch(api + '?' + params, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+      const data = await response.json();
+      if (token !== searchId) return;
+      if (!response.ok || data.status !== 'ok') throw Error();
+      remote = catalog.feed(data.offers).offers;
+      refreshOffers();
+      searchLocal('Confirma la disponibilidad con el proveedor.');
+    } catch {
+      if (token !== searchId) return;
+      remote = [];
+      refreshOffers();
+      searchLocal('El catálogo remoto no está disponible. Puedes agregar precios manualmente.');
+    }
+  }
+
+  const draftFields = {
+    supplier: 'name', name: 'product', sku: 'sku', material: 'offer-material', finish: 'offer-finish',
+    price: 'price', price_unit: 'unit', coverage_m2: 'coverage'
+  };
+  function fillDraft(draft) {
+    for (const [key, field] of Object.entries(draftFields)) {
+      const value = draft[key];
+      if (value != null && value !== '' && (key !== 'price' || draft.currency === 'USD')) fields[field].value = String(value);
+    }
+    if (activeImportUrl === demoUrl) fields.name.value = demoSupplier;
+    fields.coverage.required = val('unit') === 'box';
+    fields['offer-details'].open = true;
+  }
+
+  function beginImport(url) {
+    activeImportUrl = url;
+    fields.url.value = url;
+    for (const key of Object.values(draftFields)) fields[key].value = '';
+    fields.coverage.required = false;
+    fields.name.value = url === demoUrl ? demoSupplier : new URL(url).hostname;
+    fields['import-open'].href = url;
+    fields['import-open'].hidden = false;
+    fields['copy-text'].value = '';
+    fields['copy-details'].open = false;
+    fields['offer-details'].open = true;
+    resetResults();
+  }
+
+  async function importLink() {
+    const token = ++importToken;
+    try {
+      const url = links.canonical(val('import-url'));
+      beginImport(url);
+      const match = links.matching(offers, url);
+      if (match) {
+        fillDraft(match);
+        importMessage('Ficha recuperada de las ofertas de esta sesión. Revisa sus datos y confirma la oferta.');
+        return;
+      }
+      if (!importApi) {
+        importMessage('Enlace listo. Copia los datos de la ficha o completa la oferta manualmente.');
+        fields['copy-details'].open = true;
+        return;
+      }
+      importMessage('Buscando una ficha autorizada…');
+      const response = await fetch(importApi, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url}),
+        cache: 'no-store', signal: AbortSignal.timeout(60000)
+      });
+      const data = await response.json();
+      if (token !== importToken || url !== activeImportUrl) return;
+      if (!response.ok || data.status !== 'ok' || !data.draft || links.canonical(data.draft.url) !== url) {
+        throw Error('No se pudo verificar una ficha para este enlace.');
+      }
+      fillDraft(data.draft);
+      importMessage(data.source === 'demo_page' ? 'Precio simulado de un producto de ejemplo. Revisa sus datos en la oferta.' :
+        'Ficha recuperada. Confirma la variante, el precio en USD, la unidad de venta y la cobertura.');
+    } catch {
+      if (token !== importToken) return;
+      if (!activeImportUrl) {
+        importMessage('Ingresa un enlace HTTPS válido del producto.');
+        return;
+      }
+      importMessage('No se pudo importar la ficha. Copia sus datos o completa la oferta manualmente.');
+      fields['copy-details'].open = true;
+    }
+  }
+
+  fields['import-link'].addEventListener('click', importLink);
+  fields['import-demo'].addEventListener('click', () => {
+    fields['import-url'].value = demoUrl;
+    importLink();
+  });
+  fields['import-url'].addEventListener('input', () => {
+    importToken++;
+    activeImportUrl = null;
+    fields['import-open'].hidden = true;
+    importMessage('Pulsa Importar enlace para consultar la ficha.');
+  });
+
+  fields['copy-parse'].addEventListener('click', () => {
+    try {
+      if (!activeImportUrl || links.canonical(val('import-url')) !== activeImportUrl) throw Error('Importa primero el enlace del producto.');
+      importToken++;
+      const draft = links.productFacts(val('copy-text'));
+      if (!Object.keys(draft).length) throw Error('Los datos copiados son insuficientes. Completa la oferta manualmente.');
+      for (const key of ['price', 'unit', 'coverage']) fields[key].value = '';
+      fillDraft(draft);
+      importMessage('Datos copiados a la oferta. Revisa los campos y confirma el producto.');
+    } catch (error) {
+      importMessage(error.message);
+    }
+  });
+
+  fields.form.addEventListener('input', () => { importToken++; });
+  fields.form.addEventListener('submit', event => {
+    event.preventDefault();
+    importToken++;
+    try {
+      const offer = catalog.normalize({
+        name: val('product'), supplier: links.canonical(val('url')) === demoUrl ? demoSupplier : val('name'),
+        sku: val('sku'), material: val('offer-material'), finish: val('offer-finish'), currency: 'USD',
+        price: val('price'), price_unit: val('unit'), coverage_m2: val('coverage'), url: val('url'),
+        observed_at: new Date().toISOString()
+      });
+      manual = manual.filter(item => item.supplier !== offer.supplier || (item.sku || item.url) !== (offer.sku || offer.url));
+      manual.push(offer);
+      refreshOffers();
+      if (approved()) {
+        searchLocal();
+        selectOffer(offer);
+        message('Oferta confirmada. La cotización corresponde al ambiente seleccionado.');
+      } else {
+        message('Oferta guardada para esta sesión. Aprueba un ambiente para calcular el costo de compra.');
+      }
+    } catch (error) {
+      message(error.message);
+    }
+  });
+
+  fields.unit.addEventListener('change', () => { fields.coverage.required = val('unit') === 'box'; });
+  fields.search.addEventListener('click', search);
+  fields.controls.addEventListener('input', () => {
+    resetResults();
+    fields.browse.href = val('material') === 'porcelain' ? catalogUrl + '/porcelanato' : catalogUrl;
+    if (approved()) message('Pulsa Comparar ofertas para aplicar los filtros.');
+  });
+
+  fields.feed.addEventListener('change', async event => {
+    const input = event.target;
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw Error('El catálogo debe pesar como máximo 1 MiB.');
+      const data = catalog.feed(JSON.parse(await file.text()));
+      imported = data.offers;
+      refreshOffers();
+      fields['feed-count'].textContent = data.offers.length + ' válidas · ' + data.errors.length + ' descartadas';
+      if (approved()) searchLocal();
+      else message('Catálogo importado. Aprueba un ambiente para comparar ofertas.');
+    } catch (error) {
+      message(error instanceof SyntaxError ? 'Selecciona un catálogo en formato JSON válido.' : error.message);
+    } finally {
+      input.value = '';
+    }
+  });
+
+  fields.template.addEventListener('click', event => {
+    event.preventDefault();
+    const template = {offers: [{
+      name: 'REEMPLAZAR POR PRODUCTO AUTORIZADO', supplier: 'Proveedor', sku: '', material: 'porcelain', finish: 'marble',
+      currency: 'USD', price: 0, price_unit: 'box', coverage_m2: 0, observed_at: 'YYYY-MM-DD', url: 'https://example.com/producto'
+    }]};
+    save('plantilla_ofertas.json', JSON.stringify(template, null, 2), 'application/json');
+  });
+
+  function currentQuote() {
+    if (!approved() || !chosen || chosen.signature !== roomSignature(selectedRoom())) {
+      throw Error('El ambiente cambió. Vuelve a cotizar el material.');
+    }
+    return chosen;
+  }
+
+  fields.use.addEventListener('click', () => {
+    try {
+      const {offer, quote} = currentQuote();
+      el('qty-kind').value = 'floor';
+      el('qty-waste').value = quote.waste;
+      el('qty-pack').value = offer.coverage_m2 ?? '';
+      el('qty-price').value = offer.price_m2;
+      el('qty-controls').dispatchEvent(new Event('input', {bubbles: true}));
+      el('qty-kind').focus({preventScroll: true});
+      el('qty-panel').scrollIntoView({block: 'start'});
+      message('Precio y cobertura copiados a Cantidades. Agrega el material a la lista o exporta la cotización con su enlace.');
+    } catch (error) {
+      message(error.message);
+    }
+  });
+
+  fields.export.addEventListener('click', () => {
+    try {
+      const {offer, quote} = currentQuote();
+      const rows = [[
+        'ambiente', 'proveedor', 'producto', 'SKU', 'material', 'acabado', 'url', 'fecha_precio', 'origen_precio',
+        'USD_m2', 'area_neta_m2', 'desperdicio_pct', 'area_requerida_m2', 'cobertura_caja_m2', 'cajas', 'area_compra_m2',
+        'precio_publicado', 'unidad_precio', 'total_USD'
+      ], [
+        quote.room_name, offer.supplier, offer.name, offer.sku, offer.material, offer.finish, offer.url,
+        offer.observed_at, offer.source, quote.price_m2, quote.net, quote.waste, quote.required, offer.coverage_m2,
+        quote.packages, quote.purchase, offer.price, offer.price_unit, quote.cost.toFixed(2)
+      ]];
+      const csvCell = value => {
+        let text = String(value ?? '');
+        if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+      };
+      save('obrametrica_cotizacion_material.csv', rows.map(row => row.map(csvCell).join(',')).join('\n'), 'text/csv');
+    } catch (error) {
+      message(error.message);
+    }
+  });
+
+  document.addEventListener('obra:project-opened', () => { lastSignature = undefined; });
+  document.addEventListener('obra:view-updated', sync);
+  sync();
 })();

@@ -1,5 +1,7 @@
-# Own-plan material preview
+# Revisión local de planos
 
-The original estimator and example remain available. The **Trabaja con tus propios planos** navigation opens `static/own-plans/index.html`. Import a previously processed ObraMétrica review-project JSON (up to 5 MiB). Confirm scale and review a room, then calculate flooring, wall tile, paint or skirting. All processing in this fallback stays in the browser. Approval and simple local topology checks are not independent certification. The geometry is read-only; use the CAD review engine for splits, merges and boundary corrections. Estimates are session-local; export the material CSV before leaving. No actual drawing or private model is published.
+Desde `static/own-plans/index.html` puedes abrir el [analizador DXF](https://obrametrica-review.onrender.com), volver al estudio manual o importar un proyecto JSON del analizador (hasta 5 MiB). Las correcciones de contorno se realizan en el analizador. La revisión del JSON se ejecuta en el navegador.
 
-The full automatic DXF review API and material calculator are committed in the private ML repository. The hosted service creation was blocked by missing Render GitHub repository access; no nonworking upload endpoint is linked. Once the service is live and tested, add its URL to this navigation. The original manual estimator is unchanged.
+Verifica la escala, selecciona un ambiente y aprueba su contorno para habilitar las cantidades y cotizaciones. Al volver a abrir un proyecto, se recalculan las áreas y se pide verificar de nuevo la escala y los ambientes. Los ambientes aprobados no pueden superponerse.
+
+Las medidas y la revisión se pueden exportar como JSON o CSV. Exporta por separado las cantidades de material y las cotizaciones para conservarlas después de cerrar la sesión. Puedes consultar fichas de producto sin abrir un plano. La importación de una ficha autorizada envía solo su URL al servicio de materiales.

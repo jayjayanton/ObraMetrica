@@ -28,6 +28,7 @@ function setImportControls() {
 }
 
 function localImportHelp(ext) {
+  if (ext === 'dxf') return 'Para reconocer los ambientes del DXF, abre la revisión CAD en línea desde el enlace de abajo. También puedes medir el DXF en el estudio con el servidor local.';
   return 'Para abrir un ' + ext.toUpperCase() +
     ', inicia el servidor local de ObraMétrica y abre el archivo desde esa versión. ' +
     'También puedes exportar el plano como PNG o JPG para medirlo aquí.';
@@ -65,8 +66,8 @@ function modal(open) {
     $('file').value = '';
     chooseFile(null);
     $('importGuide').textContent = webDemo
-      ? 'Aquí puedes abrir imágenes PNG/JPG y proyectos JSON. DXF y PDF requieren el servidor local. Para DWG, puedes explorar la miniatura si el archivo la incluye.'
-      : 'Las imágenes y los proyectos JSON se abren en este navegador. DXF y PDF usan el servidor de ObraMétrica. La geometría DWG requiere un conversor instalado.';
+      ? 'Abre una imagen PNG/JPG o un proyecto JSON del estudio. Abajo encontrarás la opción de revisión en línea para DXF.'
+      : 'Las imágenes y los proyectos JSON del estudio se abren en este navegador. Para importar CAD o PDF se necesita el servidor local.';
     importDialog.classList.remove('hidden');
     importDialog.showModal();
     $('file').focus();
@@ -93,7 +94,6 @@ importDialog.addEventListener('close', () => {
     $('uploadTop').focus({preventScroll: true});
   }
 });
-$('uploadTop').onclick = () => modal(true);
 $('closeModal').onclick = () => modal(false);
 $('file').onchange = event => chooseFile(event.target.files[0]);
 const dropZone = $('drop');
@@ -225,7 +225,10 @@ async function loadFile(file, signal) {
     } catch {
       throw Error('Este JSON no se pudo leer. Elige un proyecto exportado desde ObraMétrica.');
     }
-    if (saved?.format !== 'obrametrica-v1') throw Error('Elige un proyecto JSON guardado desde ObraMétrica.');
+    if (saved?.drawing && saved.metadata && Array.isArray(saved.rooms)) {
+      throw Error('Este JSON es un proyecto de revisión CAD. Entra en Planos CAD y elige «Abrir proyecto JSON».');
+    }
+    if (saved?.format !== 'obrametrica-v1') throw Error('Elige un proyecto JSON guardado desde el estudio de ObraMétrica.');
     return {project: saved.project, items: saved.items || [], markup: saved.markup || 0};
   }
   if (['png', 'jpg', 'jpeg'].includes(ext)) {
@@ -275,6 +278,7 @@ $('importBtn').onclick = async () => {
     openProject(result.project, result.items, result.markup);
     markProjectSaved();
     modal(false);
+    setPanel('viewerPanel');
     showWork();
     window.scrollTo(0, 0);
     msg('Proyecto abierto.');

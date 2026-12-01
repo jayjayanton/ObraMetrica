@@ -27,11 +27,16 @@ function renderSheets(view) {
   }).join('');
 }
 
+// Imported shapes are immutable; manual measurements only add rooms.
+const geometryLayerCounts = new WeakMap();
 function renderLayers(view) {
-  const counts = new Map(Object.keys(view.layerMeta || {}).map(name => [name, 0]));
-  for (const entity of [...view.shapes, ...view.rooms]) {
-    counts.set(entity.layer, (counts.get(entity.layer) || 0) + 1);
+  if (!geometryLayerCounts.has(view)) {
+    const base = new Map(Object.keys(view.layerMeta || {}).map(name => [name, 0]));
+    for (const shape of view.shapes) base.set(shape.layer, (base.get(shape.layer) || 0) + 1);
+    geometryLayerCounts.set(view, base);
   }
+  const counts = new Map(geometryLayerCounts.get(view));
+  for (const room of view.rooms) counts.set(room.layer, (counts.get(room.layer) || 0) + 1);
   $('layers').innerHTML = counts.size ? [...counts].map(([name, count], index) => {
     const checked = !hiddenLayers.has(name);
     const label = esc(name);
@@ -76,12 +81,12 @@ function renderScale(view, scale, thumbnail) {
 }
 
 function renderRooms(rooms, scale, thumbnail) {
-  const totalArea = rooms.reduce((sum, room) => sum + polyArea(room.points), 0);
+  const totalArea = rooms.reduce((sum, room) => sum + roomArea(room), 0);
   $('kArea').textContent = scale && rooms.length ? surfaceNumber.format(totalArea * scale ** 2) : '—';
   $('kRooms').textContent = thumbnail ? '—' : rooms.length;
   $('rooms').innerHTML = rooms.length ? rooms.map(room => {
     const active = selected.has(room.id);
-    const area = scale ? `${surfaceNumber.format(polyArea(room.points) * scale ** 2)} m²` : '—';
+    const area = scale ? `${surfaceNumber.format(roomArea(room) * scale ** 2)} m²` : '—';
     return `<button type="button" class="roomline${active ? ' active' : ''}" data-room="${esc(room.id)}" aria-pressed="${active}">
       <span class="room-check" aria-hidden="true">${active ? '✓' : ''}</span>
       <span class="room-name">${esc(room.name)}${room.reviewed ? '' : ' <small class="room-review">(por revisar)</small>'}</span>
@@ -91,11 +96,25 @@ function renderRooms(rooms, scale, thumbnail) {
     sheet().rooms.length ? 'Activa las capas de ambientes para ver la lista.' :
     'Dibuja un área en el plano para crear el primer ambiente.'}</p>`;
 
-  const allSelected = rooms.length > 0 && rooms.every(room => selected.has(room.id));
-  $('allRooms').disabled = !rooms.length;
+  syncRoomButtons();
+}
+
+function syncRoomButtons() {
+  const buttons = $('rooms').querySelectorAll('[data-room]');
+  let chosen = 0;
+  for (const button of buttons) {
+    const active = selected.has(button.dataset.room);
+    if (active) chosen++;
+    if (button.classList.contains('active') === active) continue;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.querySelector('.room-check').textContent = active ? '✓' : '';
+  }
+  const allSelected = chosen > 0 && chosen === buttons.length;
+  $('allRooms').disabled = !buttons.length;
   $('allRooms').textContent = allSelected ? 'Ninguno' : 'Todos';
   $('allRooms').setAttribute('aria-label', allSelected ? 'Quitar la selección de ambientes' : 'Seleccionar todos los ambientes visibles');
-  $('renameRoom').disabled = currentRooms().length !== 1;
+  $('renameRoom').disabled = chosen !== 1;
 }
 
 function renderMeasurementTools(view, thumbnail) {
@@ -157,17 +176,25 @@ function render() {
   renderMeasurementTools(view, thumbnail);
   renderCanvas();
   renderCost();
-  renderBudget();
 
   if (key) document.querySelector(`[${key}="${CSS.escape(value)}"]`)?.focus({preventScroll: true});
 }
 
+function renderSelection() {
+  syncRoomButtons();
+  renderCanvasSelection();
+  renderTrace();
+  renderMeasurementTools(sheet(), sheet().kind === 'thumbnail');
+  renderCost();
+}
+
 function renderCost() {
   const measurement = quantity();
-  const amounts = cost();
+  const amounts = cost(measurement.q);
   const missing = measurement.q === null;
   $('selName').textContent = measurement.desc;
   $('selQty').textContent = missing ? '—' : `${surfaceNumber.format(measurement.q)} ${measurement.unit}`;
+  $('mobileSelection').textContent = missing ? measurement.desc : measurement.desc + ' · ' + $('selQty').textContent;
   $('selSource').textContent = missing && task.id === 'count'
     ? 'Usa Conteo y marca cada elemento.' : measurement.source;
   $('costMat').textContent = money(amounts.m);
@@ -184,9 +211,6 @@ function renderCost() {
 
 function renderBudget() {
   const currentDelete = document.activeElement?.getAttribute('data-remove');
-  const direct = items.reduce((sum, item) => sum + item.total, 0);
-  const surcharge = direct * num('markup') / 100;
-  const estimated = money(direct + surcharge);
   $('items').innerHTML = items.map((item, index) => `<tr>
     <td><strong>${esc(item.name)}</strong><br><small>${esc(item.sheet)} · ${esc(item.location)} · ${esc(item.source)}</small></td>
     <td data-label="Cantidad">${fmt(item.qty)}</td><td data-label="Unidad">${esc(item.unit)}</td>
@@ -201,14 +225,22 @@ function renderBudget() {
   $('exportBtn').title = empty ? 'Agrega un rubro para exportar el presupuesto' : 'Descargar presupuesto en CSV';
   $('kItems').textContent = items.length;
   $('navBudgetCount').textContent = items.length;
-  $('kTotal').textContent = estimated;
-  $('summaryTotal').textContent = estimated;
-  $('directTotal').textContent = money(direct);
-  $('markupTotal').textContent = money(surcharge);
-  $('grandTotal').textContent = estimated;
+  $('navBudgetCount').hidden = empty;
+  renderBudgetTotals();
   $('reportTitle').textContent = [project.name, project.city, new Date().toLocaleDateString('es-EC'), project.source].join(' · ');
   if (currentDelete != null) {
     const next = $('items').querySelector(`[data-remove="${Math.min(Number(currentDelete), items.length - 1)}"]`) || $('markup');
     next.focus({preventScroll: true});
   }
+}
+
+function renderBudgetTotals() {
+  const direct = items.reduce((sum, item) => sum + item.total, 0);
+  const surcharge = direct * num('markup') / 100;
+  const estimated = money(direct + surcharge);
+  $('kTotal').textContent = estimated;
+  $('summaryTotal').textContent = estimated;
+  $('directTotal').textContent = money(direct);
+  $('markupTotal').textContent = money(surcharge);
+  $('grandTotal').textContent = estimated;
 }

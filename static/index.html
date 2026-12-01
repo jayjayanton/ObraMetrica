@@ -3,31 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#212729">
+  <meta name="theme-color" content="#f9faf8">
   <meta name="description" content="Mide ambientes en tus planos y prepara un presupuesto de acabados con tus propios precios unitarios.">
-  <title>ObraMétrica · Estudio de cantidades</title>
+  <title>ObraMétrica · Planos y presupuestos</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/studio.css">
 </head>
 <body>
-  <a class="skip" href="#mainContent">Saltar al contenido</a>
+  <a class="skip" href="#home">Saltar al contenido</a>
   <header class="mast">
     <div class="mast-inner">
-      <div class="brand"><img src="assets/mark.svg" width="39" height="39" alt=""><span>Obra<strong>Métrica</strong></span></div>
+      <a class="brand" href="#inicio" aria-label="ObraMétrica, inicio"><img src="assets/mark.svg" width="39" height="39" alt=""><span>Obra<strong>Métrica</strong></span></a>
       <nav class="main-nav" aria-label="Navegación principal">
-        <button id="navWorkspace" class="active" aria-current="page"><i data-icon="studio"></i>Estudio</button>
-        <button id="navBudget"><i data-icon="budget"></i>Presupuesto <span class="nav-count" id="navBudgetCount">0</span></button>
-        <button id="navAbout"><i data-icon="book"></i>Guía</button>
-        <a class="own-plans-nav" href="own-plans/index.html" title="Trabaja con tus propios planos">Trabaja con tus propios planos</a>
+        <a href="#inicio" id="navHome" aria-current="page">Inicio</a>
+        <a href="#estudio" id="navWorkspace">Estudio</a>
+        <a href="#presupuesto" id="navBudget">Presupuesto <span class="nav-count" id="navBudgetCount" hidden>0</span></a>
+        <a href="own-plans/index.html">Planos CAD</a>
       </nav>
       <div class="mast-actions">
-        <span class="country" title="Ecuador · Dólares estadounidenses"><span class="ec-flag" aria-hidden="true"></span>EC <span class="sep">/</span> USD</span>
-        <button class="button mast-open" id="uploadTop"><i data-icon="plus"></i>Abrir plano</button>
+        <a href="#guia" id="navAbout" class="guide-link"><i data-icon="book"></i>Guía</a>
+        <button class="button primary mast-open" id="uploadTop" data-open-plan hidden><i data-icon="folder"></i>Abrir plano</button>
+        <span class="country"><span class="ec-flag" aria-hidden="true"></span>Ecuador <span class="sep">/</span> USD</span>
       </div>
     </div>
   </header>
-  <div id="mainContent" tabindex="-1"></div>
-  <main class="page" id="work">
+  <main id="home" class="home page" tabindex="-1">
+    <section class="home-hero" aria-labelledby="homeTitle">
+      <div class="hero-copy">
+        <p class="home-kicker"><span aria-hidden="true"></span>Estudio de cuantificación</p>
+        <h1 id="homeTitle">Del plano al<br><em>presupuesto.</em></h1>
+        <p class="hero-description">Mide ambientes, calcula materiales y arma tu presupuesto de acabados con tus propios precios.</p>
+        <div class="hero-actions">
+          <button class="button primary" data-open-plan><i data-icon="folder"></i>Abrir un plano</button>
+          <a class="button" href="#estudio" id="homeStudio">Explorar el ejemplo</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="assets/residencia-estudio.webp" width="1320" height="880" loading="lazy" alt="Maqueta arquitectónica en corte que muestra la distribución interior de una vivienda." fetchpriority="high">
+        <figcaption><span><i class="caption-line" aria-hidden="true"></i>Vivienda en corte</span><span>Axonometría</span></figcaption>
+      </figure>
+    </section>
+    <section class="home-tools" aria-labelledby="homeToolsTitle">
+      <h2 id="homeToolsTitle">Herramientas de trabajo</h2>
+      <div class="workflow-grid">
+        <a class="workflow-card" href="#estudio">
+          <span class="workflow-icon measure-icon"><i data-icon="ruler"></i></span>
+          <h3>Medición en plano</h3><p>Selecciona ambientes o traza áreas, longitudes y conteos sobre una planta.</p>
+          <span class="card-link">Ir al estudio</span>
+        </a>
+        <a class="workflow-card" href="own-plans/index.html">
+          <span class="workflow-icon cad-icon"><i data-icon="layers"></i></span>
+          <h3>Revisión de planos CAD</h3><p>Analiza un DXF, revisa los límites de cada ambiente y cotiza sus acabados.</p>
+          <span class="card-link">Revisar planos</span>
+        </a>
+        <a class="workflow-card" href="#presupuesto">
+          <span class="workflow-icon cost-icon"><i data-icon="calculator"></i></span>
+          <h3>Presupuesto de obra</h3><p>Consulta rubros y costos unitarios. Ajusta el recargo y exporta tu estimación.</p>
+          <span class="card-link">Ver presupuesto</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <p id="workspaceStatus" role="status" class="page load-status" hidden>Cargando el estudio…</p>
+  <main class="page hidden" id="work" tabindex="-1" inert>
     <div class="project-head">
       <div class="project-title">
         <div class="project-type"><span class="dash"></span><span id="workspaceContext">Estudio de cantidades</span></div>
@@ -51,13 +89,14 @@
       </section>
     </details>
 
-    <div id="studio">
-      <nav class="mobile-jumps" aria-label="Ir a una herramienta"><button data-jump="viewerPanel"><i data-icon="blueprint"></i>Plano</button><button data-jump="scopePanel"><i data-icon="layers"></i>Rubros</button><button data-jump="takeoffPanel"><i data-icon="calculator"></i>Cálculo</button></nav>
+    <div id="studio" data-panel="viewerPanel">
+      <nav class="mobile-jumps" aria-label="Paneles del estudio"><button data-jump="viewerPanel" aria-controls="viewerPanel" aria-pressed="true"><i data-icon="blueprint"></i>Plano</button><button data-jump="scopePanel" aria-controls="scopePanel" aria-pressed="false"><i data-icon="layers"></i>Rubros</button><button data-jump="takeoffPanel" aria-controls="takeoffPanel" aria-pressed="false"><i data-icon="calculator"></i>Cálculo</button></nav>
       <div class="bench">
         <aside class="panel scope" id="scopePanel" tabindex="-1" aria-labelledby="scopeTitle">
           <header class="panel-head"><i data-icon="layers"></i><h2 id="scopeTitle">Rubros de obra</h2></header>
           <div class="task-list" id="tasks"></div>
-          <details class="settings" open><summary><i data-icon="eye"></i>Capas del plano</summary>
+          <div class="scope-next mobile-step"><button id="measureSelection" class="button"><i data-icon="blueprint"></i>Medir en el plano</button></div>
+          <details class="settings"><summary><i data-icon="eye"></i>Capas del plano</summary>
             <div class="settings-body"><div class="layer-list" id="layers"></div><button class="text-button" id="toggleLayers">Ocultar todas</button></div>
           </details>
           <details class="settings" id="scaleSettings"><summary><i data-icon="ruler"></i>Escala y vistas</summary>
@@ -81,15 +120,20 @@
             <svg id="drawing" xmlns="http://www.w3.org/2000/svg" aria-label="Plano interactivo. También puedes seleccionar ambientes en el panel de cuantificación."></svg>
             <div class="canvas-controls"><button id="zoomOut" title="Alejar" aria-label="Alejar"><i data-icon="minus"></i></button><output id="zoomLabel" aria-label="Zoom">100%</output><button id="zoomIn" title="Acercar" aria-label="Acercar"><i data-icon="plus"></i></button><button id="fitBtn" title="Encuadrar plano" aria-label="Encuadrar plano"><i data-icon="fit"></i></button></div>
           </div>
+          <div class="mobile-step mobile-estimate"><output id="mobileSelection" aria-live="polite"></output><button id="calculateSelection" class="button"><i data-icon="calculator"></i>Calcular rubro</button></div>
           <div class="viewer-caption"><i data-icon="pointer"></i><span id="hint">Selecciona uno o varios ambientes en el plano.</span></div>
           <div class="legend"><span><i class="legend-line"></i>Geometría</span><span><i class="legend-room"></i>Ambiente</span><span><i class="legend-selected"></i>Selección</span></div>
           <details class="viewer-info"><summary>Información de la vista</summary><p id="viewerNote"></p></details>
         </section>
 
         <aside class="panel inspector" id="takeoffPanel" tabindex="-1" aria-labelledby="takeoffTitle">
-          <header class="panel-head"><i data-icon="calculator"></i><h2 id="takeoffTitle">Cuantificación</h2></header>
+          <header class="panel-head"><i data-icon="calculator"></i><h2 id="takeoffTitle">Cálculo del rubro</h2></header>
           <div class="inspector-section">
             <div class="selected-card" aria-live="polite" aria-atomic="true"><div class="selected-heading"><span class="selection-dot"></span><span id="activeTaskName">Pisos</span></div><strong id="selQty">—</strong><span id="selName"></span><small id="selSource"></small></div>
+            <details class="room-picker"><summary><i data-icon="rooms"></i>Elegir ambientes</summary>
+              <div class="section-head"><h3>Ambientes de la vista</h3><button id="allRooms" class="text-button">Todos</button></div>
+              <div class="room-list" id="rooms"></div><button id="renameRoom" class="text-button rename">Editar nombre del ambiente</button>
+            </details>
           </div>
           <div class="inspector-section pricing">
             <label for="itemName">Descripción del rubro</label><input id="itemName" value="Instalación de piso">
@@ -105,7 +149,7 @@
             <button id="addItem" class="button primary full"><i data-icon="plus"></i>Agregar al presupuesto</button>
             <button id="reviewBudget" class="text-button review">Ver presupuesto</button>
           </div>
-          <div class="inspector-section room-section"><div class="section-head"><h3>Ambientes de la vista</h3><button id="allRooms" class="text-button">Todos</button></div><div class="room-list" id="rooms"></div><button id="renameRoom" class="text-button rename">Editar nombre del ambiente</button></div>
+
         </aside>
       </div>
     </div>
@@ -120,29 +164,24 @@
     </section>
   </main>
 
-  <main id="about" class="page guide hidden">
-    <div class="project-head"><div><div class="project-type"><span class="dash"></span>Guía del estudio</div><h1>Del plano al presupuesto</h1><p>Prepara una estimación de acabados a partir de tus propias medidas y precios.</p></div><button class="button" id="aboutDemo"><i data-icon="studio"></i>Volver al estudio</button></div>
+  <main id="about" class="page guide hidden" tabindex="-1">
+    <div class="project-head"><div><div class="project-type"><span class="dash"></span>Guía del estudio</div><h1>Cómo usar ObraMétrica</h1><p>Prepara una estimación de acabados a partir de tus propias medidas y precios.</p></div><button class="button" id="aboutDemo"><i data-icon="studio"></i>Volver al estudio</button></div>
     <div class="guide-grid"><section class="panel guide-card"><i data-icon="blueprint"></i><h2>Prepara el plano</h2><p>Abre un archivo y elige la planta que vas a medir. Confirma la unidad del dibujo o calibra dos puntos de distancia conocida en <strong>Escala y vistas</strong>.</p></section><section class="panel guide-card"><i data-icon="ruler"></i><h2>Mide los acabados</h2><p>Elige un rubro. Selecciona ambientes para sumar sus áreas o dibuja con las herramientas del visor. Para mampostería, traza la longitud del muro e indica su altura y sus vanos.</p></section><section class="panel guide-card"><i data-icon="budget"></i><h2>Arma el presupuesto</h2><p>Introduce tus precios de material, mano de obra y equipo. Agrega cada rubro al presupuesto. Desde allí puedes aplicar un recargo, descargar el CSV o imprimir en PDF.</p></section></div>
-    <div class="guide-bottom"><section class="panel guide-formats"><h2>Formatos compatibles</h2><dl><div><dt>PNG y JPG</dt><dd>Abre la imagen en el navegador y calibra una medida antes de dibujar.</dd></div><div><dt>Proyecto JSON</dt><dd>Recupera las vistas, los rubros y el recargo guardados con ObraMétrica.</dd></div><div><dt>PDF y DXF</dt><dd>Requieren el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local</a>. Cada página o presentación se revisa por separado.</dd></div><div><dt>DWG</dt><dd>Para medir la geometría se requiere un conversor local compatible. Una miniatura solo permite inspección visual.</dd></div></dl></section><section class="guide-example"><i data-icon="rooms"></i><h2>Practica con Los Arrayanes</h2><p>Explora dos plantas ficticias, mide una cocina y calcula el primer rubro con precios de ejemplo.</p><button id="demoBtn" class="button">Cargar proyecto de ejemplo</button><p class="guide-note">Las cantidades requieren revisión profesional. Los precios de ejemplo son ilustrativos.</p></section></div>
+    <div class="guide-bottom"><section class="panel guide-formats"><h2>Formatos compatibles</h2><dl><div><dt>PNG y JPG</dt><dd>Abre la imagen en el navegador y calibra una medida antes de dibujar.</dd></div><div><dt>Proyecto JSON</dt><dd>Recupera las vistas, los rubros y el recargo guardados con ObraMétrica.</dd></div><div><dt>PDF y DXF</dt><dd>Para medirlos en el estudio, usa el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local</a>. También puedes <a href="own-plans/index.html">revisar ambientes de un DXF en línea</a>.</dd></div><div><dt>DWG</dt><dd>Para medir la geometría se requiere un conversor local compatible. Una miniatura solo permite inspección visual.</dd></div></dl></section><section class="guide-example"><i data-icon="rooms"></i><h2>Practica con Los Arrayanes</h2><p>Explora dos plantas ficticias, mide una cocina y calcula el primer rubro con precios de ejemplo.</p><button id="demoBtn" class="button">Cargar proyecto de ejemplo</button><p class="guide-note">Las cantidades requieren revisión profesional. Los precios de ejemplo son ilustrativos.</p></section></div>
   </main>
-  <footer class="site-foot"><span>ObraMétrica <b>·</b> Estudio de cantidades</span><span>Ecuador <b>·</b> Sistema métrico <b>·</b> USD</span></footer>
+  <footer class="site-foot"><span class="footer-brand"><img src="assets/mark.svg" width="22" height="22" alt="">ObraMétrica</span><span>Sistema métrico <b>·</b> Ecuador <b>·</b> USD</span></footer>
 
   <dialog id="importModal" aria-labelledby="importTitle">
     <div class="modal-head"><div><div class="project-type">Archivos del proyecto</div><h2 id="importTitle">Abrir un plano</h2></div><button id="closeModal" class="icon-button" aria-label="Cerrar"><i data-icon="cross"></i></button></div>
     <div class="modal-inner"><p id="importGuide">Abre una imagen o un proyecto JSON en este navegador.</p><div class="drop" id="drop"><span class="drop-icon"><i data-icon="upload"></i></span><label for="file">Selecciona o arrastra tu archivo</label><input type="file" id="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,.json"><small>DWG, DXF, PDF, PNG, JPG y JSON · Máximo 35 MB</small></div>
       <p id="importStatus" class="import-status hidden" role="status" aria-live="polite"></p>
       <div class="formgrid"><label>Nombre del proyecto<input id="newName" placeholder="Nombre del archivo"></label><label>Ciudad / provincia<input id="city" value="Quito, Pichincha"></label></div>
-      <details class="format-note"><summary>Cómo abrir archivos CAD o PDF</summary><p>Ejecuta el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local de ObraMétrica</a> para importar DXF y PDF. DWG requiere un conversor compatible. Una miniatura DWG se puede consultar sin medir.</p></details>
+      <a class="import-cad" href="own-plans/index.html"><i data-icon="layers"></i><span><strong>Ir a Planos CAD</strong><small>Analiza un DXF en línea o abre su proyecto JSON revisado.</small></span></a>
+      <details class="format-note"><summary>Importación local de CAD o PDF</summary><p>Ejecuta el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local de ObraMétrica</a> para importar DXF y PDF. DWG requiere un conversor compatible. Una miniatura DWG se puede consultar sin medir.</p></details>
     </div><div class="modal-actions"><button class="hidden button" id="exampleFile">Ver miniatura de referencia</button><button class="button primary" id="importBtn">Abrir archivo</button></div>
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script src="assets/icons.js"></script>
-  <script src="assets/demo.js"></script>
-  <script src="assets/model.js"></script>
-  <script src="assets/drawing.js"></script>
-  <script src="assets/render.js"></script>
-  <script src="assets/controls.js"></script>
-  <script src="assets/import.js"></script>
-  <script src="assets/start.js"></script>
+  <script src="assets/navigation.js"></script>
 </body>
 </html>

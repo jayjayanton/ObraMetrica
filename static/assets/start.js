@@ -9,11 +9,10 @@ if (PRIVATE_REFERENCE) {
 
 resetView();
 render();
+renderBudget();
 
-
-const phoneLayout = window.matchMedia('(max-width: 680px)');
 function setSummaryLayout() {
-  $('metricsPanel').open = !phoneLayout.matches;
+  $('metricsPanel').open = !compactStudio.matches;
 }
 setSummaryLayout();
-phoneLayout.addEventListener('change', setSummaryLayout);
+compactStudio.addEventListener('change', setSummaryLayout);

@@ -3,8 +3,7 @@ function path(points, closed = false) {
 }
 
 function drawingPatterns(step, ink, hatchStep) {
-  return `<defs>
-    <pattern id="draftGrid" width="${step}" height="${step}" patternUnits="userSpaceOnUse">
+  return `<pattern id="draftGrid" width="${step}" height="${step}" patternUnits="userSpaceOnUse">
       <path d="M ${step} 0 H 0 V ${step}" stroke="${ink}" stroke-width="${step * 0.016}" fill="none"/>
     </pattern>
     <pattern id="draftGridMajor" width="${step * 5}" height="${step * 5}" patternUnits="userSpaceOnUse">
@@ -14,8 +13,7 @@ function drawingPatterns(step, ink, hatchStep) {
     <pattern id="selectedHatch" width="${hatchStep}" height="${hatchStep}" patternUnits="userSpaceOnUse">
       <path d="M0 ${hatchStep} L${hatchStep} 0" stroke="#f5b48a" stroke-opacity=".26"
         stroke-width="${hatchStep * 0.07}"/>
-    </pattern>
-  </defs>`;
+    </pattern>`;
 }
 
 // Place identifiers in the clear portion of the furnished demonstration rooms.
@@ -55,7 +53,7 @@ function roomGraphic(room, index, context) {
   const fs = Math.min(fontSize, maxWidth / (Math.max(4, roomName.length) * 0.56));
   const color = hasImage ? '#261d17' : chosen ? '#ffe5cc' : '#edf0e6';
   const bg = hasImage ? '#fff' : chosen ? '#6d4b39' : '#334044';
-  const qty = unit() ? fmt(polyArea(room.points) * unit() ** 2, 1) + ' m²' : '';
+  const qty = unit() ? fmt(roomArea(room) * unit() ** 2, 1) + ' m²' : '';
   const transform = vertical ? `rotate(-90 ${x} ${y})` : '';
   const label = `<g pointer-events="none" transform="${transform}" text-anchor="middle" font-family="system-ui,sans-serif"
       font-size="${fs}" fill="${color}" stroke="${bg}" stroke-width="${fs * .14}" stroke-linejoin="round"
@@ -65,16 +63,19 @@ function roomGraphic(room, index, context) {
   return {fill, label};
 }
 
+const cadInks = {Muros: '#e1e1ce', Puertas: '#d5ceb2', Ventanas: '#afc9c9', Mobiliario: '#9eb1b2'};
+const rasterInks = {Muros: '#353a37', Puertas: '#7d552f', Ventanas: '#366d75', Mobiliario: '#626e70'};
+
 function shapeGraphic(shape, context) {
   if (hiddenLayers.has(shape.layer)) return '';
   const {strokeUnit: sw, fontSize, hasImage, isDemo} = context;
   const points = shape.points || [];
-  const category = layerClass(shape.layer);
+  const {layerTypes} = context;
+  if (!layerTypes.has(shape.layer)) layerTypes.set(shape.layer, layerClass(shape.layer));
+  const category = layerTypes.get(shape.layer);
   const highlight = (task.id === 'walls' && category === 'Muros')
     || (task.id === 'count' && ['Puertas', 'Ventanas'].includes(category));
-  const palette = hasImage
-    ? {Muros: '#353a37', Puertas: '#7d552f', Ventanas: '#366d75', Mobiliario: '#626e70'}
-    : {Muros: '#e1e1ce', Puertas: '#d5ceb2', Ventanas: '#afc9c9', Mobiliario: '#9eb1b2'};
+  const palette = hasImage ? rasterInks : cadInks;
   const color = highlight ? (hasImage ? '#9c481d' : '#f4a273')
     : palette[category] || (hasImage ? '#464e4e' : '#c3ceca');
   if (shape.kind === 'text' && points[0]) {
@@ -125,30 +126,111 @@ function measurementGraphic(context) {
     + '</g>';
 }
 
+// Keep the CAD geometry and raster attached while the camera or selection changes.
+let canvasContext;
+let gridStep;
+let gridSpan;
+let currentImage;
+let roomGraphics = [];
+let drawnShapes;
+
+function renderShapes(view) {
+  // Only these two rubros change the appearance of drawing entities.
+  const highlight = ['walls', 'count'].includes(task.id) ? task.id : '';
+  if (drawnShapes?.view === view && drawnShapes.highlight === highlight &&
+      drawnShapes.layers.size === hiddenLayers.size &&
+      [...hiddenLayers].every(layer => drawnShapes.layers.has(layer))) return;
+  $('planShapes').innerHTML = view.shapes.map(shape => shapeGraphic(shape, canvasContext)).join('');
+  drawnShapes = {view, highlight, layers: new Set(hiddenLayers)};
+}
+
+function initCanvas() {
+  $('drawing').innerHTML = `
+    <defs id="planPatterns"></defs><rect id="planGrid" fill="url(#draftGridMajor)"/>
+    <image id="planImage" display="none" preserveAspectRatio="none"/>
+    <g id="planRoomFills"></g><g id="planShapes" fill="none" pointer-events="none"></g>
+    <g id="planRoomLabels" pointer-events="none"></g><g id="planDimensions"></g>
+    <g id="planMeasurement" pointer-events="none"></g>`;
+}
+
+function renderViewport() {
+  const [x, y, width, height] = box;
+  const span = Math.max(fitBox[2], fitBox[3]);
+  $('drawing').setAttribute('viewBox', box.join(' '));
+  // Cover the letterboxed region of wide or tall viewports as well as the viewBox.
+  const grid = $('planGrid');
+  grid.setAttribute('x', x - width * 3);
+  grid.setAttribute('y', y - height * 3);
+  grid.setAttribute('width', width * 7);
+  grid.setAttribute('height', height * 7);
+  const step = (10 ** Math.floor(Math.log10(Math.max(width, height) / 13))) / 2;
+  if (step !== gridStep || span !== gridSpan) {
+    $('planPatterns').innerHTML = drawingPatterns(step, '#374548', span * .013);
+    gridStep = step;
+    gridSpan = span;
+  }
+  const zoom = Math.round(fitBox[2] / width * 100) + '%';
+  if ($('zoomLabel').textContent !== zoom) $('zoomLabel').textContent = zoom;
+}
+
+function renderCanvasSelection() {
+  for (const graphic of roomGraphics) {
+    const chosen = selected.has(graphic.room.id);
+    if (graphic.chosen === chosen) continue;
+    const {fill, label} = roomGraphic(graphic.room, graphic.index, canvasContext);
+    graphic.fill.innerHTML = fill;
+    graphic.label.innerHTML = label;
+    graphic.chosen = chosen;
+  }
+}
+
+function renderTrace() {
+  $('drawing').setAttribute('class', mode === 'pan' ? 'pan' : mode === 'select' ? '' : 'draw');
+  $('planMeasurement').innerHTML = measurementGraphic(canvasContext);
+}
+
 function renderCanvas() {
   if (!box) return;
-  const view = sheet(), svg = $('drawing');
-  svg.setAttribute('viewBox', box.join(' '));
-  svg.setAttribute('class', mode === 'pan' ? 'pan' : mode === 'select' ? '' : 'draw');
+  if (!canvasContext) initCanvas();
+  const view = sheet();
   const span = Math.max(fitBox[2], fitBox[3]);
-  const context = {strokeUnit: span * .00168, fontSize: span * .0214, isDemo: view.kind === 'demo', hasImage: Boolean(view.image)};
-  const exponent = Math.floor(Math.log10(Math.max(box[2], box[3]) / 13));
-  const step = (10 ** exponent) / 2;
-  const content = [drawingPatterns(step, '#374548', span * .013)];
-  // Fill beyond the viewBox to cover letterboxing on wide and tall viewports.
-  content.push(`<rect x="${box[0] - box[2] * 3}" y="${box[1] - box[3] * 3}"
-    width="${box[2] * 7}" height="${box[3] * 7}" fill="url(#draftGridMajor)"/>`);
-  if (view.image) {
-    const [a, b, c, d] = bounds();
-    content.push(`<image href="${esc(view.image)}" x="${a}" y="${b}" width="${c - a}" height="${d - b}" preserveAspectRatio="none"/>`);
+  canvasContext = {
+    strokeUnit: span * .00168, fontSize: span * .0214, isDemo: view.kind === 'demo',
+    hasImage: Boolean(view.image), layerTypes: new Map()
+  };
+  renderViewport();
+  const image = $('planImage');
+  if (currentImage !== view.image) {
+    if (view.image) image.setAttribute('href', view.image);
+    else image.removeAttribute('href');
+    currentImage = view.image;
   }
-  const rooms = (view.rooms || []).map((room, i) => roomGraphic(room, i, context));
-  content.push(...rooms.map(r => r.fill));
-  content.push('<g fill="none" pointer-events="none">');
-  for (const shape of view.shapes || []) content.push(shapeGraphic(shape, context));
-  content.push('</g>', ...rooms.map(r => r.label));
-  if (context.isDemo) content.push(demoDimensions());
-  content.push(measurementGraphic(context));
-  svg.innerHTML = content.join('');
-  $('zoomLabel').textContent = Math.round(fitBox[2] / box[2] * 100) + '%';
+  image.setAttribute('display', view.image ? 'inline' : 'none');
+  if (view.image) {
+    const [left, top, right, bottom] = bounds();
+    image.setAttribute('x', left);
+    image.setAttribute('y', top);
+    image.setAttribute('width', right - left);
+    image.setAttribute('height', bottom - top);
+  }
+
+  const fills = [], labels = [];
+  roomGraphics = [];
+  view.rooms.forEach((room, index) => {
+    if (hiddenLayers.has(room.layer)) return;
+    const {fill, label} = roomGraphic(room, index, canvasContext);
+    fills.push('<g>' + fill + '</g>');
+    labels.push('<g>' + label + '</g>');
+    roomGraphics.push({room, index, chosen: selected.has(room.id)});
+  });
+  const fillLayer = $('planRoomFills'), labelLayer = $('planRoomLabels');
+  fillLayer.innerHTML = fills.join('');
+  labelLayer.innerHTML = labels.join('');
+  roomGraphics.forEach((graphic, index) => {
+    graphic.fill = fillLayer.children[index];
+    graphic.label = labelLayer.children[index];
+  });
+  renderShapes(view);
+  $('planDimensions').innerHTML = canvasContext.isDemo ? demoDimensions() : '';
+  renderTrace();
 }
