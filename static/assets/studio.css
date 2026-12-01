@@ -378,6 +378,7 @@ dialog::backdrop { background: #162024a6; }
 
 /* Project home and shared navigation */
 .mobile-step { display: none; }
+#work[inert] { display: none; }
 .load-status { padding-block: 1rem; color: var(--secondary); }
 body[data-route="inicio"] { background: #fbfbf8; }
 body[data-route="inicio"] .mast-inner, .home.page, body[data-route="inicio"] .site-foot {
