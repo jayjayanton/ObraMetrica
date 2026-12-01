@@ -89,8 +89,7 @@ function sheet() {
   return project.sheets[sheetIndex];
 }
 
-function unit() {
-  const view = sheet();
+function unit(view = sheet()) {
   return view.scaleConfirmed && view.kind !== 'thumbnail' ? Number(view.unit) || 0 : 0;
 }
 
@@ -275,4 +274,11 @@ function cost(quantityValue = quantity().q) {
   const labor = measured * num('labor');
   const equipment = measured * num('equip');
   return {m: materials, l: labor, e: equipment, total: materials + labor + equipment};
+}
+
+function budgetTotals() {
+  const direct = items.reduce((sum, item) => sum + item.total, 0);
+  const markup = num('markup');
+  const surcharge = direct * markup / 100;
+  return {direct, markup, surcharge, total: direct + surcharge};
 }

@@ -15,7 +15,7 @@ let workspaceReady = false;
 // Classic scripts keep local-file use working. They download together and execute in order.
 function loadWorkspace() {
   if (!workspaceLoad) {
-    const files = ['demo', 'model', 'drawing', 'render', 'controls', 'import', 'start'];
+    const files = ['demo', 'model', 'drawing', 'render', 'findings', 'studio-findings', 'controls', 'import', 'start'];
     workspaceLoad = Promise.all(files.map(name => new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'assets/' + name + '.js';

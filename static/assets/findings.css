@@ -1,0 +1,42 @@
+#obra-findings {
+  color: #25302f;
+  background: #fff;
+  border: 1px solid #cbd2cd;
+  border-radius: .85rem;
+  width: min(54rem, calc(100% - 1.5rem));
+  max-height: 92dvh;
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 1.25rem 5rem #1e28294d;
+}
+#obra-findings::backdrop { background: #192324a8; }
+#obra-findings-page { display: none; }
+.obra-findings-document { padding: clamp(1rem, 4vw, 2.4rem); overflow-wrap: anywhere; }
+.obra-findings-document:focus { outline: none; }
+.obra-findings-document header { padding-bottom: 1rem; border-bottom: 2px solid #985137; }
+.obra-findings-brand { font-weight: 750; color: #874c36; }
+.obra-findings-document h1 { margin: .6rem 0; font-size: clamp(1.55rem, 3.5vw, 2.25rem); line-height: 1.15; }
+.obra-findings-document h2, .obra-findings-notes label { margin: 0 0 .5rem; font-size: 1.05rem; font-weight: 700; }
+.obra-findings-document section { margin: 1.3rem 0 0; }
+.obra-findings-document p { margin: .4rem 0; line-height: 1.5; }
+.obra-findings-table { overflow-x: auto; }
+.obra-findings-document table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.obra-findings-document :is(th, td) { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid #d3dad4; white-space: normal; }
+.obra-findings-document th { font-weight: 700; background: #f0f3ef; }
+.obra-findings-notes label { display: block; }
+.obra-findings-notes textarea { width: 100%; padding: .65rem; border: 1px solid #afb9b3; border-radius: .35rem; font: inherit; resize: vertical; }
+.obra-findings-note-text { white-space: pre-wrap; }
+.obra-findings-actions { display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; position: sticky; bottom: 0; padding: .8rem 1.2rem; border-top: 1px solid #d3dad4; background: #fff; }
+@media print {
+  body.obra-report-open > :not(#obra-findings-page), body.obra-report-open > #work { display: none !important; }
+  body.obra-report-open { display: block !important; margin: 0; padding: 0; color: black; background: white; overflow: visible; }
+  body.obra-report-open > #obra-findings-page { display: block !important; padding: 0; font: 10pt/1.4 system-ui, sans-serif; }
+  #obra-findings::backdrop { display: none; }
+  #obra-findings-page .obra-findings-table { overflow: visible; }
+  #obra-findings-page table { table-layout: fixed; font-size: 8pt; }
+  #obra-findings-page th, #obra-findings-page td { padding: 4pt 3pt; }
+  #obra-findings-page h2 { break-after: avoid; }
+  #obra-findings-page thead { display: table-header-group; }
+  #obra-findings-page tr { break-inside: avoid; }
+}
