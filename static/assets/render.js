@@ -235,9 +235,8 @@ function renderBudget() {
 }
 
 function renderBudgetTotals() {
-  const direct = items.reduce((sum, item) => sum + item.total, 0);
-  const surcharge = direct * num('markup') / 100;
-  const estimated = money(direct + surcharge);
+  const {direct, surcharge, total} = budgetTotals();
+  const estimated = money(total);
   $('kTotal').textContent = estimated;
   $('summaryTotal').textContent = estimated;
   $('directTotal').textContent = money(direct);

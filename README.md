@@ -25,6 +25,14 @@ Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y
 - APU editable (material, mano de obra, equipo, desperdicio aplicado solo al material, recargo global opcional); todos los precios precargados son ficticios, no precios de mercado ni APU oficial ecuatoriano. El usuario introduce costos y ajustes propios. IVA no aplicado automáticamente.
 - CSV, impresión a PDF mediante navegador, JSON local, edición de nombre/confirmación de ambiente y eliminación de rubros.
 
+## Informes de hallazgos
+
+En el estudio manual, abre **Informe de hallazgos** para revisar las mediciones disponibles y los rubros del presupuesto. Cada rubro conserva la cantidad y el precio registrados al agregarlo. Comprueba la escala y actualiza los rubros afectados si modificaste el plano o los precios. Escribe tus observaciones sobre el alcance, por ejemplo si el cliente debe confirmar el revestimiento o la altura de una pared. La demostración usa un proyecto ficticio.
+
+En **Planos CAD**, abre el informe después de abrir el proyecto JSON del analizador DXF. Consulta qué ambientes están aprobados y cuáles siguen pendientes. Comprueba el desperdicio y la cantidad de empaques que se comprarían. El subtotal suma las partidas con precio. Una oferta seleccionada para el ambiente activo aparece por separado para evitar contarla dos veces.
+
+En la vista previa, selecciona **Imprimir o guardar PDF** y elige el destino en el menú de impresión del navegador. La preparación del informe se realiza en el navegador. El documento recoge el estado del estudio en ese momento y sirve como estimación de trabajo.
+
 ## Validación y seguridad antes de comercializar
 
 1. Conseguir DXF de los planos reales y mediciones de referencia verificadas por contratistas. Validar unidades, polígonos, puertas, paredes, límites y distintas versiones de CAD; medir errores por tipo de rubro.

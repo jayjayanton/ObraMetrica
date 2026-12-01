@@ -9,6 +9,7 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="suppliers.css">
+  <link rel="stylesheet" href="../assets/findings.css">
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -52,7 +53,7 @@
     <section id="review-work" hidden aria-labelledby="filename">
       <div class="section-heading">
         <div><h2 id="filename" tabindex="-1">Proyecto revisado</h2><p id="status"></p></div>
-        <div class="row"><button id="save"><i data-icon="save"></i>Guardar JSON</button><button id="csv" disabled><i data-icon="export"></i>Exportar ambientes CSV</button></div>
+        <div class="row"><button type="button" id="room-findings">Informe de hallazgos</button><button id="save"><i data-icon="save"></i>Guardar JSON</button><button id="csv" disabled><i data-icon="export"></i>Exportar ambientes CSV</button></div>
       </div>
       <nav class="local-nav" aria-label="Secciones del proyecto">
         <a href="#viewer">Ver plano</a><a href="#side">Revisar ambientes</a><a href="#qty-panel">Calcular cantidades</a><a href="#supplier-panel">Cotizar materiales</a>
@@ -256,6 +257,7 @@ Cobertura por caja: … m²"></textarea>
   </main>
   <footer class="site-foot"><strong>ObraMétrica</strong><span>Ecuador · Sistema métrico · USD</span></footer>
   <script src="../assets/icons.js"></script>
+  <script src="../assets/findings.js"></script>
   <script src="quantity.js"></script>
   <script src="local-mode.js"></script>
   <script src="review.js"></script>
@@ -263,5 +265,6 @@ Cobertura por caja: … m²"></textarea>
   <script src="suppliers.js"></script>
   <script src="product-link.js"></script>
   <script src="suppliers-ui.js"></script>
+  <script src="findings.js"></script>
 </body>
 </html>

@@ -292,7 +292,7 @@ $('addItem').addEventListener('click', () => {
   if (currentRooms().some(room => !room.reviewed) && !$('override').value.trim() &&
       !confirm('¿Verificaste la geometría y la escala de los ambientes?')) return;
   items.push({
-    name, qty: measure.q, unit: measure.unit, source: measure.source, sheet: sheet().name,
+    name, taskId: task.id, qty: measure.q, unit: measure.unit, source: measure.source, sheet: sheet().name,
     location: measure.desc, mat: num('mat'), labor: num('labor'), equip: num('equip'),
     waste: num('waste'), height: num('height'), deduct: num('deduct'), total: cost(measure.q).total
   });
@@ -352,15 +352,15 @@ $('exportBtn').addEventListener('click', () => {
     msg('Agrega al menos un rubro al presupuesto.');
     return;
   }
-  const total = items.reduce((sum, item) => sum + item.total, 0);
+  const {direct, markup, total} = budgetTotals();
   const rows = [
     ['Proyecto', project.name], ['Ciudad', project.city], ['Origen', project.source],
     ['Rubro', 'Vista', 'Ubicación', 'Origen medición', 'Cantidad', 'Unidad', 'Material USD/u',
       'Mano de obra USD/u', 'Equipo USD/u', 'Desperdicio %', 'Altura m', 'Deducción m2', 'Subtotal USD'],
     ...items.map(item => [item.name, item.sheet, item.location, item.source, item.qty.toFixed(4), item.unit,
       item.mat, item.labor, item.equip, item.waste, item.height, item.deduct, item.total.toFixed(2)]),
-    ['TOTAL DIRECTO', total.toFixed(2)], ['RECARGO %', num('markup')],
-    ['TOTAL ESTIMADO', (total * (1 + num('markup') / 100)).toFixed(2)]
+    ['TOTAL DIRECTO', direct.toFixed(2)], ['RECARGO %', markup],
+    ['TOTAL ESTIMADO', total.toFixed(2)]
   ];
   const csv = rows.map(row => row.map(csvcell).join(',')).join('\r\n');
   download('\ufeff' + csv, safeFilename() + '.csv', 'text/csv;charset=utf-8');
@@ -417,7 +417,7 @@ document.addEventListener('fullscreenchange', syncFullscreen);
 syncFullscreen();
 
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || $('importModal').open) return;
+  if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (viewerPanel.classList.contains('viewer-expanded')) {
     expandViewer(false);
     fullscreenButton.focus();

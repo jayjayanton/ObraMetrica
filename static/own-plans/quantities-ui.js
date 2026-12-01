@@ -1,5 +1,5 @@
 /* Material takeoff for the currently approved room. Estimates belong to the open project. */
-(() => {
+const quantityPanel = (() => {
   'use strict';
 
   const fields = Object.fromEntries(
@@ -188,4 +188,5 @@
   document.addEventListener('obra:view-updated', sync);
   renderTable();
   sync();
+  return {entriesForReport() { sync(); return estimates; }};
 })();

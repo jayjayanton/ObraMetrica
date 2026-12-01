@@ -1,5 +1,5 @@
 /* Local offer intake works independently of the selected review project. */
-(() => {
+const supplierPanel = (() => {
   'use strict';
   const el = id => document.getElementById(id);
   const panel = el('supplier-panel');
@@ -397,4 +397,8 @@
   document.addEventListener('obra:project-opened', () => { lastSignature = undefined; });
   document.addEventListener('obra:view-updated', sync);
   sync();
+  return {quoteForReport() {
+    if (!chosen || !approved() || chosen.signature !== roomSignature(selectedRoom())) return null;
+    return chosen;
+  }};
 })();

@@ -8,6 +8,7 @@
   <title>ObraMétrica · Planos y presupuestos</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/studio.css">
+  <link rel="stylesheet" href="assets/findings.css">
 </head>
 <body>
   <a class="skip" href="#home">Saltar al contenido</a>
@@ -77,7 +78,10 @@
           </details>
         </div>
       </div>
-      <button id="saveBtn" class="button save" title="Guardar proyecto" aria-label="Guardar proyecto"><i data-icon="save"></i><span>Guardar proyecto</span></button>
+      <div class="actions">
+        <button type="button" id="findingsBtn" class="button"><i data-icon="list"></i>Informe de hallazgos</button>
+        <button id="saveBtn" class="button save" title="Guardar proyecto" aria-label="Guardar proyecto"><i data-icon="save"></i><span>Guardar proyecto</span></button>
+      </div>
     </div>
     <details class="project-metrics" id="metricsPanel" open>
       <summary><i data-icon="list"></i>Resumen del proyecto<strong id="summaryTotal">$0.00</strong></summary>
@@ -166,7 +170,7 @@
 
   <main id="about" class="page guide hidden" tabindex="-1">
     <div class="project-head"><div><div class="project-type"><span class="dash"></span>Guía del estudio</div><h1>Cómo usar ObraMétrica</h1><p>Prepara una estimación de acabados a partir de tus propias medidas y precios.</p></div><button class="button" id="aboutDemo"><i data-icon="studio"></i>Volver al estudio</button></div>
-    <div class="guide-grid"><section class="panel guide-card"><i data-icon="blueprint"></i><h2>Prepara el plano</h2><p>Abre un archivo y elige la planta que vas a medir. Confirma la unidad del dibujo o calibra dos puntos de distancia conocida en <strong>Escala y vistas</strong>.</p></section><section class="panel guide-card"><i data-icon="ruler"></i><h2>Mide los acabados</h2><p>Elige un rubro. Selecciona ambientes para sumar sus áreas o dibuja con las herramientas del visor. Para mampostería, traza la longitud del muro e indica su altura y sus vanos.</p></section><section class="panel guide-card"><i data-icon="budget"></i><h2>Arma el presupuesto</h2><p>Introduce tus precios de material, mano de obra y equipo. Agrega cada rubro al presupuesto. Desde allí puedes aplicar un recargo, descargar el CSV o imprimir en PDF.</p></section></div>
+    <div class="guide-grid"><section class="panel guide-card"><i data-icon="blueprint"></i><h2>Prepara el plano</h2><p>Abre un archivo y elige la planta que vas a medir. Confirma la unidad del dibujo o calibra dos puntos de distancia conocida en <strong>Escala y vistas</strong>.</p></section><section class="panel guide-card"><i data-icon="ruler"></i><h2>Mide los acabados</h2><p>Elige un rubro. Selecciona ambientes para sumar sus áreas o dibuja con las herramientas del visor. Para mampostería, traza la longitud del muro e indica su altura y sus vanos.</p></section><section class="panel guide-card"><i data-icon="budget"></i><h2>Arma el presupuesto</h2><p>Introduce tus precios de material, mano de obra y equipo. Agrega cada rubro al presupuesto. Desde Presupuesto puedes aplicar un recargo, exportar el CSV o preparar un informe de hallazgos con tus observaciones y guardarlo en PDF.</p></section></div>
     <div class="guide-bottom"><section class="panel guide-formats"><h2>Formatos compatibles</h2><dl><div><dt>PNG y JPG</dt><dd>Abre la imagen en el navegador y calibra una medida antes de dibujar.</dd></div><div><dt>Proyecto JSON</dt><dd>Recupera las vistas, los rubros y el recargo guardados con ObraMétrica.</dd></div><div><dt>PDF y DXF</dt><dd>Para medirlos en el estudio, usa el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local</a>. También puedes <a href="own-plans/index.html">revisar ambientes de un DXF en línea</a>.</dd></div><div><dt>DWG</dt><dd>Para medir la geometría se requiere un conversor local compatible. Una miniatura solo permite inspección visual.</dd></div></dl></section><section class="guide-example"><i data-icon="rooms"></i><h2>Practica con Los Arrayanes</h2><p>Explora dos plantas ficticias, mide una cocina y calcula el primer rubro con precios de ejemplo.</p><button id="demoBtn" class="button">Cargar proyecto de ejemplo</button><p class="guide-note">Las cantidades requieren revisión profesional. Los precios de ejemplo son ilustrativos.</p></section></div>
   </main>
   <footer class="site-foot"><span class="footer-brand"><img src="assets/mark.svg" width="22" height="22" alt="">ObraMétrica</span><span>Sistema métrico <b>·</b> Ecuador <b>·</b> USD</span></footer>
