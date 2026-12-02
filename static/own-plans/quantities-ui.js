@@ -17,6 +17,7 @@ const quantityPanel = (() => {
   let lastSelection;
   let selectionWasReady;
   let current = null;
+  let preferredKind = 'floor';
 
   const selectedRoom = () => selected.length === 1 ? room(selected[0]) : null;
   const signature = space => JSON.stringify([space.id, space.name, space.geometry, space.reviewed]);
@@ -66,10 +67,24 @@ const quantityPanel = (() => {
       const values = [
         entry.room_name, names[entry.kind], number.format(entry.net) + ' ' + entry.net_unit,
         number.format(entry.required) + ' ' + entry.unit,
-        entry.packages === null ? '—' : packsText(entry.packages),
-        entry.cost === null ? '—' : currency.format(entry.cost)
+        entry.packages === null ? '—' : packsText(entry.packages)
       ];
       values.forEach(value => { row.insertCell().textContent = value; });
+      const sourceCell = row.insertCell();
+      if (entry.source?.url) {
+        const link = document.createElement('a');
+        link.href = entry.source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = entry.source.supplier || 'Ver producto';
+        sourceCell.append(link);
+        if (entry.source.product) {
+          const detail = document.createElement('small');
+          detail.textContent = entry.source.product;
+          sourceCell.append(detail);
+        }
+      } else sourceCell.textContent = 'Sin fuente';
+      row.insertCell().textContent = entry.cost === null ? '—' : currency.format(entry.cost);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'mini';
@@ -118,10 +133,11 @@ const quantityPanel = (() => {
     if (changed) {
       lastSelection = selectedSignature;
       selectionWasReady = ready;
-      for (const key of ['length', 'height', 'deduct', 'gaps', 'coverage', 'pack', 'price']) fields[key].value = '';
+      for (const key of ['length', 'height', 'deduct', 'gaps', 'coverage', 'pack', 'price',
+        'source-supplier', 'source-product', 'source-url', 'source-date']) fields[key].value = '';
       fields.coats.value = '2';
       fields.waste.value = '10';
-      fields.kind.value = 'floor';
+      fields.kind.value = preferredKind;
       fields.room.textContent = space?.name || 'Sin ambiente seleccionado';
       fields.controls.disabled = !ready;
       fields.length.placeholder = space ? 'Hasta ' + number.format(ObraQuantity.measure(space.geometry).perimeter) + ' m' : 'Longitud medida';
@@ -136,14 +152,32 @@ const quantityPanel = (() => {
   }
 
   fields.controls.addEventListener('input', preview);
+  fields.kind.addEventListener('change', () => { preferredKind = fields.kind.value; });
   fields.add.addEventListener('click', () => {
     preview();
     if (!current) return;
-    const entry = {...current, signature: signature(selectedRoom())};
+    let source = null;
+    const urlText = fields['source-url'].value.trim();
+    if (urlText) {
+      let url;
+      try { url = new URL(urlText); } catch { fields.note.textContent = 'El enlace del proveedor no es válido.'; return; }
+      if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.')) {
+        fields.note.textContent = 'El enlace del proveedor debe ser HTTPS y sin credenciales.';
+        return;
+      }
+      source = {
+        supplier: fields['source-supplier'].value.trim().slice(0, 100),
+        product: fields['source-product'].value.trim().slice(0, 180),
+        url: url.href,
+        observed_at: fields['source-date'].value || null
+      };
+    }
+    const entry = {...current, signature: signature(selectedRoom()), source};
     const index = estimates.findIndex(item => item.room_id === entry.room_id && item.kind === entry.kind);
     if (index < 0) estimates.push(entry);
     else estimates[index] = entry;
     renderTable();
+    document.dispatchEvent(new Event('obra:budget-updated'));
     fields.note.textContent = names[entry.kind] + ' de ' + entry.room_name + (index < 0 ? ' se agregó' : ' se actualizó') + ' en la lista.';
   });
 
@@ -152,6 +186,7 @@ const quantityPanel = (() => {
     if (!button) return;
     estimates.splice(Number(button.dataset.index), 1);
     renderTable();
+    document.dispatchEvent(new Event('obra:budget-updated'));
     const remaining = fields.rows.querySelectorAll('button');
     (remaining[Math.min(Number(button.dataset.index), remaining.length - 1)] || fields.add).focus();
   });
@@ -162,14 +197,16 @@ const quantityPanel = (() => {
     const rows = [[
       'room', 'material', 'net_surface', 'net_unit', 'quantity_including_waste', 'purchase_quantity',
       'unit', 'waste_pct', 'pack_size', 'packs', 'price_usd_per_unit', 'material_cost_usd',
-      'wall_length_m', 'height_m', 'excluded_area_m2', 'excluded_length_m', 'coats', 'coverage_m2_per_l', 'basis'
+      'wall_length_m', 'height_m', 'excluded_area_m2', 'excluded_length_m', 'coats', 'coverage_m2_per_l', 'basis',
+      'supplier', 'product', 'product_url', 'price_observed_at'
     ]];
     for (const item of estimates) {
       rows.push([
         item.room_name, csvNames[item.kind], item.net, item.net_unit, item.required, item.purchase, item.unit,
         item.waste, item.pack, item.packages, item.price, item.cost, item.detail.wall_length_m,
         item.detail.height_m, item.detail.excluded_area_m2, item.detail.excluded_length_m,
-        item.detail.coats, item.detail.coverage_m2_per_l, item.basis
+        item.detail.coats, item.detail.coverage_m2_per_l, item.basis,
+        item.source?.supplier || '', item.source?.product || '', item.source?.url || '', item.source?.observed_at || ''
       ]);
     }
     const csvCell = value => {
@@ -188,5 +225,59 @@ const quantityPanel = (() => {
   document.addEventListener('obra:view-updated', sync);
   renderTable();
   sync();
-  return {entriesForReport() { sync(); return estimates; }};
+  function setKind(kind) {
+    if (!Object.hasOwn(names, kind)) return;
+    preferredKind = kind;
+    fields.kind.value = kind;
+    preview();
+  }
+
+  function attachOffer(offer) {
+    if (!offer || !selectedRoom()?.reviewed) return;
+    fields['source-supplier'].value = offer.supplier || '';
+    fields['source-product'].value = offer.name || '';
+    fields['source-url'].value = offer.url || '';
+    fields['source-date'].value = offer.observed_at?.slice(0, 10) || '';
+    document.getElementById('linked-source').open = true;
+  }
+
+  function restoreSaved(items) {
+    if (!Array.isArray(items) || items.length > 500) throw Error('El presupuesto guardado no es válido.');
+    const accepted = [];
+    for (const saved of items) {
+      try {
+        if (!saved || !Object.hasOwn(names, saved.kind)) continue;
+        const space = room(saved.room_id);
+        if (!space?.reviewed || !P?.scale_confirmed) continue;
+        const detail = saved.detail || {};
+        const recalc = ObraQuantity.calculate(space, true, {
+          kind: saved.kind, waste: saved.waste, pack: saved.pack ?? '', price: saved.price ?? '',
+          length: detail.wall_length_m, height: detail.height_m,
+          deduct: detail.excluded_area_m2, gaps: detail.excluded_length_m,
+          coats: detail.coats, coverage: detail.coverage_m2_per_l
+        });
+        let source = null;
+        if (saved.source?.url) {
+          const u = new URL(saved.source.url);
+          if (u.protocol === 'https:' && !u.username && !u.password && u.hostname.includes('.')) {
+            source = {
+              supplier: String(saved.source.supplier || '').slice(0, 100),
+              product: String(saved.source.product || '').slice(0, 180),
+              url: u.href,
+              observed_at: String(saved.source.observed_at || '').slice(0, 10)
+            };
+          }
+        }
+        accepted.push({...recalc, signature: signature(space), source});
+      } catch { /* Ignore invalid saved entries rather than trusting old price totals. */ }
+    }
+    estimates = accepted;
+    renderTable();
+    document.dispatchEvent(new Event('obra:budget-updated'));
+    if (accepted.length !== items.length) fields.note.textContent = 'Se omitieron rubros no verificables; vuelve a revisar la escala, los ambientes y los precios.';
+  }
+  return {
+    entriesForReport() { sync(); return estimates; },
+    setKind, attachOffer, restoreSaved
+  };
 })();
