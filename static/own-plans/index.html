@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Revisa planos DXF, mide ambientes y compara materiales de acabado para tu obra.">
+  <meta name="description" content="Revisa planos arquitectónicos, mide ambientes y compara materiales de acabado para tu obra.">
   <title>ObraMétrica · Estudio de obra y materiales</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="workspace.css">
@@ -32,30 +32,30 @@
     <header class="studio-hero">
       <div><span class="eyebrow">TU ESPACIO DE TRABAJO</span><h1>Una obra bien calculada<br>empieza <em>aquí.</em></h1>
         <p>Sube tu plano, elige el trabajo, valida cantidades y conecta los precios de tus proveedores. Todo desde un mismo proyecto.</p>
-        <div class="hero-pills"><span>DXF y JSON</span><span>Medidas revisables</span><span>Costos en USD</span></div>
+        <div class="hero-pills"><span>Planos arquitectónicos</span><span>Medidas revisables</span><span>Costos en USD</span></div>
       </div>
       <aside class="hero-aside"><i data-icon="blueprint"></i><span>PLANO + MATERIALES + COSTOS</span><strong>Todo conectado.</strong><p>Tu plano permanece a la vista. Cada material conserva el ambiente y la cantidad que le corresponde.</p></aside>
     </header>
     <section class="workflow-guide" id="how-it-works" aria-label="Guía de funcionamiento">
       <div class="guide-heading"><div><span class="eyebrow">GUÍA · SIN CAMBIAR DE PANTALLA</span><h2>Cómo funciona ObraMétrica</h2></div><p>Estos pasos explican el proceso. Las pestañas superiores abren las herramientas de trabajo.</p></div>
       <div class="studio-steps" role="group" aria-label="Pasos explicativos">
-        <button type="button" class="studio-step" id="step-upload" data-guide-step="upload" aria-pressed="true"><span>01</span><strong>Sube tu plano</strong><small>DXF o proyecto JSON</small></button>
+        <button type="button" class="studio-step" id="step-upload" data-guide-step="upload" aria-pressed="true"><span>01</span><strong>Sube tu plano</strong><small>Planta arquitectónica</small></button>
         <button type="button" class="studio-step" id="step-work" data-guide-step="work" aria-pressed="false"><span>02</span><strong>Define el trabajo</strong><small>Acabados por ambiente</small></button>
         <button type="button" class="studio-step" id="step-review" data-guide-step="review" aria-pressed="false"><span>03</span><strong>Verifica medidas</strong><small>Escala y contornos</small></button>
         <button type="button" class="studio-step" id="step-budget" data-guide-step="budget" aria-pressed="false"><span>04</span><strong>Elige materiales</strong><small>Kywi y presupuesto</small></button>
       </div>
-      <p id="guide-detail" class="guide-detail" role="status">Sube un DXF o abre un proyecto guardado. El plano permanece en el estudio mientras eliges qué mejorar.</p>
+      <p id="guide-detail" class="guide-detail" role="status">Sube tu plano arquitectónico o abre un proyecto guardado. El plano permanece en el estudio mientras eliges qué mejorar.</p>
     </section>
     <section class="upload-stage panel" id="json-entry" aria-labelledby="upload-title">
       <div class="upload-main">
         <span class="eyebrow">PASO 01 · PROYECTO</span><h2 id="upload-title">Comienza con tu plano</h2>
-        <p>Carga un DXF para analizar los ambientes directamente en esta página, o continúa desde un proyecto guardado.</p>
+        <p>Importa una planta arquitectónica con los ambientes de tu obra, o continúa desde un proyecto guardado.</p>
         <div class="upload-buttons">
-          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano DXF<input id="upload-dxf" type="file" accept=".dxf" aria-label="Seleccionar DXF"></label>
-          <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto JSON<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
+          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano arquitectónico<input id="upload-dxf" type="file" accept=".dxf" aria-label="Seleccionar DXF"></label>
+          <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
           <button type="button" class="button" id="load-sample">Explorar un proyecto de ejemplo</button>
         </div>
-        <p id="upload-status" class="upload-status" role="status" aria-live="polite">DXF hasta 8 MB · JSON hasta 20 MB · Ejemplo: dos habitaciones ficticias (60 y 50 m²). Para DWG, exporta a DXF.</p>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Formatos compatibles: planos arquitectónicos DXF (hasta 8 MB) y proyectos guardados de ObraMétrica JSON (hasta 20 MB). Para DWG, exporta a DXF. Ejemplo: dos habitaciones ficticias (60 y 50 m²).</p>
         <p class="small-note">El DXF se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
       </div>
       <div class="upload-side">
@@ -73,7 +73,7 @@
         <p id="nav-preview-description">Sube tu plano para comenzar.</p>
         <div id="nav-preview-details" class="nav-preview-details"></div>
         <div class="nav-preview-actions">
-          <button class="primary" type="button" id="nav-preview-upload">Subir plano DXF</button>
+          <button class="primary" type="button" id="nav-preview-upload">Subir plano arquitectónico</button>
           <button type="button" class="button" id="nav-preview-demo">Probar dos habitaciones de ejemplo</button>
         </div>
       </div>
