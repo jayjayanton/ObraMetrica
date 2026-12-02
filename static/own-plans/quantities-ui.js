@@ -291,6 +291,7 @@ const quantityPanel = (() => {
       observed_at: offer.observed_at?.slice(0, 10) || new Date().toISOString().slice(0, 10),
       sku: offer.sku || '', listed_price: offer.price, selling_unit: offer.price_unit,
       coverage_m2: offer.coverage_m2,
+      dimensions:offer.dimensions||null, thickness:offer.thickness||null,
       note: 'Precio y unidad confirmados por el usuario. No constituye disponibilidad garantizada.'
     };
     const entry = {...recalculated, cost: quote.cost, signature: signature(space), source};
@@ -346,7 +347,13 @@ const quantityPanel = (() => {
               supplier: String(saved.source.supplier || '').slice(0, 100),
               product: String(saved.source.product || '').slice(0, 180),
               url: u.href,
-              observed_at: String(saved.source.observed_at || '').slice(0, 10)
+              observed_at: String(saved.source.observed_at || '').slice(0, 10),
+              sku:String(saved.source.sku||'').slice(0,100),
+              listed_price:saved.source.listed_price??null,
+              selling_unit:saved.source.selling_unit||null,
+              coverage_m2:saved.source.coverage_m2??null,
+              dimensions:String(saved.source.dimensions||'').slice(0,180),
+              thickness:String(saved.source.thickness||'').slice(0,80)
             };
           }
         }
@@ -363,9 +370,17 @@ const quantityPanel = (() => {
       document.dispatchEvent(new Event('obra:budget-updated'));
     }
   }
+  function removeEntry(roomId,kind) {
+    const index=estimates.findIndex(x=>x.room_id===roomId&&x.kind===kind);
+    if(index<0)return false;
+    estimates.splice(index,1);
+    renderTable();
+    document.dispatchEvent(new Event('obra:budget-updated'));
+    return true;
+  }
   return {
     entriesForReport() { sync(); return estimates; },
     entriesForSave() { sync(); return [...estimates, ...pendingSaved]; },
-    setKind, attachOffer, addSupplierOffer, restoreSaved
+    setKind, attachOffer, addSupplierOffer, restoreSaved, removeEntry
   };
 })();
