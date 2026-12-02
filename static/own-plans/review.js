@@ -240,7 +240,8 @@ function init(project) {
   const prepared = localReview.prepare(project);
   P = prepared;
   roomsById = new Map(P.rooms.map(r => [r.id, r]));
-  selected = [];
+  // Match the demo: opening a real CAD project shows a selected room immediately.
+  selected = P.rooms.length ? [P.rooms[0].id] : [];
   undoStack.length = 0;
   byId('review-work').hidden = false;
   byId('filename').textContent = String(P.metadata.source || 'Proyecto revisado');
