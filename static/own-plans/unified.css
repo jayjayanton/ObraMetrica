@@ -154,3 +154,51 @@ body.project-active #review-work{margin-top:1rem}
 #review-work #qty-panel:focus-visible,#review-work #supplier-panel:focus-visible,#review-work #side:focus-visible,#review-work #viewer:focus-visible,#review-work #work-type:focus-visible{outline:2px solid #be7958;outline-offset:3px}
 @media(max-width:50rem){.nav-preview{grid-template-columns:1fr;gap:.85rem}.nav-preview-example{min-height:9rem}.nav-preview-example-top strong{font-size:2rem}}
 @media(max-width:36rem){.nav-preview-actions button,.nav-preview-actions .button{width:100%}}
+
+
+/* v2: navigation tabs are work tools; the four guide cards are explanations only. */
+.workflow-guide{margin:.85rem 0 1.15rem;padding:.9rem 1rem;background:#fff;border:1px solid var(--line);border-radius:.7rem}
+.guide-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.2rem .2rem .7rem}
+.guide-heading h2{font-size:1.3rem}
+.guide-heading p{font-size:.82rem;color:var(--muted);max-width:29rem}
+.workflow-guide .studio-steps{margin:.2rem 0 .7rem}
+.workflow-guide .studio-step{text-align:left;min-height:4.1rem;cursor:pointer;white-space:normal}
+.workflow-guide .studio-step[aria-pressed=true]{background:#f9ede5;color:var(--ink);border-color:#b56542;box-shadow:inset 0 0 0 1px #b56542}
+.workflow-guide .studio-step[aria-pressed=true] small{color:#62524a}
+.workflow-guide .guide-detail{font-size:.86rem;line-height:1.6;color:#3e585e;background:#f3f7f5;border-radius:.4rem;padding:.75rem .9rem}
+body.section-preview .studio-hero,body.section-preview .workflow-guide,body.section-preview #json-entry{display:none!important}
+body.section-preview .nav-preview{margin-top:0;min-height:22rem}
+body.project-active[data-workspace-view=plan] #review-work #qty-panel,
+body.project-active[data-workspace-view=plan] #review-work #supplier-panel,
+body.project-active[data-workspace-view=quantities] #review-work #supplier-panel,
+body.project-active[data-workspace-view=materials] #review-work #qty-panel{display:none!important}
+body.project-active:not([data-workspace-view=project]) .workflow-guide,
+body.project-active:not([data-workspace-view=project]) #json-entry{display:none!important}
+body.project-active[data-workspace-view=project] .workflow-guide{display:block}
+body.project-active #review-work .local-nav{display:none!important}
+#review-work .layout{scroll-margin-top:6rem}
+.review-feedback{color:#345e4d;font-size:.83rem;line-height:1.4;padding:.6rem .85rem;background:#edf8f0;margin:0 .9rem .75rem;border-radius:.4rem;border-left:3px solid #357953}
+.review-feedback.error{color:#843e23;background:#fff1e7;border-left-color:#bb6d4b}
+.scale-help{font-size:.77rem!important;color:#60737b!important;margin-top:.4rem!important;line-height:1.5}
+#reviewbtn:not(:disabled){cursor:pointer}
+#room-cta-action{min-height:2.7rem;white-space:normal;text-align:center}
+.target-rooms{padding:1rem;background:#f5f8f7;border:1px solid #bfcfcb;border-radius:.6rem;margin:1rem 0}
+.target-rooms-head{display:flex;justify-content:space-between;align-items:start;gap:.8rem;flex-wrap:wrap}
+.target-rooms-head h3{font-size:1.05rem}
+.target-rooms-head .row{gap:.3rem}
+.target-rooms-head button{padding:.35rem .55rem;min-height:2.2rem;font-size:.75rem}
+.target-rooms #sp-target-note{margin:.6rem 0;font-size:.82rem;color:#526a6e}
+.target-rooms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.target-room{display:flex;align-items:center;gap:.55rem;background:#fff;border:1px solid #d0dad9;padding:.6rem .65rem;border-radius:.4rem;cursor:pointer}
+.target-room:has(input:checked){border-color:#48836b;background:#eef8f2}
+.target-room.pending{opacity:.64;cursor:not-allowed}
+.target-room input{width:1.2rem;height:1.2rem;accent-color:#337654;flex-shrink:0}
+.target-room strong,.target-room small{display:block;line-height:1.35}
+.target-room strong{font-size:.83rem}
+.target-room small{font-size:.73rem;color:#60747a;margin-top:.15rem}
+#linked-source{margin-bottom:1rem}
+#sp-offer-details label:has(#sp-name){color:#43635c}
+#sp-name[readonly]{background:#ecf3f1;cursor:default}
+#review-work .work-sidebar #sp-room-targets{scroll-margin-top:1rem}
+body.project-active .upload-stage{min-height:0}
+@media(max-width:48rem){.guide-heading{display:block}.guide-heading p{margin-top:.4rem}.target-rooms-list{grid-template-columns:1fr}.workflow-guide .studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
