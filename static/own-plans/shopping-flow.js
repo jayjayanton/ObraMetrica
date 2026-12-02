@@ -176,6 +176,7 @@
 
   function sync() {
     document.body.classList.toggle('project-active', !!P);
+    document.body.classList.toggle('demo-mode', !!P?.metadata?.demo);
     const r = activeRoom();
     const ready = approved();
     $('room-cta-name').textContent = r?.name || 'Selecciona un ambiente';
