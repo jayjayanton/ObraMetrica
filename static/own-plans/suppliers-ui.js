@@ -457,10 +457,10 @@ const supplierPanel = (() => {
   });
 
   fields.unit.addEventListener('change', () => { fields.coverage.required = val('unit') === 'box'; previewProduct(); });
-  fields.search.addEventListener('click', search);
+  fields['search-local'].addEventListener('click', search);
   fields.controls.addEventListener('input', () => {
     resetResults();
-    if (approved()) message('Pulsa Comparar ofertas para aplicar los filtros.');
+    if (approved()) message('Compara en Kywi o aplica los filtros a las ofertas registradas.');
   });
 
   fields.feed.addEventListener('change', async event => {
