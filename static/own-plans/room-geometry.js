@@ -79,6 +79,13 @@ function carve(source,points){
  const hole=[...cut].reverse();const remaining={type:'Polygon',coordinates:[...source.coordinates,[...hole,hole[0]]]};
  return{retained:remaining,created:polygon(cut),original_area:existingArea,areas:[existingArea-innerArea,innerArea]};
 }
-root.ObraRoomGeometry={split,carve,inside,measure,ringOf};
+function redraw(source,points){
+ if(!Array.isArray(points)||points.length<3)throw Error('Dibuja al menos tres vértices para reemplazar el perímetro.');
+ const ring=points.slice();if(pEq(ring[0],ring.at(-1)))ring.pop();
+ checkSelf(ring);
+ const geom=polygon(ring);
+ return{retained:geom,created:null,original_area:measure(ringOf(source)),areas:[measure(ring)]};
+}
+root.ObraRoomGeometry={split,carve,redraw,inside,measure,ringOf};
 if(typeof module!=='undefined')module.exports=root.ObraRoomGeometry;
 })(typeof window!=='undefined'?window:globalThis);
