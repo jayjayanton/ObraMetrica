@@ -26,7 +26,7 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
    draft.sku=one(matches);
  }
  if(!draft.coverage_m2){
-   const matches=[...s.matchAll(/\b(?:caja|cj)\s*[:=]?\s*(\d{1,4}(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)\b/gi)].map(m=>decimal(m[1]));
+   const matches=[...s.matchAll(/\b(?:caja|cj)\s*[:=]?\s*(\d{1,4}(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)(?=\s|$|[.,;])/gi)].map(m=>decimal(m[1]));
    draft.coverage_m2=one(matches);
  }
  if(!draft.price){
