@@ -31,6 +31,7 @@ const supplierPanel = (() => {
   let searchId = 0;
   let importToken = 0;
   let activeImportUrl = null;
+  let activePriceMeta = null;
 
   function targetQuotes(offer) {
     if (!P?.scale_confirmed || !approved()) {
@@ -270,6 +271,11 @@ const supplierPanel = (() => {
     previewProduct();
   }
   function fillDraft(draft) {
+    activePriceMeta={
+      source:draft.selling_price_source || draft.price_source || draft.source || 'user_review',
+      observed_at:draft.reference_date || draft.observed_at || new Date().toISOString(),
+      previous_price:draft.list_price ?? null
+    };
     for (const [key, field] of Object.entries(draftFields)) {
       const value = draft[key];
       if (value != null && value !== '' && (key !== 'price' || draft.currency === 'USD')) fields[field].value = String(value);
@@ -282,6 +288,7 @@ const supplierPanel = (() => {
 
   function beginImport(url) {
     activeImportUrl = url;
+    activePriceMeta = null;
     fields.url.value = url;
     const material = fields['offer-material'].value;
     const finish = fields['offer-finish'].value;
@@ -405,7 +412,15 @@ const supplierPanel = (() => {
     }
   });
 
-  fields.form.addEventListener('input', () => { importToken++; previewProduct(); });
+  fields.form.addEventListener('input', event => {
+    importToken++;
+    if(event.target?.id==='sp-price'){
+      activePriceMeta={source:'user_verified',observed_at:new Date().toISOString(),previous_price:null};
+      fields['price-source'].textContent='Precio de venta introducido o modificado por ti. Confirma que corresponde a la unidad de venta seleccionada.';
+      fields['previous-price'].value='';
+    }
+    previewProduct();
+  });
   fields.form.addEventListener('submit', event => {
     event.preventDefault();
     importToken++;
@@ -419,8 +434,10 @@ const supplierPanel = (() => {
         name: val('product'), supplier: supplierName,
         sku: val('sku'), material: val('offer-material'), finish: val('offer-finish'), currency: 'USD',
         price: val('price'), price_unit: val('unit'), coverage_m2: val('coverage'), url: val('url'),
-        observed_at: new Date().toISOString()
-      }), dimensions:val('dimensions'), thickness:val('thickness')};
+        observed_at: activePriceMeta?.observed_at || new Date().toISOString()
+      }), dimensions:val('dimensions'), thickness:val('thickness'),
+      price_source:activePriceMeta?.source || 'user_verified',
+      list_price:activePriceMeta?.previous_price ?? null};
       manual = manual.filter(item => item.supplier !== offer.supplier || (item.sku || item.url) !== (offer.sku || offer.url));
       manual.push(offer);
       refreshOffers();
