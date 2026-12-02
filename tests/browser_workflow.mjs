@@ -40,6 +40,13 @@ try {
  assert.equal(await page.locator('#sp-target-list input:checked').count(),2,'Both selected approved rooms are marked');
  await page.locator('.mast nav a[href="#supplier-panel"]').click();
  await page.locator('#sp-target-all').click();
+ await page.locator('#sp-target-list input').last().uncheck();
+ assert.equal(await page.locator('#sp-target-list input:checked').count(),1,'One excluded room is not targeted');
+ await page.locator('#sp-target-list input').last().check();
+ assert.equal(await page.locator('#sp-target-list input:checked').count(),2);
+ await page.locator('[data-supplier-category="carpet"]').click();
+ assert.match(await page.locator('#sp-browse').getAttribute('href'),/alfombras-y-protectores/);
+ await page.locator('[data-supplier-category="laminate"]').click();
  await page.locator('#sp-import-demo').click();
  await page.locator('#sp-form button[type=submit]').click();
  await page.locator('#cart-panel').waitFor({state:'visible'});
