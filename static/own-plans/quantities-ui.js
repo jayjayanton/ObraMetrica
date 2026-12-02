@@ -210,7 +210,7 @@ const quantityPanel = (() => {
       'room', 'material', 'net_surface', 'net_unit', 'quantity_including_waste', 'purchase_quantity',
       'unit', 'waste_pct', 'pack_size', 'packs', 'price_usd_per_unit', 'material_cost_usd',
       'wall_length_m', 'height_m', 'excluded_area_m2', 'excluded_length_m', 'coats', 'coverage_m2_per_l', 'basis',
-      'supplier', 'product', 'product_url', 'price_observed_at'
+      'supplier', 'product', 'product_url', 'price_observed_at', 'price_source', 'previous_list_price_usd'
     ]];
     for (const item of estimates) {
       rows.push([
@@ -218,7 +218,8 @@ const quantityPanel = (() => {
         item.waste, item.pack, item.packages, item.price, item.cost, item.detail.wall_length_m,
         item.detail.height_m, item.detail.excluded_area_m2, item.detail.excluded_length_m,
         item.detail.coats, item.detail.coverage_m2_per_l, item.basis,
-        item.source?.supplier || '', item.source?.product || '', item.source?.url || '', item.source?.observed_at || ''
+        item.source?.supplier || '', item.source?.product || '', item.source?.url || '', item.source?.observed_at || '',
+        item.source?.price_source || '', item.source?.list_price ?? ''
       ]);
     }
     const csvCell = value => {
