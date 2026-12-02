@@ -29,6 +29,7 @@ const quantityPanel = (() => {
     const walls = kind === 'wall_tile' || kind === 'paint';
     const unit = kind === 'paint' ? 'L' : kind === 'skirting' ? 'm' : 'm²';
     fields['wall-length'].hidden = kind === 'floor';
+    fields['use-perimeter'].hidden = kind === 'floor';
     fields['wall-height'].hidden = !walls;
     fields['area-deduction'].hidden = !walls;
     fields['linear-deduction'].hidden = kind !== 'skirting';
@@ -156,6 +157,13 @@ const quantityPanel = (() => {
   }
 
   fields.controls.addEventListener('input', preview);
+  fields['use-perimeter'].addEventListener('click', () => {
+    const space = selectedRoom();
+    if (!space?.reviewed || !P?.scale_confirmed) return;
+    fields.length.value = ObraQuantity.measure(space.geometry).perimeter.toFixed(4);
+    fields.note.textContent = 'Se usó el perímetro del ambiente como referencia. Verifica qué caras de paredes se cubrirán y descuenta tramos compartidos o excluidos.';
+    preview();
+  });
   fields.kind.addEventListener('change', () => { preferredKind = fields.kind.value; });
   fields.add.addEventListener('click', () => {
     preview();
@@ -237,6 +245,52 @@ const quantityPanel = (() => {
     preview();
   }
 
+  function addSupplierOffer(offer, quote) {
+    const space = selectedRoom();
+    if (!P?.scale_confirmed || !space?.reviewed || !offer || !quote ||
+        !['floor', 'wall_tile'].includes(quote.kind) || quote.room_id !== space.id) {
+      throw Error('Aprueba el ambiente y revisa la cotización antes de agregar el producto.');
+    }
+    const kind = quote.kind;
+    const options = {
+      kind, waste: quote.waste, pack: offer.coverage_m2 ?? '', price: offer.price_m2,
+      length: quote.detail.wall_length_m,
+      height: quote.detail.height_m,
+      deduct: quote.detail.excluded_area_m2
+    };
+    const recalculated = ObraQuantity.calculate(space, true, options);
+    if (Math.abs(recalculated.net - quote.net) > 0.00001 ||
+        !Number.isFinite(quote.cost) || quote.cost < 0) throw Error('Los datos del producto o de la medición cambiaron. Vuelve a cotizar.');
+
+    setKind(kind);
+    fields.waste.value = quote.waste;
+    fields.pack.value = offer.coverage_m2 ?? '';
+    fields.price.value = offer.price_m2;
+    if (kind === 'wall_tile') {
+      fields.length.value = quote.detail.wall_length_m;
+      fields.height.value = quote.detail.height_m;
+      fields.deduct.value = quote.detail.excluded_area_m2;
+    }
+    attachOffer(offer);
+    preview();
+    const source = {
+      supplier: offer.supplier, product: offer.name, url: offer.url,
+      observed_at: offer.observed_at?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+      sku: offer.sku || '', listed_price: offer.price, selling_unit: offer.price_unit,
+      coverage_m2: offer.coverage_m2,
+      note: 'Precio y unidad confirmados por el usuario. No constituye disponibilidad garantizada.'
+    };
+    const entry = {...recalculated, cost: quote.cost, signature: signature(space), source};
+    const index = estimates.findIndex(x => x.room_id === entry.room_id && x.kind === entry.kind);
+    if (index < 0) estimates.push(entry); else estimates[index] = entry;
+    renderTable();
+    fields.note.textContent = (index < 0 ? 'Producto agregado' : 'Producto actualizado') +
+      ' para ' + space.name + ': ' + offer.name + ', ' + currency.format(quote.cost) +
+      '. Confirma vigencia, envío e instalación con el proveedor.';
+    document.dispatchEvent(new Event('obra:budget-updated'));
+    return entry;
+  }
+
   function attachOffer(offer) {
     if (!offer || !selectedRoom()?.reviewed) return;
     fields['source-supplier'].value = offer.supplier || '';
@@ -299,6 +353,6 @@ const quantityPanel = (() => {
   return {
     entriesForReport() { sync(); return estimates; },
     entriesForSave() { sync(); return [...estimates, ...pendingSaved]; },
-    setKind, attachOffer, restoreSaved
+    setKind, attachOffer, addSupplierOffer, restoreSaved
   };
 })();
