@@ -5,52 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9faf8">
   <meta name="description" content="Revisa planos DXF, mide ambientes y compara materiales de acabado para tu obra.">
-  <title>Planos CAD · ObraMétrica</title>
+  <title>ObraMétrica · Estudio de obra y materiales</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="suppliers.css">
   <link rel="stylesheet" href="../assets/findings.css">
+  <link rel="stylesheet" href="unified.css">
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="mast">
     <div class="mast-inner">
-      <a class="brand" href="../index.html#inicio" aria-label="ObraMétrica, inicio"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>Obra<strong>Métrica</strong></span></a>
+      <a class="brand" href="#main" aria-label="ObraMétrica, inicio"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>Obra<strong>Métrica</strong></span></a>
       <nav aria-label="Navegación principal">
-        <a href="../index.html#inicio">Inicio</a>
-        <a href="../index.html#estudio">Estudio</a>
-        <a href="../index.html#presupuesto">Presupuesto</a>
-        <a href="#main" aria-current="page">Planos CAD</a>
+        <a href="#main" aria-current="page">Proyecto</a>
+        <a href="#viewer">Plano</a>
+        <a href="#qty-panel">Cantidades</a>
+        <a href="#supplier-panel">Materiales</a>
       </nav>
-      <div class="mast-actions"><a href="../index.html#guia"><i data-icon="book"></i>Guía</a><a href="#supplier-panel" class="button">Materiales</a></div>
+      <div class="mast-actions"><a href="../index.html#guia"><i data-icon="book"></i>Guía</a><a href="#json-entry" class="button">Cambiar plano</a></div>
     </div>
   </header>
   <main class="workspace" id="main" tabindex="-1">
-    <div class="intro">
-      <div><h1>Trabaja con tus planos</h1><p>Elige cómo abrir el archivo que tienes.</p></div>
-    </div>
-    <div class="routes">
-      <article class="route hosted">
-        <div class="route-type"><i data-icon="blueprint"></i> Plano DXF</div>
-        <h2>Reconocer ambientes</h2>
-        <p>Detecta espacios con CAD y CNN y corrige sus límites. El archivo se procesa temporalmente en el servidor. Usa un plano que puedas compartir.</p>
-        <a class="button" href="https://obrametrica-review.onrender.com">Analizar DXF en línea</a>
-      </article>
-      <article id="json-entry" class="route">
-        <div class="route-type"><i data-icon="folder"></i> Proyecto JSON</div>
-        <h2>Revisar cantidades</h2>
-        <p>Abre un proyecto guardado desde el análisis DXF. Confirma la escala y los ambientes en este dispositivo.</p>
-        <label class="button picker" for="load">Abrir proyecto JSON<input type="file" id="load" accept=".json,application/json"></label>
-      </article>
-      <article class="route">
-        <div class="route-type"><i data-icon="ruler"></i> Imagen o plano a escala</div>
-        <h2>Medir manualmente</h2>
-        <p>Traza áreas y longitudes sobre tu plano en el estudio. Agrega los acabados al presupuesto con tus precios unitarios.</p>
-        <a class="button" href="../index.html#estudio">Ir al estudio</a>
-      </article>
-    </div>
+    <header class="studio-hero">
+      <div><span class="eyebrow">ESTUDIO DE OBRA · ECUADOR</span><h1>Del plano al <em>presupuesto.</em></h1>
+        <p>Sube tu plano, elige el trabajo, valida cantidades y conecta los precios de tus proveedores. Todo desde un mismo proyecto.</p>
+        <div class="hero-pills"><span>DXF y JSON</span><span>Mediciones verificadas</span><span>Costos en USD</span></div>
+      </div>
+      <aside class="hero-aside"><span>FLUJO DE TRABAJO</span><strong>01 — 04</strong><p>Un solo lugar para medir, seleccionar materiales y cotizar.</p></aside>
+    </header>
+    <nav class="studio-steps" aria-label="Etapas del proyecto">
+      <a href="#json-entry" class="studio-step" id="step-upload"><span>01</span><strong>Subir plano</strong><small>DXF o JSON</small></a>
+      <a href="#work-type" class="studio-step" id="step-work"><span>02</span><strong>Elegir obra</strong><small>Pisos, paredes y más</small></a>
+      <a href="#viewer" class="studio-step" id="step-review"><span>03</span><strong>Revisar medidas</strong><small>Escala y ambientes</small></a>
+      <a href="#supplier-panel" class="studio-step" id="step-budget"><span>04</span><strong>Cotizar</strong><small>Proveedor y costo</small></a>
+    </nav>
+    <section class="upload-stage panel" id="json-entry" aria-labelledby="upload-title">
+      <div class="upload-main">
+        <span class="eyebrow">PASO 01 · PROYECTO</span><h2 id="upload-title">Comienza con tu plano</h2>
+        <p>Carga un DXF para analizar los ambientes directamente en esta página, o continúa desde un proyecto guardado.</p>
+        <div class="upload-buttons">
+          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano DXF<input id="upload-dxf" type="file" accept=".dxf" aria-label="Seleccionar DXF"></label>
+          <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto JSON<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
+          <a class="button subtle" href="../index.html#estudio">Estudio manual</a>
+        </div>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite">DXF hasta 8 MB · JSON hasta 5 MB · DWG: exportar a DXF primero.</p>
+        <p class="small-note">El DXF se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
+      </div>
+      <div class="upload-side">
+        <div class="plan-graphic" aria-hidden="true"><div class="floor-shape"><span></span><span></span><span></span><span></span></div><small>PLAN / TAKEOFF / COST</small></div>
+        <details class="upload-settings"><summary>Opciones avanzadas</summary><label for="upload-units">Unidades del DXF</label>
+          <select id="upload-units"><option value="">Automático / verificar después</option><option value="1">Metros</option><option value="0.01">Centímetros</option><option value="0.001">Milímetros</option><option value="0.3048">Pies</option><option value="0.0254">Pulgadas</option></select>
+          <p>Si necesitas corregir geometría, abre el <a href="https://obrametrica-review.onrender.com" target="_blank" rel="noopener noreferrer">editor CAD avanzado</a> y reimporta su JSON aquí.</p>
+        </details>
+      </div>
+    </section>
     <p id="alert" class="notice" role="status" hidden></p>
     <section id="review-work" hidden aria-labelledby="filename">
+      <div class="studio-next" id="studio-next" role="status" aria-live="polite"><strong>Siguiente paso</strong><span>Confirma escala y selecciona el ambiente a cotizar.</span></div>
       <div class="section-heading">
         <div><h2 id="filename" tabindex="-1">Proyecto revisado</h2><p id="status"></p></div>
         <div class="row"><button type="button" id="room-findings">Informe de hallazgos</button><button id="save"><i data-icon="save"></i>Guardar JSON</button><button id="csv" disabled><i data-icon="export"></i>Exportar ambientes CSV</button></div>
@@ -58,6 +70,15 @@
       <nav class="local-nav" aria-label="Secciones del proyecto">
         <a href="#viewer">Ver plano</a><a href="#side">Revisar ambientes</a><a href="#qty-panel">Calcular cantidades</a><a href="#supplier-panel">Cotizar materiales</a>
       </nav>
+      <section class="job-choice panel" id="work-type" aria-labelledby="work-title">
+        <div class="job-choice-heading"><div><span class="eyebrow">PASO 02 · TIPO DE OBRA</span><h3 id="work-title">¿Qué trabajo vas a cotizar?</h3><p>Puedes añadir varios materiales a un mismo proyecto.</p></div><span class="job-note">Selecciona un rubro y luego el ambiente.</span></div>
+        <div class="job-options" role="group" aria-label="Tipo de obra">
+          <button type="button" class="job-option" data-work-kind="floor" aria-pressed="true"><i data-icon="layers"></i><strong>Pisos</strong><small>m²</small></button>
+          <button type="button" class="job-option" data-work-kind="wall_tile" aria-pressed="false"><i data-icon="blueprint"></i><strong>Revestimientos</strong><small>m²</small></button>
+          <button type="button" class="job-option" data-work-kind="paint" aria-pressed="false"><i data-icon="tune"></i><strong>Pintura</strong><small>litros</small></button>
+          <button type="button" class="job-option" data-work-kind="skirting" aria-pressed="false"><i data-icon="ruler"></i><strong>Zócalos</strong><small>metros</small></button>
+        </div>
+      </section>
       <div class="summary" aria-label="Resumen del plano">
         <div class="metric"><span>Etiquetas del plano</span><strong id="m-label">—</strong></div>
         <div class="metric"><span>Candidatos con etiqueta única</span><strong id="m-single">—</strong></div>
@@ -88,7 +109,7 @@
         </aside>
       </div>
       <section class="panel qty-panel" id="qty-panel" aria-labelledby="qty-title">
-        <div class="qty-head"><div><h2 id="qty-title">Cantidades de obra</h2><p>Calcula los materiales de un ambiente aprobado.</p></div><span id="qty-room" class="tag">Selecciona un ambiente</span></div>
+        <div class="qty-head"><div><span class="eyebrow">PASO 03 · CANTIDADES</span><h2 id="qty-title">Cantidades y presupuesto</h2><p>Comprueba medidas, unidades, desperdicio y empaque antes de cotizar.</p></div><span id="qty-room" class="tag">Selecciona un ambiente</span></div>
         <p id="qty-note" role="status">Verifica la escala y aprueba un ambiente para comenzar.</p>
         <fieldset id="qty-controls" disabled><legend class="sr-only">Medidas y precios del acabado</legend>
           <div class="qty-grid">
@@ -103,26 +124,38 @@
             <label><span id="qty-pack-label">Cobertura por empaque (m²)</span><input id="qty-pack" type="number" min="0" step="any" placeholder="Opcional"></label>
             <label><span id="qty-price-label">Precio por m² (USD)</span><input id="qty-price" type="number" min="0" step="any" placeholder="Opcional"></label>
           </div>
+          <details class="linked-source" id="linked-source"><summary>Vincular producto y proveedor a este rubro</summary>
+            <div class="qty-grid">
+              <label>Proveedor<input id="qty-source-supplier" maxlength="100" placeholder="Nombre del proveedor"></label>
+              <label>Producto<input id="qty-source-product" maxlength="180" placeholder="Material exacto"></label>
+              <label class="span-2">Enlace HTTPS<input id="qty-source-url" type="url" maxlength="2000" placeholder="https://proveedor.com/producto"></label>
+              <label>Fecha del precio<input id="qty-source-date" type="date"></label>
+            </div>
+            <p class="qty-help">Los precios de pintura y zócalos se introducen por litro o metro. Si importas un producto de pisos o revestimientos, su precio se puede copiar aquí.</p>
+          </details>
           <div class="qty-result-row"><strong id="qty-result" aria-live="polite">Aprueba un ambiente para calcular.</strong><button class="primary" id="qty-add" disabled>Agregar o actualizar cantidad</button></div>
         </fieldset>
         <details class="method"><summary>Cómo se calculan las cantidades</summary><p>El perímetro puede incluir huecos y divisiones sin pared. Confirma la longitud a cubrir, alturas, vanos, rendimiento y tamaño de empaque. El costo incluye solo el material con precio registrado.</p></details>
-        <div class="qty-table"><table><caption class="sr-only">Cantidades agregadas al proyecto</caption><thead><tr><th>Ambiente</th><th>Material</th><th>Neto</th><th>Requerido</th><th>Empaques</th><th>Costo</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody id="qty-rows"></tbody></table></div>
+        <div class="qty-table"><table><caption class="sr-only">Cantidades agregadas al proyecto</caption><thead><tr><th>Ambiente</th><th>Material</th><th>Neto</th><th>Requerido</th><th>Empaques</th><th>Proveedor</th><th>Costo</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody id="qty-rows"></tbody></table></div>
         <div class="qty-result-row"><span id="qty-total">Todavía no hay cantidades agregadas.</span><button id="qty-export" disabled>Exportar cantidades CSV</button></div>
         <p class="qty-help">Exporta el CSV para conservar las cantidades de esta sesión.</p>
       </section>
-    </section>
+ 
 
 <section class="panel qty-panel supplier-panel" id="supplier-panel" data-import-api="https://obrametrica-product-import.onrender.com/api/materials/import" aria-labelledby="supplier-title">
   <div class="qty-head">
     <div>
-      <h2 id="supplier-title">Materiales y cotizaciones</h2>
-      <p>Importa fichas de productos y compara el costo de pisos para tu obra.</p>
+      <span class="eyebrow">PASO 04 · PROVEEDORES</span><h2 id="supplier-title">Materiales y cotizaciones</h2>
+      <p>Importa fichas de pisos y revestimientos para comparar su precio y el costo de compra.</p>
     </div>
     <span id="sp-room" class="tag">Selecciona un ambiente</span>
   </div>
   <p class="qty-help" id="sp-source-note">Puedes registrar productos sin abrir un plano. Para comparar su costo de compra, selecciona un ambiente aprobado.</p>
   <fieldset id="sp-controls" disabled hidden>
     <legend class="sr-only">Filtros de materiales y ofertas</legend>
+    <label class="scope-picker" for="sp-work">Aplicar a
+      <select id="sp-work"><option value="floor">Pisos (m²)</option><option value="wall_tile">Revestimiento de paredes (m², requiere altura)</option></select>
+    </label>
     <div class="qty-grid">
       <label>Material<select id="sp-material">
           <option value="porcelain">Porcelanato</option>
@@ -254,6 +287,7 @@ Cobertura por caja: … m²"></textarea>
   </div>
   <p class="qty-help">La cotización cubre el material y redondea la compra a cajas completas cuando corresponde. Verifica disponibilidad, impuestos y transporte con el proveedor.</p>
 </section>
+    </section>
   </main>
   <footer class="site-foot"><strong>ObraMétrica</strong><span>Ecuador · Sistema métrico · USD</span></footer>
   <script src="../assets/icons.js"></script>
@@ -266,5 +300,6 @@ Cobertura por caja: … m²"></textarea>
   <script src="product-link.js"></script>
   <script src="suppliers-ui.js"></script>
   <script src="findings.js"></script>
+  <script src="unified.js"></script>
 </body>
 </html>
