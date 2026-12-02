@@ -80,6 +80,8 @@
       if (button && $('qty-kind').value !== work) button.click();
     }
     if (!measured) {
+      $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
+      $('sp-selected').hidden = true;
       $('linked-source').open = true;
       $('sp-shop-room').textContent += ' Este material se incorpora desde Cantidades porque la unidad no es m².';
     }
