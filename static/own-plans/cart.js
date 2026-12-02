@@ -27,6 +27,11 @@ function render(){
   const product=e.source?.product||'Material sin producto vinculado';
   const meta=create('p',product+(e.source?.supplier?' · '+e.source.supplier:''),'cart-product');
   line.append(meta);
+  if(e.source?.price_source==='dated_reference') {
+    const date=e.source.observed_at?.slice(0,10)||'sin fecha';
+    line.append(create('p','Precio de referencia observado el '+date+
+      '. Verifica el precio actual y condiciones antes de comprar.','cart-price-warning'));
+  }
   if(e.source?.url){
    const link=create('a','Ver ficha del producto ↗');
    link.href=e.source.url;link.target='_blank';link.rel='noopener noreferrer';
