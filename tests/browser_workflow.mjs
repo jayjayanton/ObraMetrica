@@ -38,6 +38,7 @@ try {
  await page.locator('#bulk-pick').click();
  await page.locator('#rooms button[data-id="demo-room-60"]').click();
  assert.equal(await page.locator('#sp-target-list input:checked').count(),2,'Both selected approved rooms are marked');
+ await page.locator('.mast nav a[href="#supplier-panel"]').click();
  await page.locator('#sp-target-all').click();
  await page.locator('#sp-import-demo').click();
  await page.locator('#sp-form button[type=submit]').click();
