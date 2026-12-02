@@ -116,13 +116,13 @@
             <button data-mode="select" aria-pressed="true"><i data-icon="pointer"></i>Seleccionar</button>
             <button data-mode="pan" aria-pressed="false"><i data-icon="hand"></i>Mover</button>
             <button type="button" id="bulk-pick" aria-pressed="false" title="Marca varios ambientes para aplicar un mismo acabado">Seleccionar varios</button>
-            <label><input id="show-open" type="checkbox">Aberturas</label><label><input id="show-cnn" type="checkbox">Candidatos CNN</label>
+            <label><input id="show-open" type="checkbox">Aberturas</label><input id="show-cnn" type="checkbox" hidden>
           </div>
           <div class="drawing">
             <svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano de los ambientes. También puedes elegirlos en la lista."></svg>
             <div class="zoom"><button id="zout" aria-label="Alejar"><i data-icon="minus"></i></button><button id="zin" aria-label="Acercar"><i data-icon="plus"></i></button><button id="fit" aria-label="Encuadrar plano"><i data-icon="fit"></i></button></div>
           </div>
-          <div class="legend"><span><i class="dot cad"></i>Contorno CAD</span><span><i class="dot inferred"></i>Límite por revisar</span><span><i class="dot cnn"></i>Candidato CNN</span><span><i class="dot reviewed"></i>Aprobado</span><span><i class="dot multi-picked"></i>Selección múltiple</span></div>
+          <div class="legend"><span><i class="dot cad"></i>Contorno CAD</span><span><i class="dot inferred"></i>Límite por revisar</span><span><i class="dot reviewed"></i>Aprobado</span><span><i class="dot multi-picked"></i>Selección múltiple</span></div>
           <section class="edit-tools" id="room-edit-tools" aria-label="Corrección manual de límites">
             <div class="edit-tools-head"><strong>Corregir ambientes</strong><span>Solo espacios no aprobados</span></div>
             <p>Divide un espacio con una línea desde fuera de un lado hasta fuera del opuesto, o dibuja un polígono completamente interior. Las áreas se recalculan al guardar; después deberás aprobar ambas superficies.</p>
