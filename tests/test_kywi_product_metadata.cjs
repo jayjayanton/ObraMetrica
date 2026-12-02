@@ -51,3 +51,16 @@ test('a URL without product metadata never invents price or coverage',()=>{
  assert.equal(facts.price,undefined);
  assert.equal(facts.coverage_m2,undefined);
 });
+
+test('carpet/moqueta classification is supported without treating linear metres as square metres',()=>{
+ const facts=parser.fromProductUrl('https://www.kywi.com.ec/moqueta-caucho-negro-123456/p');
+ assert.equal(facts.material,'carpet');
+ assert.equal(facts.price_unit,undefined);
+ assert.equal(facts.coverage_m2,undefined);
+ assert.ok(supplier.materials.carpet);
+ assert.throws(()=>supplier.normalize({
+  name:'Moqueta por metro lineal',supplier:'Kywi',sku:'123456',material:'carpet',
+  finish:'plain',currency:'USD',price:12,price_unit:'m',coverage_m2:null,
+  url:'https://www.kywi.com.ec/moqueta-caucho-negro-123456/p'
+ }),/unidad de venta/);
+});
