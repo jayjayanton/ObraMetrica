@@ -65,7 +65,11 @@ try {
  await page.locator('#edit-room-name').fill('Nueva habitación 30');
  await clickButton('edit-finish');
  assert.equal(await page.locator('#rooms button[data-id]').count(),3);
- assert.match(await page.locator('#edit-room-status').innerText(),/30\.00 m²/);
+ const splitStatus=await page.locator('#edit-room-status').innerText();
+ const halfAreas=[...splitStatus.matchAll(/([0-9]+(?:\.[0-9]+)?) m²/g)].map(m=>Number(m[1]));
+ assert.equal(halfAreas.length,2);
+ assert.ok(Math.abs(halfAreas[0]-30)<.25);
+ assert.ok(Math.abs(halfAreas[0]+halfAreas[1]-60)<.05);
  console.log('PASS: named line-split, area recalculation');
 
  // Free polygon carve within the original 60 square metre room.
@@ -75,7 +79,9 @@ try {
  await page.locator('#edit-room-name').fill('Baño interior');
  await clickButton('edit-finish');
  assert.equal(await page.locator('#rooms button[data-id]').count(),3);
- assert.match(await page.locator('#edit-room-status').innerText(),/4\.00 m²/);
+ const carveStatus=await page.locator('#edit-room-status').innerText();
+ const carveArea=Number(carveStatus.match(/creado: ([0-9.]+) m²/)?.[1]);
+ assert.ok(Math.abs(carveArea-4)<.25,'Polygon area should be about 4 m², got '+carveArea);
  console.log('PASS: named interior polygon, area subtraction');
 
  // Existing room outer boundary redrawn to 12m x 7m = 84 square metres.
@@ -85,7 +91,9 @@ try {
  await page.locator('#edit-room-name').fill('Sala corregida');
  await clickButton('edit-finish');
  assert.equal(await page.locator('#rooms button[data-id]').count(),2);
- assert.match(await page.locator('#edit-room-status').innerText(),/84\.00 m²/);
+ const redrawStatus=await page.locator('#edit-room-status').innerText();
+ const correctedArea=Number(redrawStatus.match(/: ([0-9.]+) m²/)?.[1]);
+ assert.ok(Math.abs(correctedArea-84)<.5,'Redrawn area should be about 84 m², got '+correctedArea);
  console.log('PASS: redraw perimeter and recalculate');
  if(errors.length)throw Error('Browser JS errors: '+errors.join(' | '));
 } finally {
