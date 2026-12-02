@@ -63,7 +63,7 @@
       if (!data || !Array.isArray(data.rooms)) throw Error('La respuesta no contiene ambientes válidos.');
       init(data);
       showStatus('DXF procesado: ' + data.rooms.length + ' ambientes candidatos. Confirma la escala y revisa sus límites.');
-      byId('work-type').scrollIntoView({behavior:'smooth',block:'start'});
+      byId('viewer').scrollIntoView({behavior:'smooth',block:'start'});
     } catch (error) {
       const message = error.name === 'TimeoutError' ? 'El análisis excedió el tiempo de espera. Prueba un DXF más pequeño.' :
         error instanceof TypeError ? 'No se pudo conectar al procesador Render. Revisa el despliegue y la conexión; también puedes abrir un proyecto JSON.' :
