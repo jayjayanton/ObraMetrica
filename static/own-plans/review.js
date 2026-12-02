@@ -29,6 +29,13 @@ function notice(message, error = false) {
   alert.hidden = !message;
 }
 
+function roomFeedback(message, error = false) {
+  const box = byId('review-feedback');
+  if (!box) return;
+  box.textContent = message;
+  box.classList.toggle('error', error);
+}
+
 function createSvg(name, attributes, parent) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', name);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -189,14 +196,14 @@ function showDetail() {
   actions.className = 'row';
   const rename = document.createElement('button'), review = document.createElement('button');
   rename.id = 'renamebtn'; rename.textContent = 'Guardar nombre';
-  review.id = 'reviewbtn'; review.className = 'primary'; review.disabled = !P.scale_confirmed;
+  review.id = 'reviewbtn'; review.className = 'primary'; review.disabled = false;
   review.textContent = r.reviewed ? 'Retirar aprobación' : 'Aprobar ambiente';
   actions.append(rename, review);
   detail.replaceChildren(label, metrics, flags, actions);
   if (!P.scale_confirmed) {
     const hint = document.createElement('p');
     hint.className = 'qty-help';
-    hint.textContent = 'Verifica la escala para habilitar la aprobación.';
+    hint.textContent = 'Para aprobar este ambiente, primero marca la confirmación de escala que aparece arriba. El botón te llevará a ese paso.';
     detail.append(hint);
   }
   if (focusId) byId(focusId)?.focus({preventScroll: true});
@@ -223,6 +230,8 @@ function choose(id) {
   updateRoom(id);
   showDetail();
   notice('');
+  roomFeedback(room(id).reviewed ? 'Ambiente aprobado: ya puedes elegir un material.' :
+    'Comprueba el área, confirma la escala y pulsa «Aprobar ambiente».');
   document.dispatchEvent(new Event('obra:view-updated'));
 }
 
@@ -255,6 +264,8 @@ function init(project) {
   document.dispatchEvent(new Event('obra:project-opened'));
   refresh();
   notice('');
+  roomFeedback(P.rooms.length ? 'Plano cargado. 1) Confirma la escala. 2) Revisa y aprueba el ambiente seleccionado.' :
+    'No se detectaron habitaciones. Revisa la geometría o abre otro DXF.', !P.rooms.length);
   byId('filename').focus();
 }
 
@@ -301,10 +312,24 @@ byId('detail').addEventListener('click', e => {
     if (e.target.id === 'renamebtn') {
       const name = byId('rename').value.trim();
       if (!name || name.length > 120) throw Error('Escribe un nombre de entre 1 y 120 caracteres.');
-      if (name === r.name) return;
+      if (name === r.name) {
+        const message = 'El nombre ya está guardado. Cambia el texto para renombrar este ambiente.';
+        notice(message);
+        roomFeedback(message);
+        return;
+      }
       replaceRoom(r, {name, reviewed: false});
       notice('Nombre guardado. Revisa el ambiente para aprobarlo.');
-    } else if (e.target.id === 'reviewbtn' && P.scale_confirmed) {
+      roomFeedback('Nombre actualizado. Vuelve a aprobar este ambiente para cotizar.');
+    } else if (e.target.id === 'reviewbtn') {
+      if (!P.scale_confirmed) {
+        const message = 'Antes de aprobar: confirma la escala y las unidades del dibujo en el recuadro de arriba.';
+        notice(message, true);
+        roomFeedback(message, true);
+        byId('scale').focus({preventScroll:true});
+        byId('scale').scrollIntoView({block:'nearest', behavior:'smooth'});
+        return;
+      }
       if (!r.reviewed) {
         if (r.label_ids.length > 1 && !confirm('Este contorno reúne varias etiquetas. ¿Quieres aprobarlas como un solo ambiente?')) return;
         localReview.validate(r.geometry);
@@ -312,14 +337,20 @@ byId('detail').addEventListener('click', e => {
           throw Error('Este ambiente se superpone con otro aprobado. Corrige sus límites en el analizador DXF.');
       }
       replaceRoom(r, {reviewed: !r.reviewed});
-      notice(r.reviewed ? 'Aprobación retirada.' : 'Ambiente aprobado. Ya puedes calcular cantidades y cotizar materiales.');
+      const message = r.reviewed ? 'Aprobación retirada. La habitación ya no entra al presupuesto.' :
+        'Ambiente aprobado. Selecciona uno o varios en Materiales para asignarles madera, cerámica u otro acabado.';
+      notice(message);
+      roomFeedback(message);
     }
-  } catch (error) { notice(error.message, true); }
+  } catch (error) { notice(error.message, true); roomFeedback(error.message, true); }
 });
 byId('scale').addEventListener('change', e => {
   const confirmed = e.target.checked;
   commit({...P, scale_confirmed: confirmed, rooms: confirmed ? P.rooms : P.rooms.map(r => r.reviewed ? {...r, reviewed: false} : r)});
-  notice(confirmed ? 'Escala confirmada. Selecciona un ambiente y comprueba sus medidas.' : 'Se retiró la confirmación de escala y de los ambientes.');
+  const message = confirmed ? 'Escala confirmada. Selecciona un ambiente y pulsa «Aprobar ambiente» para habilitar materiales.' :
+    'Escala sin confirmar: los ambientes y presupuestos quedan bloqueados hasta verificarla.';
+  notice(message);
+  roomFeedback(message, !confirmed);
 });
 byId('undo').addEventListener('click', () => {
   const previous = undoStack.pop();

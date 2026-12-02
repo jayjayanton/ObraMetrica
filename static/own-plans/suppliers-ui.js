@@ -32,6 +32,29 @@ const supplierPanel = (() => {
   let importToken = 0;
   let activeImportUrl = null;
 
+  function targetQuotes(offer) {
+    if (!P?.scale_confirmed || !approved()) {
+      throw Error('Confirma la escala y aprueba el ambiente antes de cotizar.');
+    }
+    const rooms = window.ObraRoomTargets?.getSelected?.() || [selectedRoom()];
+    if (!rooms.length) throw Error('Selecciona al menos un ambiente aprobado en «¿En qué ambientes quieres instalarlo?».');
+    const scope = quoteScope();
+    if (scope.kind === 'wall_tile' && rooms.length > 1) {
+      throw Error('Para revestir varias paredes, cotiza cada ambiente por separado: la longitud, altura y vanos deben confirmarse en cada habitación.');
+    }
+    // Validate every room and calculated quantity before changing the budget.
+    return rooms.map(space => ({space, quote: catalog.quote(space, P.scale_confirmed, offer, val('waste'), scope)}));
+  }
+
+  function assignProduct(offer) {
+    const quotes = targetQuotes(offer);
+    for (const {space, quote} of quotes) quantityPanel.addSupplierOffer(offer, quote, space);
+    const cost = quotes.reduce((sum, item) => sum + item.quote.cost, 0);
+    const names = quotes.map(item => item.space.name);
+    return quotes.length + (quotes.length===1 ? ' ambiente: ' : ' ambientes: ') + names.join(', ') +
+      ' · Total material ' + money(cost) + '. Cada partida conserva sus propias medidas.';
+  }
+
   function roomSignature(space) {
     return space ? JSON.stringify([space.id, space.name, space.geometry, space.reviewed, P.scale_confirmed]) : null;
   }
@@ -276,8 +299,17 @@ const supplierPanel = (() => {
 
   fields['import-link'].addEventListener('click', importLink);
   fields['import-demo'].addEventListener('click', () => {
+    // Fully synthetic, local fixture for testing the real room-to-budget UI.
+    // Never mislabel these values as a commercial supplier offer.
+    if (!P?.metadata?.demo) return;
     fields['import-url'].value = demoUrl;
-    importLink();
+    beginImport(demoUrl);
+    fillDraft({
+      url:demoUrl, supplier:demoSupplier, name:'DEMO — Porcelanato aspecto mármol 60 × 60 cm',
+      sku:'OBRA-DEMO-001', material:'porcelain', finish:'marble',
+      currency:'USD', price:17.60, price_unit:'box', coverage_m2:1.44
+    });
+    importMessage('PRODUCTO FICTICIO — $17,60 por caja de 1,44 m². Solo sirve para probar cálculos; no es una oferta de Kywi.');
   });
   fields['import-url'].addEventListener('input', () => {
     importToken++;
@@ -318,8 +350,13 @@ const supplierPanel = (() => {
     event.preventDefault();
     importToken++;
     try {
+      const productUrl = links.canonical(val('url'));
+      const hostname = new URL(productUrl).hostname.toLowerCase();
+      const supplierName = productUrl === demoUrl ? demoSupplier :
+        hostname === 'kywi.com.ec' || hostname === 'www.kywi.com.ec' ? 'Kywi' : hostname;
+      fields.name.value = supplierName;
       const offer = catalog.normalize({
-        name: val('product'), supplier: links.canonical(val('url')) === demoUrl ? demoSupplier : val('name'),
+        name: val('product'), supplier: supplierName,
         sku: val('sku'), material: val('offer-material'), finish: val('offer-finish'), currency: 'USD',
         price: val('price'), price_unit: val('unit'), coverage_m2: val('coverage'), url: val('url'),
         observed_at: new Date().toISOString()
@@ -328,16 +365,14 @@ const supplierPanel = (() => {
       manual.push(offer);
       refreshOffers();
       if (approved()) {
-        // Calculate with the actual room's reviewed geometry, not the fictional example.
+        const summary = assignProduct(offer);
         const quote = catalog.quote(selectedRoom(), P.scale_confirmed, offer, val('waste'), quoteScope());
         selectOffer(offer, quote);
-        quantityPanel.addSupplierOffer(offer, quote);
         fields['offer-details'].open = false;
-        message('✓ ' + offer.name + ' incorporado al presupuesto de ' + selectedRoom().name +
-          '. La partida conserva el enlace del proveedor.');
-        importMessage('Material y costo añadidos al presupuesto. Puedes elegir otro producto o ambiente.');
+        message('✓ ' + offer.name + ' añadido a ' + summary);
+        importMessage('Producto aplicado al presupuesto. Selecciona otra habitación o producto para combinar materiales.');
       } else {
-        message('Oferta guardada para esta sesión. Confirma la escala y aprueba un ambiente para cotizarla.');
+        message('Producto registrado. Para presupuestarlo, confirma la escala y aprueba al menos un ambiente.');
       }
     } catch (error) {
       message(error.message);
@@ -389,8 +424,8 @@ const supplierPanel = (() => {
   fields.use.addEventListener('click', () => {
     try {
       const {offer, quote} = currentQuote();
-      quantityPanel.addSupplierOffer(offer, quote);
-      message('✓ Producto añadido al presupuesto del ambiente seleccionado. Consulta el total y la ficha del proveedor en Cantidades.');
+      const summary = assignProduct(offer);
+      message('✓ ' + offer.name + ' aplicado a ' + summary);
       el('qty-panel').scrollIntoView({block: 'nearest', behavior: 'smooth'});
     } catch (error) {
       message(error.message);

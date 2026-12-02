@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "source": "EJEMPLO FICTICIO — Dos habitaciones (60 y 50 m²)",
+    "metres_per_unit": 1,
+    "unit": "m",
+    "demo": true
+  },
+  "scale_confirmed": false,
+  "drawing": {
+    "walls": [],
+    "wall_lines": [
+      {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              6
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              11,
+              0
+            ],
+            [
+              21,
+              0
+            ],
+            [
+              21,
+              5
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              11,
+              0
+            ]
+          ]
+        ]
+      }
+    ],
+    "floor_lines": [],
+    "opening_lines": [],
+    "thresholds": []
+  },
+  "rooms": [
+    {
+      "id": "demo-room-60",
+      "name": "Habitación de 60 m²",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              6
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "label_ids": [
+        "sample-60"
+      ],
+      "flags": [],
+      "source": "synthetic_cad",
+      "reviewed": false,
+      "printed_area_m2": 60
+    },
+    {
+      "id": "demo-room-50",
+      "name": "Habitación de 50 m²",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11,
+              0
+            ],
+            [
+              21,
+              0
+            ],
+            [
+              21,
+              5
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              11,
+              0
+            ]
+          ]
+        ]
+      },
+      "label_ids": [
+        "sample-50"
+      ],
+      "flags": [],
+      "source": "synthetic_cad",
+      "reviewed": false,
+      "printed_area_m2": 50
+    }
+  ],
+  "labels": [
+    {
+      "id": "sample-60",
+      "name": "Habitación A",
+      "point": [
+        5,
+        3
+      ],
+      "printed_area_m2": 60,
+      "candidate_ids": [
+        "demo-room-60"
+      ]
+    },
+    {
+      "id": "sample-50",
+      "name": "Habitación B",
+      "point": [
+        16,
+        2.5
+      ],
+      "printed_area_m2": 50,
+      "candidate_ids": [
+        "demo-room-50"
+      ]
+    }
+  ],
+  "comparison_candidates": {
+    "cnn": []
+  }
+}

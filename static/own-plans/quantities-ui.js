@@ -164,7 +164,7 @@ const quantityPanel = (() => {
     fields.note.textContent = 'Se usó el perímetro del ambiente como referencia. Verifica qué caras de paredes se cubrirán y descuenta tramos compartidos o excluidos.';
     preview();
   });
-  fields.kind.addEventListener('change', () => { preferredKind = fields.kind.value; });
+  fields.kind.addEventListener('change', () => setKind(fields.kind.value));
   fields.add.addEventListener('click', () => {
     preview();
     if (!current) return;
@@ -240,13 +240,23 @@ const quantityPanel = (() => {
   sync();
   function setKind(kind) {
     if (!Object.hasOwn(names, kind)) return;
+    const changed = preferredKind !== kind;
     preferredKind = kind;
     fields.kind.value = kind;
+    if (changed) {
+      // Never reuse a product/price from wood flooring as a paint or skirting price.
+      for (const field of ['pack','price','source-supplier','source-product','source-url','source-date']) fields[field].value = '';
+      fields.length.value = '';
+      fields.height.value = '';
+      fields.coverage.value = '';
+      fields.deduct.value = '0';
+      fields.gaps.value = '0';
+    }
     preview();
   }
 
-  function addSupplierOffer(offer, quote) {
-    const space = selectedRoom();
+  function addSupplierOffer(offer, quote, targetRoom = selectedRoom()) {
+    const space = targetRoom;
     if (!P?.scale_confirmed || !space?.reviewed || !offer || !quote ||
         !['floor', 'wall_tile'].includes(quote.kind) || quote.room_id !== space.id) {
       throw Error('Aprueba el ambiente y revisa la cotización antes de agregar el producto.');
@@ -262,17 +272,20 @@ const quantityPanel = (() => {
     if (Math.abs(recalculated.net - quote.net) > 0.00001 ||
         !Number.isFinite(quote.cost) || quote.cost < 0) throw Error('Los datos del producto o de la medición cambiaron. Vuelve a cotizar.');
 
-    setKind(kind);
-    fields.waste.value = quote.waste;
-    fields.pack.value = offer.coverage_m2 ?? '';
-    fields.price.value = offer.price_m2;
-    if (kind === 'wall_tile') {
-      fields.length.value = quote.detail.wall_length_m;
-      fields.height.value = quote.detail.height_m;
-      fields.deduct.value = quote.detail.excluded_area_m2;
+    // Apply to any approved room without changing the active room's editor.
+    if (selectedRoom()?.id === space.id) {
+      setKind(kind);
+      fields.waste.value = quote.waste;
+      fields.pack.value = offer.coverage_m2 ?? '';
+      fields.price.value = offer.price_m2;
+      if (kind === 'wall_tile') {
+        fields.length.value = quote.detail.wall_length_m;
+        fields.height.value = quote.detail.height_m;
+        fields.deduct.value = quote.detail.excluded_area_m2;
+      }
+      attachOffer(offer);
+      preview();
     }
-    attachOffer(offer);
-    preview();
     const source = {
       supplier: offer.supplier, product: offer.name, url: offer.url,
       observed_at: offer.observed_at?.slice(0, 10) || new Date().toISOString().slice(0, 10),

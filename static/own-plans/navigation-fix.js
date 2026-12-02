@@ -11,7 +11,7 @@
   const layout = document.querySelector('#review-work .layout');
   const header = document.querySelector('.mast');
   const navLinks = [...document.querySelectorAll(
-    '.mast nav a[href^="#"], .studio-steps a[href^="#"], .local-nav a[href^="#"], .mast-actions a[href="#json-entry"]'
+    '.mast nav a[href^="#"], .local-nav a[href^="#"], .mast-actions a[href="#json-entry"]'
   )];
   const primaryLinks = [...document.querySelectorAll('.mast nav a[href^="#"]')];
   const sections = new Set(['#main', '#json-entry', '#viewer', '#side', '#work-type', '#qty-panel', '#supplier-panel']);
@@ -92,9 +92,7 @@
       if (link.getAttribute('href') === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    document.querySelectorAll('.studio-steps a[href]').forEach(link => {
-      link.classList.toggle('nav-selected', link.getAttribute('href') === hash);
-    });
+    // The four explanatory guide buttons are intentionally independent from navigation.
   }
 
   function showPreview(hash, smooth) {
@@ -118,6 +116,7 @@
     });
     byId('nav-preview-details').replaceChildren(...points);
     preview.hidden = false;
+    document.body.classList.add('section-preview');
     scrollPage(preview, smooth);
     preview.focus({preventScroll:true});
   }
@@ -127,11 +126,15 @@
     if (history && location.hash !== hash) window.history.pushState(null, '', hash);
     highlight(hash);
     if (hash === '#main') {
+      document.body.dataset.workspaceView = 'project';
+      document.body.classList.remove('section-preview');
       preview.hidden = true;
       window.scrollTo({top:0, behavior:smooth ? 'smooth' : 'auto'});
       return;
     }
     if (hash === '#json-entry') {
+      document.body.dataset.workspaceView = 'project';
+      document.body.classList.remove('section-preview');
       preview.hidden = true;
       scrollPage(upload, smooth);
       return;
@@ -142,7 +145,10 @@
       showPreview(hash, smooth);
       return;
     }
+    document.body.classList.remove('section-preview');
     preview.hidden = true;
+    document.body.dataset.workspaceView = hash === '#supplier-panel' ? 'materials' :
+      hash === '#qty-panel' ? 'quantities' : 'plan';
     const target = document.querySelector(hash);
     if (target) {
       scrollSection(target, smooth);
@@ -165,19 +171,27 @@
   window.addEventListener('hashchange', fromUrl);
 
   byId('nav-preview-upload').addEventListener('click', () => {
-    preview.hidden = true;
+    navigate('#main', {history:true, smooth:false});
     scrollPage(upload);
     byId('upload-dxf').click();
   });
+  byId('nav-preview-demo').addEventListener('click', () => {
+    document.body.classList.remove('section-preview');
+    window.ObraDemo?.load();
+  });
 
   document.addEventListener('obra:project-opened', () => {
+    document.body.classList.remove('section-preview');
+    preview.hidden = true;
     if (!location.hash || location.hash === '#main' || location.hash === '#json-entry') {
-      highlight('#viewer');
+      navigate('#viewer', {history:false, smooth:false});
     } else {
       navigate(location.hash, {history:false, smooth:false});
     }
   });
 
-  // A bookmarked #supplier-panel must work even before a drawing has loaded.
+  // Top menu opens actual tools; four explanatory steps never change the URL.
+  window.ObraNavigation = {navigate};
+  // A bookmarked #supplier-panel opens a standalone tool preview before upload.
   fromUrl();
 })();

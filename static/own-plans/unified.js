@@ -8,6 +8,16 @@
   const cards = [...document.querySelectorAll('[data-work-kind]')];
   const api = 'https://obrametrica-review.onrender.com/api/analyze';
   let uploading = false;
+  const instructions = {
+    upload:'Sube un DXF o abre un proyecto guardado. Las habitaciones y sus superficies aparecerán en el estudio.',
+    work:'Para cada ambiente elige un acabado: madera, cerámica, pintura o zócalos. Puedes asignar distintos productos a habitaciones diferentes.',
+    review:'Comprueba la escala real, selecciona un ambiente y aprueba su contorno. No se calcula ningún presupuesto sin revisar estas medidas.',
+    budget:'Abre la categoría de Kywi pertinente, elige la ficha y confirma su precio y unidad. Añádelo a una o varias habitaciones aprobadas desde Materiales.'
+  };
+  document.querySelectorAll('[data-guide-step]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-guide-step]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    byId('guide-detail').textContent = instructions[button.dataset.guideStep];
+  }));
 
   function showStatus(message, state = '') {
     status.textContent = message;
@@ -28,7 +38,8 @@
       'Selecciona un ambiente aprobado para usar su área verificada y comparar pisos por m².';
     if (P) {
       next.querySelector('span').textContent = note;
-      if (!auto) byId('qty-panel').scrollIntoView({behavior:'smooth', block:'start'});
+      if (!auto) window.ObraNavigation?.navigate(kind === 'paint' || kind === 'skirting' ?
+        '#qty-panel' : '#supplier-panel');
     }
   }
   cards.forEach(card => card.addEventListener('click', () => workKind(card.dataset.workKind)));
@@ -63,7 +74,8 @@
       if (!data || !Array.isArray(data.rooms)) throw Error('La respuesta no contiene ambientes válidos.');
       init(data);
       showStatus('DXF procesado: ' + data.rooms.length + ' ambientes candidatos. Confirma la escala y revisa sus límites.');
-      byId('viewer').scrollIntoView({behavior:'smooth',block:'start'});
+      if (window.ObraNavigation) window.ObraNavigation.navigate('#viewer');
+      else byId('viewer').scrollIntoView({behavior:'smooth',block:'start'});
     } catch (error) {
       const message = error.name === 'TimeoutError' ? 'El análisis excedió el tiempo de espera. Prueba un DXF más pequeño.' :
         error instanceof TypeError ? 'No se pudo conectar al procesador Render. Revisa el despliegue y la conexión; también puedes abrir un proyecto JSON.' :
@@ -76,6 +88,21 @@
     }
   }
 
+  async function loadDemo() {
+    if (uploading) return;
+    try {
+      showStatus('Abriendo proyecto ficticio de dos habitaciones de 60 y 50 m²…', 'busy');
+      const response = await fetch('sample-two-rooms.json', {cache:'no-store'});
+      if (!response.ok) throw Error('No se pudo cargar el ejemplo de prueba.');
+      const data = await response.json();
+      init(data);
+      showStatus('Ejemplo ficticio cargado: habitación de 60 m² y habitación de 50 m². Debes confirmar la escala y aprobar ambas para cotizar.');
+      if (window.ObraNavigation) window.ObraNavigation.navigate('#viewer');
+      else byId('viewer').scrollIntoView({behavior:'smooth',block:'start'});
+    } catch (error) { showStatus(error.message || 'No se pudo abrir el ejemplo.', 'error'); }
+  }
+  window.ObraDemo = {load: loadDemo};
+  byId('load-sample').addEventListener('click', loadDemo);
   input.addEventListener('change', event => analyze(event.target.files[0]));
   const dropArea = byId('json-entry');
   dropArea.addEventListener('dragover', event => {
@@ -100,7 +127,6 @@
       ['step-review', hasProject && !readyRoom, count > 0],
       ['step-budget', hasProject && readyRoom, !!priced]
     ]) {
-      byId(id).classList.toggle('active', !!active && !done);
       byId(id).classList.toggle('done', !!done);
     }
     if (!hasProject) return;

@@ -1,5 +1,19 @@
 # ObraMétrica · piloto Ecuador
 
+## Interfaz por herramientas y presupuestos por habitaciones (diciembre 2026)
+
+La interfaz distingue entre **Cómo funciona** (cuatro tarjetas informativas sin navegación) y las **pestañas operativas** de arriba (Proyecto, Plano, Cantidades, Materiales). Antes de cargar un proyecto, las pestañas muestran páginas previas independientes y no esconden la vista debajo del paso 1. Después de cargar el archivo, abren el visor CAD con el panel de trabajo correspondiente.
+
+El importador sigue siendo experimental. El usuario confirma la escala y aprueba los límites de cada habitación: «Aprobar ambiente» señala exactamente ese requisito, «Guardar nombre» informa si no hubo cambios, y «Elegir acabado» dirige primero a la validación pendiente o a Materiales. Los controles nunca deben fallar en silencio.
+
+Para pruebas reproducibles, **Probar dos habitaciones ficticias (60 y 50 m²)** carga `static/own-plans/sample-two-rooms.json`, claramente señalizado como proyecto inventado; dentro de Materiales aparece una ficha de porcelanato ficticia (`$17,60/caja`, `1,44 m²/caja`). Esto permite ejercitar la aprobación, selección múltiple, cantidades y presupuesto sin archivos del usuario ni precios reales.
+
+En **Materiales**, elige uno o varios ambientes **aprobados** y un producto. Para pisos el sistema calcula y guarda una partida separada por habitación, incluidos desperdicio y redondeo de cajas, de modo que puedas aplicar la misma madera a los cuartos de 60 y 50 m², o elegir otro producto para otro cuarto después. Al cambiar de habitación, se selecciona la habitación activa por defecto para evitar reemplazar involuntariamente los materiales de otras. Los revestimientos de pared se cotizan individualmente cuando sus alturas, longitudes y vanos requieren verificación propia.
+
+El proveedor no se introduce a mano en el flujo habitual de madera/cerámica: se deriva del dominio de la ficha elegida. La forma de «Vincular producto» se eliminó de Cantidades y la información del producto se concentra en Materiales. Para pintura y zócalos se conserva una sección diferenciada de referencia del proveedor y precio unitario por litro/metro.
+
+**Selenium sigue pendiente**, y no se presenta como una integración activa: GitHub Pages no puede supervisar otra pestaña del usuario. Un adaptador de navegador necesitaría ejecutarse en un servidor autorizado, con consentimiento y permisos de origen, o usar API/feeds del proveedor. El usuario puede abrir la categoría correspondiente de Kywi, copiar la URL de su producto y confirmar los datos antes de agregarlo al presupuesto.
+
 Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y presupuestos de acabados en USD. Diseño original en grafito, marfil y cobre. Nombre provisional; no se ha verificado disponibilidad de dominio o marca.
 
 ## Flujo de CAD real → tienda → presupuesto (diciembre de 2026)
