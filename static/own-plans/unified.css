@@ -202,3 +202,10 @@ body.project-active #review-work .local-nav{display:none!important}
 #review-work .work-sidebar #sp-room-targets{scroll-margin-top:1rem}
 body.project-active .upload-stage{min-height:0}
 @media(max-width:48rem){.guide-heading{display:block}.guide-heading p{margin-top:.4rem}.target-rooms-list{grid-template-columns:1fr}.workflow-guide .studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Synthetic product button appears only in the explicitly fictional two-room project. */
+body.demo-mode #sp-import-demo{display:inline-flex;font-size:.77rem;background:#f5f1e7;border-color:#c8b894;color:#665028}
+body.demo-mode #filename{color:#a55335}
+#load-sample{background:#e7f1ed;border-color:#abc8bc;color:#285b48}
+#load-sample:hover{background:#d7e7df}
