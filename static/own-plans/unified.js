@@ -15,7 +15,7 @@
     if (state) status.classList.add(state);
   }
 
-  function workKind(kind) {
+  function workKind(kind, auto = false) {
     if (!['floor', 'wall_tile', 'paint', 'skirting'].includes(kind)) return;
     cards.forEach(card => card.setAttribute('aria-pressed', String(card.dataset.workKind === kind)));
     quantityPanel.setKind(kind);
@@ -28,7 +28,7 @@
       'Selecciona un ambiente aprobado para usar su área verificada y comparar pisos por m².';
     if (P) {
       next.querySelector('span').textContent = note;
-      byId('qty-panel').scrollIntoView({behavior:'smooth', block:'start'});
+      if (!auto) byId('qty-panel').scrollIntoView({behavior:'smooth', block:'start'});
     }
   }
   cards.forEach(card => card.addEventListener('click', () => workKind(card.dataset.workKind)));
@@ -113,7 +113,7 @@
   }
   document.addEventListener('obra:project-opened', () => {
     showStatus('Proyecto abierto. Verifica la escala y aprueba los ambientes para evitar cantidades erróneas.');
-    workKind('floor');
+    workKind('floor', true);
     progress();
   });
   document.addEventListener('obra:view-updated', progress);
