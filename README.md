@@ -6,7 +6,7 @@ Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y
 
 La página principal abre el estudio unificado en `static/own-plans/index.html`:
 
-1. **Plano**: importa DXF (hasta 8 MiB) en la misma página mediante la API experimental `obrametrica-review`. La pantalla no redirige a Render. También admite JSON de proyectos guardados. Para DWG convierte a DXF; la demo manual en `static/index.html` sigue disponible.
+1. **Plano**: importa DXF (hasta 8 MiB) en la misma página mediante la API experimental `obrametrica-review`. La pantalla no redirige a Render. También admite JSON de proyectos guardados (hasta 20 MiB). Para DWG convierte a DXF; la demo manual en `static/index.html` sigue disponible.
 2. **Trabajo**: selecciona pisos, revestimientos de paredes, pintura o zócalos. La geometría del ambiente proviene del plano, pero siempre se exige confirmación de escala y aprobación de cada contorno antes de calcular.
 3. **Cantidades**: para pisos usa superficie neta; para paredes exige longitud, altura y exclusiones; pintura considera rendimiento y manos; zócalos descuentan vanos. Calcula desperdicio y, si hay cobertura por empaque, redondea la compra a unidades enteras.
 4. **Proveedores**: importa una ficha autorizada por enlace HTTPS, introduce manualmente su precio o importa un catálogo autorizado. El comparador por m² admite pisos y revestimientos de pared con dimensiones verificadas. Pintura y zócalos pueden usar precios manuales por litro/metro con URL de origen. Cada partida guarda proveedor, producto, enlace, fecha declarada y precio unitario.
