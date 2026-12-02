@@ -123,7 +123,9 @@ const supplierPanel = (() => {
     chosen = {offer, quote, signature: roomSignature(selectedRoom())};
     fields.selected.hidden = false;
     fields['selected-name'].textContent = offer.name;
-    const source = offer.source === 'manual' ? 'Precio confirmado por el usuario' : 'Precio de catálogo';
+    const source = offer.price_source === 'dated_reference' ? 'Precio de referencia fechado' :
+      offer.price_source === 'product_price_block' ? 'Precio de venta de la ficha' :
+      offer.source === 'manual' ? 'Precio confirmado por el usuario' : 'Precio de catálogo';
     const meta = [offer.supplier, catalog.materials[offer.material], catalog.finishes[offer.finish], source];
     if (offer.observed_at) meta.push(offer.observed_at.slice(0, 10));
     fields['selected-meta'].textContent = meta.join(' · ');
@@ -239,21 +241,24 @@ const supplierPanel = (() => {
       'Precio sin confirmar';
   }
   function showPriceSource(draft) {
-    const price=draft.price==null?null:Number(draft.price);
+    const price=draft.currency!=='USD'||draft.price==null?null:Number(draft.price);
     const previous=draft.list_price==null?null:Number(draft.list_price);
-    fields['previous-price'].value=previous&&previous>price?'$'+previous.toFixed(2):'';
-    const reference=draft.selling_price_source==='dated_reference';
-    const active=draft.selling_price_source==='product_price_block';
-    const fetched=['authorized_page','public_kywi_product','authorized_feed'].includes(draft.source);
-    fields['price-source'].textContent=reference && Number.isFinite(price)?
+    const validPrice=Number.isFinite(price)&&price>0;
+    fields['previous-price'].value=validPrice&&previous&&previous>price?'$'+previous.toFixed(2):'';
+    const priceSource=draft.selling_price_source||draft.price_source;
+    const reference=priceSource==='dated_reference';
+    const active=priceSource==='product_price_block';
+    const fetched=['authorized_page','public_kywi_product','authorized_feed'].includes(draft.import_source||draft.source);
+    const observed=draft.observed_at?' Consulta: '+String(draft.observed_at).slice(0,10)+'.':'';
+    fields['price-source'].textContent=reference && validPrice?
       'Precio de venta observado el '+(draft.reference_date||'2026-12-02')+
       ': $'+price.toFixed(2)+' por caja. Referencia fechada, no cotización actualizada. Comprueba las condiciones de compra.' :
-      active && Number.isFinite(price)?
+      active && validPrice?
       'Precio de venta detectado junto al SKU: $'+price.toFixed(2)+
       (previous&&previous>price?' (precio anterior $'+previous.toFixed(2)+').':'.')+
-      ' Las cuotas no se usan como precio.' :
-      fetched && Number.isFinite(price)?
-      'Precio publicado recuperado de la ficha: $'+price.toFixed(2)+'. Confirma variante, condiciones y disponibilidad.' :
+      ' Las cuotas no se usan como precio.'+observed :
+      fetched && validPrice?
+      'Precio publicado recuperado de la ficha: $'+price.toFixed(2)+'.'+observed+' Confirma variante, condiciones y disponibilidad.' :
       'No se identificó un precio de venta verificable. Copia el bloque de compra junto al SKU o escribe el importe que ves; las cuotas son informativas.';
   }
 
@@ -270,12 +275,18 @@ const supplierPanel = (() => {
     showPriceSource(draft);
     previewProduct();
   }
-  function fillDraft(draft) {
-    activePriceMeta={
+  function fillDraft(draft, replace = false) {
+    // A fetched or copied product replaces earlier URL/reference guesses. Missing
+    // fields must stay missing instead of silently borrowing another offer's facts.
+    if (replace) for (const [key, field] of Object.entries(draftFields)) {
+      if (key !== 'supplier') fields[field].value = '';
+    }
+    activePriceMeta=draft.currency==='USD'&&Number(draft.price)>0?{
       source:draft.selling_price_source || draft.price_source || draft.source || 'user_review',
-      observed_at:draft.reference_date || draft.observed_at || new Date().toISOString(),
+      import_source:draft.import_source || draft.source || null,
+      observed_at:draft.observed_at || draft.reference_date || new Date().toISOString(),
       previous_price:draft.list_price ?? null
-    };
+    }:null;
     for (const [key, field] of Object.entries(draftFields)) {
       const value = draft[key];
       if (value != null && value !== '' && (key !== 'price' || draft.currency === 'USD')) fields[field].value = String(value);
@@ -284,6 +295,17 @@ const supplierPanel = (() => {
     fields.coverage.required = val('unit') === 'box';
     showInferred(draft);
     fields['offer-details'].open = true;
+  }
+
+  function missingProductFields() {
+    const missing=[];
+    if (!val('product').trim()) missing.push('nombre');
+    if (!Object.hasOwn(catalog.materials,val('offer-material'))) missing.push('material');
+    if (!Object.hasOwn(catalog.finishes,val('offer-finish')) || val('offer-finish')==='any') missing.push('acabado');
+    if (!(Number(val('price'))>0)) missing.push('precio de venta en USD');
+    if (!['box','m2'].includes(val('unit'))) missing.push('unidad de venta');
+    if (val('unit')==='box' && !(Number(val('coverage'))>0)) missing.push('cobertura por caja');
+    return missing;
   }
 
   function beginImport(url) {
@@ -322,8 +344,8 @@ const supplierPanel = (() => {
       const url = links.canonical(val('import-url'));
       beginImport(url);
       const match = links.matching(offers, url);
-      if (match) {
-        fillDraft(match);
+      if (match && !importApi) {
+        fillDraft(match, true);
         importMessage('Ficha recuperada de las ofertas de esta sesión. Revisa sus datos y confirma la oferta.');
         return;
       }
@@ -342,10 +364,13 @@ const supplierPanel = (() => {
       if (!response.ok || data.status !== 'ok' || !data.draft || links.canonical(data.draft.url) !== url) {
         throw Error('No se pudo verificar una ficha para este enlace.');
       }
-      fillDraft(data.draft);
-      showPriceSource({...data.draft,source:data.source});
+      const draft={...data.draft,source:data.draft.source||data.source};
+      fillDraft(draft, true);
+      const missing=missingProductFields();
       importMessage(data.source === 'demo_page' ? 'Precio simulado de un producto de ejemplo. Revisa sus datos en la oferta.' :
-        'Ficha recuperada: el precio de venta se distingue de las cuotas y del precio anterior. Confirma la variante, la unidad de venta y la cobertura.');
+        missing.length ? 'Ficha recuperada parcialmente. Faltan: '+missing.join(', ')+'. Completa esos datos antes de agregar el producto.' :
+        'Ficha recuperada con los datos necesarios para calcular la compra. Revisa el producto y agrégalo al ambiente.');
+      fields['copy-details'].open=missing.length>0;
     } catch {
       if (token !== importToken) return;
       if (!activeImportUrl) {
@@ -399,9 +424,10 @@ const supplierPanel = (() => {
       importToken++;
       const draft = links.productFacts(val('copy-text'));
       if (!Object.keys(draft).length) throw Error('Los datos copiados son insuficientes. Completa la oferta manualmente.');
-      for (const key of ['price', 'unit', 'coverage']) fields[key].value = '';
-      fillDraft(draft);
-      showInferred(draft,val('copy-text'));
+      fillDraft(draft, true);
+      // HTML fragments can include recommendation cards; only the parser's
+      // selected product facts may contribute to its dimensions and thickness.
+      showInferred(draft,draft.source==='copied_product_html'?draft.name:val('copy-text'));
       importMessage(draft.price!=null?
         'Precio de venta identificado: $'+Number(draft.price).toFixed(2)+
         (draft.list_price?' (anterior $'+Number(draft.list_price).toFixed(2)+').':'.')+
@@ -437,6 +463,7 @@ const supplierPanel = (() => {
         observed_at: activePriceMeta?.observed_at || new Date().toISOString()
       }), dimensions:val('dimensions'), thickness:val('thickness'),
       price_source:activePriceMeta?.source || 'user_verified',
+      import_source:activePriceMeta?.import_source || null,
       list_price:activePriceMeta?.previous_price ?? null};
       manual = manual.filter(item => item.supplier !== offer.supplier || (item.sku || item.url) !== (offer.sku || offer.url));
       manual.push(offer);
@@ -518,7 +545,7 @@ const supplierPanel = (() => {
         'precio_publicado', 'unidad_precio', 'total_USD'
       ], [
         quote.room_name, offer.supplier, offer.name, offer.sku, offer.material, offer.finish, offer.url,
-        offer.observed_at, offer.source, quote.price_m2, quote.net, quote.waste, quote.required, offer.coverage_m2,
+        offer.observed_at, offer.price_source || offer.source, quote.price_m2, quote.net, quote.waste, quote.required, offer.coverage_m2,
         quote.packages, quote.purchase, offer.price, offer.price_unit, quote.cost.toFixed(2)
       ]];
       const csvCell = value => {

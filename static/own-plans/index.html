@@ -51,16 +51,16 @@
         <span class="eyebrow">PASO 01 · PROYECTO</span><h2 id="upload-title">Comienza con tu plano</h2>
         <p>Importa una planta arquitectónica con los ambientes de tu obra, o continúa desde un proyecto guardado.</p>
         <div class="upload-buttons">
-          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano arquitectónico<input id="upload-dxf" type="file" accept=".dxf" aria-label="Seleccionar DXF"></label>
+          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano arquitectónico<input id="upload-dxf" type="file" accept=".dwg,.dxf" aria-label="Seleccionar DWG o DXF"></label>
           <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
           <button type="button" class="button" id="load-sample">Ver tutorial interactivo</button>
         </div>
-        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Formatos compatibles: planos arquitectónicos DXF (hasta 8 MB) y proyectos guardados de ObraMétrica JSON (hasta 20 MB). Para DWG, exporta a DXF. Ejemplo: dos habitaciones ficticias (60 y 50 m²).</p>
-        <p class="small-note">El DXF se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Formatos compatibles: planos arquitectónicos DWG y DXF (hasta 8 MiB) y proyectos guardados de ObraMétrica JSON (hasta 20 MiB). Puedes subir tu DWG directamente. Ejemplo: dos habitaciones ficticias (60 y 50 m²).</p>
+        <p class="small-note">El plano se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
       </div>
       <div class="upload-side">
         <div class="plan-graphic" aria-hidden="true"><div class="floor-shape"><span></span><span></span><span></span><span></span></div><small>PLAN / TAKEOFF / COST</small></div>
-        <details class="upload-settings"><summary>Opciones avanzadas</summary><label for="upload-units">Unidades del DXF</label>
+        <details class="upload-settings"><summary>Opciones avanzadas</summary><label for="upload-units">Unidades del plano</label>
           <select id="upload-units"><option value="">Automático / verificar después</option><option value="1">Metros</option><option value="0.01">Centímetros</option><option value="0.001">Milímetros</option><option value="0.3048">Pies</option><option value="0.0254">Pulgadas</option></select>
           <p>Si necesitas corregir geometría, abre el <a href="https://obrametrica-review.onrender.com" target="_blank" rel="noopener noreferrer">editor CAD avanzado</a> y reimporta su JSON aquí.</p>
         </details>

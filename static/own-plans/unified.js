@@ -9,7 +9,7 @@
   const api = 'https://obrametrica-review.onrender.com/api/analyze';
   let uploading = false;
   const instructions = {
-    upload:'Sube un DXF o abre un proyecto guardado. Las habitaciones y sus superficies aparecerán en el estudio.',
+    upload:'Sube un DWG o DXF, o abre un proyecto guardado. Las habitaciones y sus superficies aparecerán en el estudio.',
     work:'Para cada ambiente elige un acabado: madera, cerámica, pintura o zócalos. Puedes asignar distintos productos a habitaciones diferentes.',
     review:'Comprueba la escala real, selecciona un ambiente y aprueba su contorno. No se calcula ningún presupuesto sin revisar estas medidas.',
     budget:'Abre la categoría de Kywi pertinente, elige la ficha y confirma su precio y unidad. Añádelo a una o varias habitaciones aprobadas desde Materiales.'
@@ -46,17 +46,19 @@
 
   async function analyze(file) {
     if (!file || uploading) return;
-    if (!file.name.toLowerCase().endsWith('.dxf')) {
-      showStatus('Solo se admiten archivos DXF. Exporta el DWG desde tu programa CAD.', 'error');
+    if (!/\.(dwg|dxf)$/i.test(file.name)) {
+      showStatus('Selecciona un plano DWG o DXF.', 'error');
       return;
     }
     if (!file.size || file.size > 8 * 1024 * 1024) {
-      showStatus('El DXF debe tener contenido y pesar como máximo 8 MiB.', 'error');
+      showStatus('El plano debe tener contenido y pesar como máximo 8 MiB.', 'error');
       return;
     }
     uploading = true;
     input.disabled = true;
-    showStatus('Procesando el DXF y revisando candidatos de ambientes. El modelo es experimental…', 'busy');
+    const format = file.name.split('.').pop().toUpperCase();
+    showStatus(format === 'DWG' ? 'Procesando el DWG y extrayendo la geometría de los ambientes…' :
+      'Procesando el DXF y extrayendo la geometría de los ambientes…', 'busy');
     const payload = new FormData();
     payload.append('file', file, file.name);
     payload.append('metres_per_unit', byId('upload-units').value);
@@ -68,16 +70,16 @@
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        const detail = typeof data?.detail === 'string' ? data.detail : 'El procesador no pudo analizar el DXF.';
+        const detail = typeof data?.detail === 'string' ? data.detail : 'El procesador no pudo analizar el plano.';
         throw Error(response.status === 429 ? 'El analizador está ocupado. Vuelve a intentarlo.' : detail);
       }
       if (!data || !Array.isArray(data.rooms)) throw Error('La respuesta no contiene ambientes válidos.');
       init(data);
-      showStatus('DXF procesado: ' + data.rooms.length + ' ambientes candidatos. Confirma la escala y revisa sus límites.');
+      showStatus(format + ' procesado: ' + data.rooms.length + ' ambientes candidatos. Confirma la escala y revisa sus límites.');
       if (window.ObraNavigation) window.ObraNavigation.navigate('#viewer');
       else byId('viewer').scrollIntoView({behavior:'smooth',block:'start'});
     } catch (error) {
-      const message = error.name === 'TimeoutError' ? 'El análisis excedió el tiempo de espera. Prueba un DXF más pequeño.' :
+      const message = error.name === 'TimeoutError' ? 'El análisis excedió el tiempo de espera. Prueba un plano más pequeño.' :
         error instanceof TypeError ? 'No se pudo conectar al procesador Render. Revisa el despliegue y la conexión; también puedes abrir un proyecto JSON.' :
         error.message;
       showStatus(message, 'error');
@@ -110,9 +112,9 @@
   }, true);
   dropArea.addEventListener('drop', event => {
     const file = event.dataTransfer?.files?.[0];
-    if (!file || !file.name.toLowerCase().endsWith('.dxf')) return;
+    if (!file || !/\.(dwg|dxf)$/i.test(file.name)) return;
     event.preventDefault();
-    event.stopImmediatePropagation(); // The existing JSON drop listener must not parse DXF as JSON.
+    event.stopImmediatePropagation(); // The existing JSON drop listener must not parse CAD files as JSON.
     analyze(file);
   }, true);
 

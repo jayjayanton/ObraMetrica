@@ -5,6 +5,19 @@ on:
   push:
     branches: [main]
 jobs:
+  product-import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install product service test dependencies
+        run: python -m pip install -r supplier-api/requirements.txt httpx==0.28.1
+      - name: Verify advertised prices and product request boundaries
+        run: python -m unittest discover -s supplier-api -p 'test_*.py' -v
   geometry-products-budget:
     runs-on: ubuntu-latest
     permissions:

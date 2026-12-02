@@ -11,7 +11,18 @@ function one(xs){const a=[...new Set(xs.filter(x=>x!==null&&x!==''&&x!==undefine
    Do not mistake an installment, older strikethrough price, or unrelated product for the selling price. */
 function sellingPriceFacts(text) {
   if(typeof text!=='string'||text.length>20000)return {};
-  const lines=text.replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
+  const rawLines=text.replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
+  const lines=[];
+  for(let i=0;i<rawLines.length;i++){
+    // Copying VTEX's price spans can put the currency, integer and fraction
+    // on separate lines. Join only a complete monetary display.
+    if(/^SKU\s*:?$/i.test(rawLines[i])&&/^\d{3,12}$/.test(rawLines[i+1]||'')){
+      lines.push('SKU: '+rawLines[++i]);
+    }else if(/^(?:USD\s*)?\$$/.test(rawLines[i])&&/^\d{1,6}$/.test(rawLines[i+1]||'')&&
+       /^[.,]$/.test(rawLines[i+2]||'')&&/^\d{2}$/.test(rawLines[i+3]||'')){
+      lines.push(rawLines[i]+rawLines[i+1]+rawLines[i+2]+rawLines[i+3]);i+=3;
+    }else lines.push(rawLines[i]);
+  }
   const idx=lines.findIndex(line=>/^SKU\s*[:：]\s*[0-9]{3,12}\s*$/i.test(line));
   if(idx<0)return {};
   // Require this to be a product detail, not two unrelated price labels from
@@ -27,7 +38,7 @@ function sellingPriceFacts(text) {
   };
   for(let i=idx+1;i<Math.min(lines.length,idx+17);i++){
     const line=lines[i];
-    if(/(?:difi[eé]relo|cuotas|sin inter[eé]s|agregar al carrito|descripci[oó]n|especificaciones|rese[nñ]as|productos relacionados)/i.test(line))break;
+    if(/(?:difi[eé]relo|cuotas?\b|sin inter[eé]s|agregar al carrito|descripci[oó]n|especificaciones|rese[nñ]as|productos relacionados|recomendad[oa]s?\b|tambi[eé]n te puede)/i.test(line))break;
     const price=line.match(/^\s*(?:USD\s*)?\$\s*(\d{1,6}(?:[.,]\d{2}))\s*$/i);
     if(price){const value=parse(price[1]);if(value!==null)prices.push(value)}
     // Keep parsing only the dedicated price display immediately below this SKU.
@@ -39,6 +50,82 @@ function sellingPriceFacts(text) {
   if(prices.length===2&&prices[1]<=prices[0])return {};
   return {price:prices[0],currency:'USD',selling_price_source:'product_price_block',
     ...(prices.length===2?{list_price:prices[1]}:{})};
+}
+
+function decodeHtmlText(value){
+ const named={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',sup2:'²'};
+ return String(value).replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|sup2);/gi,(_,entity)=>{
+  if(entity[0]!=='#')return named[entity.toLowerCase()]||_;
+  const n=entity[1].toLowerCase()==='x'?parseInt(entity.slice(2),16):parseInt(entity.slice(1),10);
+  return Number.isInteger(n)&&n>0&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):'';
+ });
+}
+
+function displayedMoney(text){
+ const raw=decodeHtmlText(text).replace(/\s/g,'').replace(/^USD/i,'');
+ if(!raw.startsWith('$'))return null;
+ let value=raw.slice(1);
+ if(/^\d{1,3}(?:\.\d{3})+,\d{2}$/.test(value))value=value.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(value))value=value.replace(/,/g,'');
+ else if(/^\d{1,7}(?:[.,]\d{2})?$/.test(value))value=value.replace(',','.');
+ else return null;
+ const amount=Number(value);
+ return Number.isFinite(amount)&&amount>0&&amount<=1e7?amount:null;
+}
+
+/* Read a copied product-detail fragment without creating DOM nodes, evaluating
+   scripts, or fetching resources. Only explicit PDP price containers qualify;
+   installments and recommendation cards are excluded even if copied together. */
+function htmlFacts(html){
+ if(typeof html!=='string'||html.length>20000)throw Error('Pega hasta 20.000 caracteres de datos del producto.');
+ const source=html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
+ const captures={name:[],sku:[],price:[],previous:[]},stack=[];
+ const voids=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+ const has=(node,suffix)=>node.classes.some(c=>c.toLowerCase().endsWith(suffix.toLowerCase()));
+ const finish=node=>{if(node.kind)captures[node.kind].push(node.text);};
+ const excluded=()=>stack.some(node=>node.classes.some(c=>/(?:product-summary|productsummary|recommend|shelf|installment)/i.test(c)));
+ for(const token of source.match(/<\/?[A-Za-z][^>]*>|<![^>]*>|[^<]+/g)||[]){
+  if(token.startsWith('<!'))continue;
+  if(token[0]!=='<'){
+   for(const node of stack)node.text+=decodeHtmlText(token);
+   continue;
+  }
+  const match=token.match(/^<(\/?)\s*([a-z][\w:-]*)/i);
+  if(!match)continue;
+  const tag=match[2].toLowerCase();
+  if(match[1]){
+   const index=stack.map(node=>node.tag).lastIndexOf(tag);
+   if(index>=0)while(stack.length>index)finish(stack.pop());
+   continue;
+  }
+  const attrs={};
+  for(const a of token.matchAll(/([^\s=<>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g))attrs[a[1].toLowerCase()]=decodeHtmlText(a[2]??a[3]??a[4]??'');
+  const node={tag,classes:(attrs.class||'').split(/\s+/).filter(Boolean),text:'',kind:null};
+  const skip=excluded()||node.classes.some(c=>/(?:product-summary|productsummary|recommend|shelf|installment)/i.test(c));
+  if(!skip){
+   if(tag==='h1')node.kind='name';
+   else if(has(node,'product-identifier--skuReferenceId'))node.kind='sku';
+   else if(has(node,'sellingPriceValue--pdp')||has(node,'currencyContainer--pdp')&&stack.some(parent=>has(parent,'sellingPrice--pdp')))node.kind='price';
+   else if(has(node,'listPriceValue--pdp')||has(node,'currencyContainer--pdp')&&stack.some(parent=>has(parent,'listPrice--pdp')))node.kind='previous';
+  }
+  if(voids.has(tag)||/\/\s*>$/.test(token))finish(node);
+  else {stack.push(node);if(stack.length>64)return {};}
+ }
+ while(stack.length)finish(stack.pop());
+ const names=captures.name.map(text=>text.replace(/\s+/g,' ').trim()).filter(text=>text.length>=12&&text.length<=400);
+ const skus=captures.sku.map(text=>text.replace(/\s+/g,' ').trim().match(/^(?:SKU\s*:?[\s]*)?(\d{3,12})$/i)?.[1]).filter(Boolean);
+ const name=one(names),sku=one(skus);
+ // Identity is required before associating this page's price with a product.
+ if(!name||!sku)return {};
+ const draft={...physicalFacts(name),name:name.slice(0,180),sku,source:'copied_product_html'};
+ const money=values=>{const amounts=values.map(displayedMoney);return amounts.every(amount=>amount!==null)?one(amounts):null;};
+ const price=money(captures.price);
+ if(price!=null){
+  Object.assign(draft,{price,currency:'USD',selling_price_source:'product_price_block'});
+  const previous=money(captures.previous);
+  if(previous!=null&&previous>price)draft.list_price=previous;
+ }
+ return draft;
 }
 function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres de datos del producto.');let s=text.replace(/\r/g,'');const lines=s.split('\n').map(x=>x.trim());let vals=(re)=>lines.map(x=>x.match(re)?.[1]).filter(Boolean);let draft={};
  draft.name=one(vals(/^(?:producto|nombre|product|name)\s*:\s*(.+)$/i));draft.sku=one(vals(/^sku\s*:\s*(.+)$/i));draft.supplier=one(vals(/^(?:proveedor|supplier|tienda)\s*:\s*(.+)$/i));
@@ -68,7 +155,10 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
  }
  if(draft.price==null){
    // For unstructured copy, only accept an unambiguous single price.
-   const prices=lines.filter(line=>!/(?:cuotas|cuota\b|difi[eé]relo|sin inter[eé]s|tasa mensual|mensualidad|meses sin inter[eé]s)/i.test(line))
+   // Financing and related-product headings can put their amounts on the next
+   // line, so excluding only the heading itself is not sufficient.
+   const end=lines.findIndex(line=>/(?:cuotas?\b|difi[eé]relo|sin inter[eé]s|tasa mensual|mensualidad|meses sin inter[eé]s|productos relacionados|recomendad[oa]s?\b|tambi[eé]n te puede)/i.test(line));
+   const prices=lines.slice(0,end<0?lines.length:end)
      .flatMap(line=>[...line.matchAll(/\$\s*(\d{1,6}[.,]\d{2})(?!\d)/g)].map(m=>decimal(m[1])));
    const visiblePrice=one(prices);
    if(visiblePrice!=null){draft.price=visiblePrice;draft.currency='USD';}
@@ -80,7 +170,7 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
  }
  Object.assign(draft,Object.fromEntries(Object.entries(physicalFacts(s)).filter(([k,v])=>v!=null&&draft[k]==null)));
  return Object.fromEntries(Object.entries(draft).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
-function productFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres.');let d;try{d=JSON.parse(text)}catch{return textFacts(text)}if(!d||typeof d!=='object')return {};const rows=Array.isArray(d)?d:Array.isArray(d['@graph'])?d['@graph']:[d];const typed=(v,t)=>[v?.['@type']].flat().some(x=>x===t||x===`https://schema.org/${t}`||x===`http://schema.org/${t}`);const products=rows.filter(x=>typed(x,'Product'));if(products.length!==1)return {};let p=products[0],out={name:clean(p.name),sku:clean(p.sku)};let offers=[p.offers].flat().filter(x=>x&&typeof x==='object');if(offers.length===1&&typed(offers[0],'Offer')){let o=offers[0],spec=[o.priceSpecification].flat().filter(Boolean),x=spec.length===1&&typed(spec[0],'UnitPriceSpecification')?spec[0]:o;let currency=x.priceCurrency||o.priceCurrency,price=decimal(x.price);let u=one([unit(x.unitCode),unit(x.unitText)]);if(x.referenceQuantity&&Number(x.referenceQuantity.value)!==1)u=null;if(currency==='USD'&&price!==null&&(!o.priceCurrency||o.priceCurrency===currency)&&(!o.price||decimal(o.price)===price)){out.price=price;out.currency='USD';out.price_unit=u;}}
+function productFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres.');let d;try{d=JSON.parse(text)}catch{return /<(?:html|main|section|div|span|h1)\b/i.test(text)?htmlFacts(text):textFacts(text)}if(!d||typeof d!=='object')return {};const rows=Array.isArray(d)?d:Array.isArray(d['@graph'])?d['@graph']:[d];const typed=(v,t)=>[v?.['@type']].flat().some(x=>x===t||x===`https://schema.org/${t}`||x===`http://schema.org/${t}`);const products=rows.filter(x=>typed(x,'Product'));if(products.length!==1)return {};let p=products[0],out={name:clean(p.name),sku:clean(p.sku)};let offers=[p.offers].flat().filter(x=>x&&typeof x==='object');if(offers.length===1&&typed(offers[0],'Offer')){let o=offers[0],spec=[o.priceSpecification].flat().filter(Boolean),x=spec.length===1&&typed(spec[0],'UnitPriceSpecification')?spec[0]:o;let currency=x.priceCurrency||o.priceCurrency,price=decimal(x.price);let u=one([unit(x.unitCode),unit(x.unitText)]);if(x.referenceQuantity&&Number(x.referenceQuantity.value)!==1)u=null;if(currency==='USD'&&price!==null&&(!o.priceCurrency||o.priceCurrency===currency)&&(!o.price||decimal(o.price)===price)){out.price=price;out.currency='USD';out.price_unit=u;}}
  let coverage=[p.additionalProperty].flat().filter(x=>x&&/^(?:cobertura por caja|coverage per box|contenido por caja)$/i.test(clean(x.name))).map(x=>{let m=String(x.value??'').match(/^(\d+(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)$/i);return m?decimal(m[1]):unit(x.unitCode||x.unitText)==='m2'?decimal(x.value):null});out.coverage_m2=one(coverage);return Object.fromEntries(Object.entries(out).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
 
 function physicalFacts(value){
@@ -111,7 +201,7 @@ function physicalFacts(value){
  else if(/porcelanato/i.test(text))facts.material='porcelain';
  else if(/cer[aá]mica/i.test(text))facts.material='ceramic';
  else if(/\b(?:alfombra|moqueta|carpet)\b/i.test(text))facts.material='carpet';
- if(/\b(?:roble|madera|wood)\b/i.test(text))facts.finish='wood';
+ if(/\b(?:roble|madera|wood|oak|nogal|walnut|pino|pine)\b/i.test(text))facts.finish='wood';
  if(area)facts.price_unit='box';
  return facts;
 }
@@ -151,5 +241,5 @@ function fromProductUrl(raw){
  return draft;
 }
 
-root.ObraProductLink={canonical,matching,textFacts,productFacts,physicalFacts,fromProductUrl,sellingPriceFacts};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
+root.ObraProductLink={canonical,matching,textFacts,productFacts,htmlFacts,physicalFacts,fromProductUrl,sellingPriceFacts};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
 })(typeof window!=='undefined'?window:globalThis);
