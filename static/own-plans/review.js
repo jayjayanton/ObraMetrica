@@ -267,7 +267,12 @@ async function openFile(file) {
     let data;
     try { data = JSON.parse(source); }
     catch { throw Error('El archivo no es un JSON válido. Elige un proyecto guardado desde el analizador DXF.'); }
-    init(data);
+    if (data?.format === 'obrametrica-studio-v2') {
+      if (!data.project || !Array.isArray(data.estimates)) throw Error('El proyecto guardado está incompleto.');
+      init(data.project);
+      quantityPanel.restoreSaved(data.estimates);
+      notice('Proyecto y presupuesto recuperados. Verifica precios y disponibilidad antes de comprar.');
+    } else init(data);
   } catch (error) {
     notice(error.message, true);
   }
@@ -360,7 +365,13 @@ function save(name, body, type) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-byId('save').addEventListener('click', () => save('obrametrica_review.json', JSON.stringify(P, null, 2), 'application/json'));
+byId('save').addEventListener('click', () => {
+  const bundle = {
+    format: 'obrametrica-studio-v2', saved_at: new Date().toISOString(),
+    project: P, estimates: quantityPanel.entriesForReport()
+  };
+  save('obrametrica_proyecto_y_presupuesto.json', JSON.stringify(bundle, null, 2), 'application/json');
+});
 byId('csv').addEventListener('click', () => {
   const rows = [['room', 'area_m2', 'perimeter_m', 'printed_area_m2', 'source', 'reviewed']];
   for (const r of P.rooms.filter(r => r.reviewed)) rows.push([r.name, format(r.area_m2, 4), format(r.perimeter_m, 4), r.printed_area_m2, r.source, 'true']);
