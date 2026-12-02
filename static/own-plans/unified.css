@@ -209,3 +209,9 @@ body.demo-mode #sp-import-demo{display:inline-flex;font-size:.77rem;background:#
 body.demo-mode #filename{color:#a55335}
 #load-sample{background:#e7f1ed;border-color:#abc8bc;color:#285b48}
 #load-sample:hover{background:#d7e7df}
+
+
+/* Make room rename status visible beside the button instead of only in a distant sticky notice. */
+.rename-inline-feedback:not([hidden]){font-size:.8rem;line-height:1.5;font-weight:650;color:#285f48;background:#e9f6ef;border-left:3px solid #377d5b;padding:.55rem .7rem;margin:.4rem 0}
+#renamebtn{transition:background .15s}
+#renamebtn:has(+ #reviewbtn){white-space:normal}

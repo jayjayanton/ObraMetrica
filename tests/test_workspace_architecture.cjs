@@ -36,3 +36,11 @@ test('room controls and fictional sample entry points exist',()=>{
    assert.ok(html.includes('id="'+id+'"'),id);
  }
 });
+
+test('rename action renders local visible feedback for unchanged and updated names',()=>{
+ const review=fs.readFileSync(path.join(__dirname,'../static/own-plans/review.js'),'utf8');
+ assert.ok(review.includes("renameFeedback.id = 'rename-inline-feedback'"));
+ assert.ok(review.includes("byId('renamebtn').textContent = 'Nombre ya guardado ✓'"));
+ assert.ok(review.includes("byId('rename-inline-feedback').hidden = false"));
+ assert.ok(review.includes("byId('detail').addEventListener('input'"));
+});
