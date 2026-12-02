@@ -7,6 +7,34 @@ function matching(list,url){const key=canonical(url);let rows=list.filter(o=>saf
 const decimal=s=>{let v=String(s??'').trim();if(!/^\d+(?:[.,]\d{1,4})?$/.test(v))return null;let x=Number(v.replace(',','.'));return Number.isFinite(x)&&x>0?x:null};
 const unit=s=>{let x=clean(s).toLowerCase();return /^(?:box|caja|bx)$/.test(x)?'box':/^(?:m²|m2|m\^2|mtk|square met(?:er|re)s?|metros? cuadrados?)$/.test(x)?'m2':null};
 function one(xs){const a=[...new Set(xs.filter(x=>x!==null&&x!==''&&x!==undefined))];return a.length===1?a[0]:null}
+/* Choose the purchase price shown next to one SKU on the product page.
+   Do not mistake an installment, older strikethrough price, or unrelated product for the selling price. */
+function sellingPriceFacts(text) {
+  if(typeof text!=='string'||text.length>20000)return {};
+  const lines=text.replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
+  const idx=lines.findIndex(line=>/^SKU\s*[:：]\s*[0-9]{3,12}\s*$/i.test(line));
+  if(idx<0)return {};
+  const prices=[];
+  const parse=part=>{
+    const v=String(part).replace(/\s/g,'');
+    if(!/^\d{1,6}(?:[.,]\d{2})$/.test(v))return null;
+    return Number(v.replace(',','.'));
+  };
+  for(let i=idx+1;i<Math.min(lines.length,idx+17);i++){
+    const line=lines[i];
+    if(/(?:difi[eé]relo|cuotas|sin inter[eé]s|agregar al carrito|descripci[oó]n|especificaciones|rese[nñ]as|productos relacionados)/i.test(line))break;
+    const price=line.match(/^\s*(?:USD\s*)?\$\s*(\d{1,6}(?:[.,]\d{2}))\s*$/i);
+    if(price){const value=parse(price[1]);if(value!==null)prices.push(value)}
+    // Keep parsing only the dedicated price display immediately below this SKU.
+    else if(prices.length&&line.length>70)break;
+  }
+  if(!prices.length||prices.length>2)return {};
+  // In Kywi's product detail, active selling price precedes the crossed-out
+  // previous price when two are shown. A one-price page is also supported.
+  if(prices.length===2&&prices[1]<=prices[0])return {};
+  return {price:prices[0],currency:'USD',selling_price_source:'product_price_block',
+    ...(prices.length===2?{list_price:prices[1]}:{})};
+}
 function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres de datos del producto.');let s=text.replace(/\r/g,'');const lines=s.split('\n').map(x=>x.trim());let vals=(re)=>lines.map(x=>x.match(re)?.[1]).filter(Boolean);let draft={};
  draft.name=one(vals(/^(?:producto|nombre|product|name)\s*:\s*(.+)$/i));draft.sku=one(vals(/^sku\s*:\s*(.+)$/i));draft.supplier=one(vals(/^(?:proveedor|supplier|tienda)\s*:\s*(.+)$/i));
  let p=[];for(const l of lines){let m=l.match(/^(?:precio|price)\s*(?:(?:por|per|\/)\s*(caja|box|m²|m2|m\^2))?\s*:\s*(?:USD|US\$)\s*(\d+(?:[.,]\d{1,2})?)(?:\s*\/\s*(caja|box|m²|m2|m\^2))?\s*$/i);if(m){let a=unit(m[1]),b=unit(m[3]);if(a&&b&&a!==b)continue;p.push([decimal(m[2]),a||b])}}
@@ -29,7 +57,12 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
    const matches=[...s.matchAll(/\b(?:caja|cj)\s*[:=]?\s*(\d{1,4}(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)(?=\s|$|[.,;])/gi)].map(m=>decimal(m[1]));
    draft.coverage_m2=one(matches);
  }
- if(!draft.price){
+ if(draft.price==null){
+   const active=sellingPriceFacts(s);
+   if(active.price!=null)Object.assign(draft,active);
+ }
+ if(draft.price==null){
+   // For unstructured copy, only accept an unambiguous single price.
    const prices=[...s.matchAll(/\$\s*(\d{1,6}[.,]\d{2})(?!\d)/g)].map(m=>decimal(m[1]));
    const visiblePrice=one(prices);
    if(visiblePrice!=null){draft.price=visiblePrice;draft.currency='USD';}
@@ -103,11 +136,14 @@ function fromProductUrl(raw){
      name:'Piso flotante SPC Roble Monaco - MAX FLOORING',
      dimensions:'122 × 18 cm × 5 mm',thickness_mm:5,
      coverage_m2:1.76,price_unit:'box',material:'vinyl',finish:'wood',
-     units_per_box:8,source:'reference_specifications',reference_date:'2026-12-02'
+     units_per_box:8,source:'reference_specifications',reference_date:'2026-12-02',
+     // Published storefront price observed on 2026-12-02; not an automatically
+     // refreshed quote, and may differ for promotions, stores, or payment types.
+     price:43.30,currency:'USD',selling_price_source:'dated_reference'
    });
  }
  return draft;
 }
 
-root.ObraProductLink={canonical,matching,textFacts,productFacts,physicalFacts,fromProductUrl};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
+root.ObraProductLink={canonical,matching,textFacts,productFacts,physicalFacts,fromProductUrl,sellingPriceFacts};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
 })(typeof window!=='undefined'?window:globalThis);
