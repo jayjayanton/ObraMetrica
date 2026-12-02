@@ -4,6 +4,17 @@
 
 La opción **Alfombra / moqueta** lleva directamente a la sección verificada de [Alfombras y Protectores de Kywi](https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/alfombras-y-protectores). Una selección múltiple permite incluir todos los ambientes aprobados salvo uno o varios desmarcados: el presupuesto conserva partidas por habitación. La categoría contiene moquetas por metro lineal y tapetes por unidad además de otros productos: **la app no convierte automáticamente precios por metro lineal a USD/m² sin ancho y cobertura verificados**. Para la estimación actual se exige una ficha con precio confirmado por m² o caja y, cuando corresponde, área de cobertura por caja.
 
+## Precio de venta mostrado en Kywi (2 de diciembre de 2026)
+
+La ficha del producto muestra el **precio de venta** directamente junto al SKU, separado del precio anterior (si hay descuento) y de las cuotas de tarjeta. En el ejemplo [MAX FLOORING SPC Roble Monaco, SKU 341561](https://www.kywi.com.ec/piso-flot-spc-5mm-roble-monaco-cj176mt-341561/p), el precio visible al verificar la página el **2 de diciembre de 2026** era **$43,30 por caja de 1,76 m²**. Equivale a aproximadamente **$24,60/m²**. En otros momentos hubo una promoción a $33,77 por caja con $43,30 como precio anterior; la aplicación debe preferir el importe de venta activo que aparece inmediatamente debajo de «SKU», no las cuotas ni un precio tachado.
+
+Con esa evidencia, ObraMétrica puede:
+- Precargar el precio de referencia observado del SKU 341561 **etiquetándolo con su fecha**, sin presentarlo como una tarifa nueva o garantizada.
+- Extraer del **texto visible que la persona copie desde la ficha** un precio de venta junto a un SKU y título reconocibles, separarlo del precio anterior y omitir cuotas. Si el texto no contiene un bloque de producto identificable, no adivina el precio.
+- Recalcular precio USD/m² y número de cajas, conservar en el carrito/CSV el precio y su procedencia, y permitir al comprador ajustar la oferta según condiciones promocionales o de pago.
+
+**Límite técnico confirmado:** la respuesta HTML inicial del sitio no contiene el SKU ni el precio y el endpoint público de catálogo que se probó devolvió una lista vacía. Por eso no se declara que al pegar *cualquier* URL se recupera siempre su precio actualizado. Sí se puede leer desde un navegador que renderice JavaScript; para automatizarlo en la app general se necesitaría un proveedor/API autorizado o una integración de navegador Selenium/Playwright con límites, compatibilidad de despliegue y revisión de términos. No se ejecutan rastreos masivos ni transacciones del proveedor.
+
 ## Edición de geometrías, multiselección y carrito (diciembre 2026)
 
 El visor DXF ofrece selección de ambientes con **zoom al contorno** y desplazamiento automático de la lista. Activa **Seleccionar varios** (o Ctrl/Cmd/Shift + clic) para marcar habitaciones aprobadas directamente en el plano y reflejarlas en la selección de Materiales; permite excluir habitaciones individuales de un material sin cambiar el resto del proyecto.

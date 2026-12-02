@@ -210,7 +210,7 @@ const quantityPanel = (() => {
       'room', 'material', 'net_surface', 'net_unit', 'quantity_including_waste', 'purchase_quantity',
       'unit', 'waste_pct', 'pack_size', 'packs', 'price_usd_per_unit', 'material_cost_usd',
       'wall_length_m', 'height_m', 'excluded_area_m2', 'excluded_length_m', 'coats', 'coverage_m2_per_l', 'basis',
-      'supplier', 'product', 'product_url', 'price_observed_at'
+      'supplier', 'product', 'product_url', 'price_observed_at', 'price_source', 'previous_list_price_usd'
     ]];
     for (const item of estimates) {
       rows.push([
@@ -218,7 +218,8 @@ const quantityPanel = (() => {
         item.waste, item.pack, item.packages, item.price, item.cost, item.detail.wall_length_m,
         item.detail.height_m, item.detail.excluded_area_m2, item.detail.excluded_length_m,
         item.detail.coats, item.detail.coverage_m2_per_l, item.basis,
-        item.source?.supplier || '', item.source?.product || '', item.source?.url || '', item.source?.observed_at || ''
+        item.source?.supplier || '', item.source?.product || '', item.source?.url || '', item.source?.observed_at || '',
+        item.source?.price_source || '', item.source?.list_price ?? ''
       ]);
     }
     const csvCell = value => {
@@ -292,7 +293,11 @@ const quantityPanel = (() => {
       sku: offer.sku || '', listed_price: offer.price, selling_unit: offer.price_unit,
       coverage_m2: offer.coverage_m2,
       dimensions:offer.dimensions||null, thickness:offer.thickness||null,
-      note: 'Precio y unidad confirmados por el usuario. No constituye disponibilidad garantizada.'
+      price_source:offer.price_source || 'user_verified',
+      list_price:offer.list_price ?? null,
+      note: offer.price_source==='dated_reference' ?
+        'Precio de referencia fechado; verifica el importe actual en Kywi antes de comprar.' :
+        'Precio y unidad visibles en el proveedor o confirmados por el usuario. No garantiza disponibilidad.'
     };
     const entry = {...recalculated, cost: quote.cost, signature: signature(space), source};
     const index = estimates.findIndex(x => x.room_id === entry.room_id && x.kind === entry.kind);
@@ -353,7 +358,9 @@ const quantityPanel = (() => {
               selling_unit:saved.source.selling_unit||null,
               coverage_m2:saved.source.coverage_m2??null,
               dimensions:String(saved.source.dimensions||'').slice(0,180),
-              thickness:String(saved.source.thickness||'').slice(0,80)
+              thickness:String(saved.source.thickness||'').slice(0,80),
+              price_source:String(saved.source.price_source||'').slice(0,80),
+              list_price:saved.source.list_price??null
             };
           }
         }

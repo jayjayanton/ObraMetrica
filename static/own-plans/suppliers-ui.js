@@ -31,6 +31,7 @@ const supplierPanel = (() => {
   let searchId = 0;
   let importToken = 0;
   let activeImportUrl = null;
+  let activePriceMeta = null;
 
   function targetQuotes(offer) {
     if (!P?.scale_confirmed || !approved()) {
@@ -237,6 +238,25 @@ const supplierPanel = (() => {
           'Confirma unidad y cobertura' :
       'Precio sin confirmar';
   }
+  function showPriceSource(draft) {
+    const price=draft.price==null?null:Number(draft.price);
+    const previous=draft.list_price==null?null:Number(draft.list_price);
+    fields['previous-price'].value=previous&&previous>price?'$'+previous.toFixed(2):'';
+    const reference=draft.selling_price_source==='dated_reference';
+    const active=draft.selling_price_source==='product_price_block';
+    const fetched=['authorized_page','public_kywi_product','authorized_feed'].includes(draft.source);
+    fields['price-source'].textContent=reference && Number.isFinite(price)?
+      'Precio de venta observado el '+(draft.reference_date||'2026-12-02')+
+      ': $'+price.toFixed(2)+' por caja. Referencia fechada, no cotización actualizada. Comprueba las condiciones de compra.' :
+      active && Number.isFinite(price)?
+      'Precio de venta detectado junto al SKU: $'+price.toFixed(2)+
+      (previous&&previous>price?' (precio anterior $'+previous.toFixed(2)+').':'.')+
+      ' Las cuotas no se usan como precio.' :
+      fetched && Number.isFinite(price)?
+      'Precio publicado recuperado de la ficha: $'+price.toFixed(2)+'. Confirma variante, condiciones y disponibilidad.' :
+      'No se identificó un precio de venta verificable. Copia el bloque de compra junto al SKU o escribe el importe que ves; las cuotas son informativas.';
+  }
+
   function showInferred(draft, text) {
     const facts=links.physicalFacts(text||draft.name||'');
     fields.dimensions.value=draft.dimensions||facts.dimensions||'';
@@ -247,9 +267,15 @@ const supplierPanel = (() => {
       draft.source==='url_slug' ?
       'SKU y cobertura sugeridos desde el enlace. Las medidas y el precio todavía deben confirmarse con la ficha de Kywi.' :
       'Descripción interpretada; comprueba la presentación, el precio, las medidas y la cobertura antes de agregar.';
+    showPriceSource(draft);
     previewProduct();
   }
   function fillDraft(draft) {
+    activePriceMeta={
+      source:draft.selling_price_source || draft.price_source || draft.source || 'user_review',
+      observed_at:draft.reference_date || draft.observed_at || new Date().toISOString(),
+      previous_price:draft.list_price ?? null
+    };
     for (const [key, field] of Object.entries(draftFields)) {
       const value = draft[key];
       if (value != null && value !== '' && (key !== 'price' || draft.currency === 'USD')) fields[field].value = String(value);
@@ -262,10 +288,13 @@ const supplierPanel = (() => {
 
   function beginImport(url) {
     activeImportUrl = url;
+    activePriceMeta = null;
     fields.url.value = url;
     const material = fields['offer-material'].value;
     const finish = fields['offer-finish'].value;
     for (const key of Object.values(draftFields)) fields[key].value = '';
+    fields['previous-price'].value='';
+    fields['price-source'].textContent='Buscando el precio de venta mostrado junto al SKU; no usamos cuotas como costo unitario.';
     fields['offer-material'].value = material || 'laminate';
     fields['offer-finish'].value = finish || 'wood';
     fields.coverage.required = false;
@@ -281,8 +310,9 @@ const supplierPanel = (() => {
     const suggestion=links.fromProductUrl(url);
     if(suggestion.source==='url_slug'||suggestion.source==='reference_specifications')fillDraft(suggestion);
     else showInferred({source:'url'},'');
-    // Do not infer live supplier prices from URL identifiers.
-    fields.price.value='';
+    // Retain a dated price reference for this exact SKU, but never claim it
+    // is refreshed from the store unless the authorized importer confirms it.
+    if(suggestion.selling_price_source!=='dated_reference')fields.price.value='';
     previewProduct();
   }
 
@@ -298,7 +328,7 @@ const supplierPanel = (() => {
         return;
       }
       if (!importApi) {
-        importMessage('Se interpretaron los datos disponibles del enlace. Copia la descripción para completar dimensiones y confirma el precio.');
+        importMessage('Datos del enlace precargados; el precio de referencia, cuando exista, está fechado y requiere confirmación. Para actualizarlo copia el bloque de compra junto al SKU.');
         fields['copy-details'].open = true;
         return;
       }
@@ -313,15 +343,18 @@ const supplierPanel = (() => {
         throw Error('No se pudo verificar una ficha para este enlace.');
       }
       fillDraft(data.draft);
+      showPriceSource({...data.draft,source:data.source});
       importMessage(data.source === 'demo_page' ? 'Precio simulado de un producto de ejemplo. Revisa sus datos en la oferta.' :
-        'Ficha recuperada. Confirma la variante, el precio en USD, la unidad de venta y la cobertura.');
+        'Ficha recuperada: el precio de venta se distingue de las cuotas y del precio anterior. Confirma la variante, la unidad de venta y la cobertura.');
     } catch {
       if (token !== importToken) return;
       if (!activeImportUrl) {
         importMessage('Ingresa un enlace HTTPS válido del producto.');
         return;
       }
-      importMessage('Los datos inferibles del enlace están precargados; el precio y otros datos no pudieron confirmarse automáticamente. Copia la descripción visible de la ficha o completa los campos.');
+      importMessage(fields.price.value ?
+        'El enlace contiene un precio de referencia fechado, pero no se recuperó una oferta nueva. Confírmalo en Kywi antes de presupuestar.' :
+        'No se pudo leer un precio de venta actualizado desde esta URL. Copia el bloque visible del SKU para interpretarlo, o introduce el importe anunciado.');
       fields['copy-details'].open = true;
     }
   }
@@ -369,13 +402,25 @@ const supplierPanel = (() => {
       for (const key of ['price', 'unit', 'coverage']) fields[key].value = '';
       fillDraft(draft);
       showInferred(draft,val('copy-text'));
-      importMessage('Descripción interpretada: nombre, SKU, dimensiones y cobertura cuando aparecen. Si hay varios precios (promoción, anterior, cuotas), elige el correcto en la ficha.');
+      importMessage(draft.price!=null?
+        'Precio de venta identificado: $'+Number(draft.price).toFixed(2)+
+        (draft.list_price?' (anterior $'+Number(draft.list_price).toFixed(2)+').':'.')+
+        ' No se confundió con las cuotas.' :
+        'Descripción física interpretada. Copia el precio junto al SKU o introduce el precio de venta que aparece en la ficha.');
     } catch (error) {
       importMessage(error.message);
     }
   });
 
-  fields.form.addEventListener('input', () => { importToken++; previewProduct(); });
+  fields.form.addEventListener('input', event => {
+    importToken++;
+    if(event.target?.id==='sp-price'){
+      activePriceMeta={source:'user_verified',observed_at:new Date().toISOString(),previous_price:null};
+      fields['price-source'].textContent='Precio de venta introducido o modificado por ti. Confirma que corresponde a la unidad de venta seleccionada.';
+      fields['previous-price'].value='';
+    }
+    previewProduct();
+  });
   fields.form.addEventListener('submit', event => {
     event.preventDefault();
     importToken++;
@@ -389,8 +434,10 @@ const supplierPanel = (() => {
         name: val('product'), supplier: supplierName,
         sku: val('sku'), material: val('offer-material'), finish: val('offer-finish'), currency: 'USD',
         price: val('price'), price_unit: val('unit'), coverage_m2: val('coverage'), url: val('url'),
-        observed_at: new Date().toISOString()
-      }), dimensions:val('dimensions'), thickness:val('thickness')};
+        observed_at: activePriceMeta?.observed_at || new Date().toISOString()
+      }), dimensions:val('dimensions'), thickness:val('thickness'),
+      price_source:activePriceMeta?.source || 'user_verified',
+      list_price:activePriceMeta?.previous_price ?? null};
       manual = manual.filter(item => item.supplier !== offer.supplier || (item.sku || item.url) !== (offer.sku || offer.url));
       manual.push(offer);
       refreshOffers();

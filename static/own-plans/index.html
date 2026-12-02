@@ -266,7 +266,7 @@
   </details>
   <div class="sp-intake" id="sp-link-import">
     <h3>Traer el producto elegido a tu presupuesto</h3>
-    <p class="qty-help">Pega el enlace de la ficha de Kywi. Si existe una fuente autorizada, intentaremos recuperar sus datos; si no, podrás completar el precio y la unidad que viste en la tienda, conservando el enlace.</p>
+    <p class="qty-help">Pega el enlace del producto: precargaremos el precio de venta cuando tengamos una lectura verificable de la ficha o una referencia fechada. Si hay un precio rebajado, separaremos el precio anterior y las cuotas. Las condiciones de compra las revisa el consumidor.</p>
     <div class="qty-grid">
       <label class="sp-wide">Enlace del producto (HTTPS)<input id="sp-import-url" type="url" maxlength="2000" placeholder="https://proveedor.com/producto">
       </label>
@@ -313,8 +313,10 @@ Cobertura por caja: … m²"></textarea>
             <option value="">Confirmar acabado</option>
           </select>
         </label>
-        <label>Precio publicado (USD)<input id="sp-price" type="number" min="0.01" step="0.01" required>
+        <label>Precio de venta anunciado (USD)<input id="sp-price" type="number" min="0.01" step="0.01" required>
         </label>
+        <label>Precio anterior (si hay descuento)<input id="sp-previous-price" readonly placeholder="Sin descuento indicado"></label>
+        <p id="sp-price-source" class="qty-help sp-wide" role="status" aria-live="polite">El precio de venta se toma del bloque de compra junto al SKU, nunca de las cuotas. Confirma la condición de venta que te corresponda.</p>
         <label>Unidad de venta<select id="sp-unit" required>
             <option value="">Confirmar unidad</option>
             <option value="box">Por caja</option>

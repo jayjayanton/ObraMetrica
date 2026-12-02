@@ -262,3 +262,10 @@ body.demo-mode #filename{color:#a55335}
 body.project-active .cart-list{max-height:30rem;overflow:auto}
 @media(max-width:58rem){.edit-confirm{grid-template-columns:1fr}}
 @media(max-width:35rem){.mast nav .nav-cart{margin:.1rem 0;font-size:.73rem;padding:.2rem .4rem}}
+
+
+/* Separate the actionable selling price from list prices and financing terms. */
+#sp-price-source{background:#f0f7f3;border-left:3px solid #42816a;padding:.55rem .7rem;line-height:1.55;margin:.25rem 0 .6rem}
+#sp-previous-price[readonly]{color:#687d84;text-decoration:line-through;background:#f5f7f7}
+#sp-price{font-weight:750}
+.cart-price-warning{border-left:3px solid #c18c51;background:#fff8eb;color:#79572b!important;padding:.4rem .55rem}

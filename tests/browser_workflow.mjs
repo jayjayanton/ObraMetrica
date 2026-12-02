@@ -54,7 +54,7 @@ try {
  assert.match(await page.locator('#cart-total').innerText(),/1[.,]496/);
  console.log('PASS: zoom, two-room selection, fictional product pricing and cart');
 
- // Explicit preview from Kywi URL; missing price stays blank.
+ // Kywi reference: published selling price is prefilled with its observation date.
  await page.route('**/api/materials/import',route=>route.fulfill({
   status:200,contentType:'application/json',body:JSON.stringify({status:'manual',reason:'not_authorized_or_unsupported'})
  }));
@@ -62,8 +62,29 @@ try {
  await clickButton('sp-import-link');
  assert.equal(await page.locator('#sp-sku').inputValue(),'341561');
  assert.equal(await page.locator('#sp-coverage').inputValue(),'1.76');
- assert.equal(await page.locator('#sp-price').inputValue(),'');
- console.log('PASS: SKU/box prefill from link and no guessed live price');
+ assert.equal(await page.locator('#sp-price').inputValue(),'43.3');
+ assert.match(await page.locator('#sp-price-source').innerText(),/observado.*2026-12-02/i);
+ console.log('PASS: Kywi SKU/box and dated observed selling-price prefill; installment excluded');
+
+ // User-copied product block has the active retail price, an old list price,
+ // and financing terms: only the actual selling amount belongs in the quote.
+ await page.locator('#sp-copy-details').evaluate(el=>el.open=true);
+ await page.locator('#sp-copy-text').fill(
+  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\n'+
+  'SKU: 341561\n$33,77\n$43,30\nDifierelo a 3 cuotas de: $11,25 sin interés'
+ );
+ await page.locator('#sp-copy-parse').click();
+ assert.equal(await page.locator('#sp-price').inputValue(),'33.77');
+ assert.equal(await page.locator('#sp-previous-price').inputValue(),'$43.30');
+ assert.match(await page.locator('#sp-price-source').innerText(),/cuotas no se usan/i);
+ await page.locator('#sp-copy-text').fill(
+  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\n'+
+  'SKU: 341561\n$43,30\nDifierelo a 3 cuotas de: $14,43 sin interés'
+ );
+ await page.locator('#sp-copy-parse').click();
+ assert.equal(await page.locator('#sp-price').inputValue(),'43.3');
+ assert.equal(await page.locator('#sp-previous-price').inputValue(),'');
+ console.log('PASS: copied selling price beats previous price and installment options');
 
  // Geometry split and named derived room are recalculated without approval.
  await loadSample();
