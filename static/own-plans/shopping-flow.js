@@ -147,6 +147,9 @@
     const measured = entry.work === 'floor' || entry.work === 'wall_tile';
     $('sp-link-import').hidden = !measured;
     $('sp-advanced').hidden = !measured;
+    // One supplier workflow: use product-link import for measured floor/wall
+    // offers; use the distinct per-litre/metre manual fields only for paint/trim.
+    $('linked-source').hidden = measured;
     if (measured) {
       $('sp-material').value = entry.material;
       $('sp-finish').value = entry.finish;
