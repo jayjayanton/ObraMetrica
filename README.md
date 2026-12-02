@@ -1,5 +1,21 @@
 # ObraMétrica · piloto Ecuador
 
+## Edición de geometrías, multiselección y carrito (diciembre 2026)
+
+El visor DXF ofrece selección de ambientes con **zoom al contorno** y desplazamiento automático de la lista. Activa **Seleccionar varios** (o Ctrl/Cmd/Shift + clic) para marcar habitaciones aprobadas directamente en el plano y reflejarlas en la selección de Materiales; permite excluir habitaciones individuales de un material sin cambiar el resto del proyecto.
+
+Si la geometría no es aceptable, deja el ambiente pendiente (o retira su aprobación) y confirma la escala. El editor incorpora **Dividir con línea** (2 clics que cruzan dos bordes del ambiente), **Dibujar polígono interior** (3 o más vértices completamente dentro del espacio) y **Redibujar perímetro** (3 o más vértices de reemplazo). Indica el nombre y pulsa **Guardar geometría**: actualiza áreas y perímetros, añade el ambiente nuevo cuando corresponda, conserva el resto de habitaciones y habilita **Deshacer**. Las nuevas geometrías quedan pendientes de aprobación. No se permiten auto-intersecciones, huecos perdidos, cortes que no atraviesan dos bordes, ni solapes con áreas ya aprobadas. Para divisiones que cruzan huecos o geometrías complejas hace falta editar el DXF en una herramienta CAD más completa. Estas mediciones se basan en geometría 2D revisada, no son planos de obra certificados.
+
+Después de añadir un material desde **Materiales**, se abre **Carrito de materiales** con la partida por habitación, metros cuadrados/litros/metros requeridos, cajas por habitación, enlace al proveedor, costo, subtotal, opciones de quitar, exportar CSV y guardar el proyecto JSON. No se hace ningún pedido ni se cobra nada a Kywi.
+
+### Extracción segura de fichas de materiales
+
+Para la referencia [Kywi SPC Roble Monaco SKU 341561](https://www.kywi.com.ec/piso-flot-spc-5mm-roble-monaco-cj176mt-341561/p), la URL sugiere SKU **341561**, espesor **5 mm**, caja **1,76 m²** y categoría SPC. Copiar el título o descripción permite interpretar **122 × 18 cm × 5 mm**, material y acabado. La ficha puede contener un precio vigente, otro anterior y cuotas promocionales: **no se elige ninguno automáticamente cuando son ambiguos**. Cuando el usuario verifica y escribe el precio real por caja, se calcula el equivalente USD/m² y el número entero de cajas para cada ambiente. No se infieren precios de identificadores de URL.
+
+ObraMétrica interpreta **información introducida por el usuario o copiada de una ficha**, más feeds/páginas expresamente autorizados. No ejecuta Selenium ni BeautifulSoup sobre Kywi sin permisos. El código de extracción de metadatos no debe utilizarse para reproducir contenido propietario sin autorización; una integración comercial completa requiere consentimiento o fuente autorizada por el proveedor. Más información en los [términos de Kywi](https://www.kywi.com.ec/institucionales/terminos-condiciones).
+
+Pruebas: `node --test tests/*.cjs`. Las acciones de GitHub comprueban también el flujo en Chromium local con `tests/browser_workflow.mjs`, incluyendo una muestra ficticia para no usar planos privados, precios reales o transacciones.
+
 ## Interfaz por herramientas y presupuestos por habitaciones (diciembre 2026)
 
 La interfaz distingue entre **Cómo funciona** (cuatro tarjetas informativas sin navegación) y las **pestañas operativas** de arriba (Proyecto, Plano, Cantidades, Materiales). Antes de cargar un proyecto, las pestañas muestran páginas previas independientes y no esconden la vista debajo del paso 1. Después de cargar el archivo, abren el visor CAD con el panel de trabajo correspondiente.
