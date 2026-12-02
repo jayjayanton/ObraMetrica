@@ -47,6 +47,84 @@
   const choiceButtons = [...document.querySelectorAll('[data-supplier-category]')];
   const browse = $('sp-browse');
   const roomButton = $('room-cta-action');
+  const targetsRoot = $('sp-target-list');
+  const targetStatus = $('sp-target-note');
+  let targetIds = new Set();
+  let targetMode = 'auto';
+  let lastActiveRoom = null;
+
+  function targetRooms() {
+    if (!P?.scale_confirmed) return [];
+    return P.rooms.filter(r => r.reviewed && targetIds.has(r.id));
+  }
+
+  function syncTargets(reset = false) {
+    if (reset) { targetIds = new Set(); targetMode = 'auto'; lastActiveRoom = null; }
+    const active = activeRoom();
+    const approvedIds = new Set(P?.scale_confirmed ? P.rooms.filter(r => r.reviewed).map(r => r.id) : []);
+    targetIds = new Set([...targetIds].filter(id => approvedIds.has(id)));
+    if (targetMode === 'auto' && (active?.id !== lastActiveRoom || targetIds.size === 0)) {
+      targetIds = active && approvedIds.has(active.id) ? new Set([active.id]) : new Set();
+    }
+    lastActiveRoom = active?.id || null;
+    targetsRoot.replaceChildren();
+    if (!P) {
+      targetStatus.textContent = 'Sube el plano para seleccionar habitaciones y asignar materiales.';
+      return;
+    }
+    const items = document.createDocumentFragment();
+    for (const r of P.rooms) {
+      const label = document.createElement('label');
+      label.className = 'target-room' + (r.reviewed && P.scale_confirmed ? '' : ' pending');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = r.id;
+      input.checked = targetIds.has(r.id);
+      input.disabled = !approvedIds.has(r.id);
+      const content = document.createElement('span');
+      const title = document.createElement('strong');
+      const detail = document.createElement('small');
+      title.textContent = r.name;
+      detail.textContent = r.area_m2.toFixed(2) + ' m² · ' + (input.disabled ? 'pendiente de aprobar' : 'aprobado');
+      content.append(title,detail);
+      label.append(input,content);
+      input.addEventListener('change', () => {
+        targetMode = 'manual';
+        if (input.checked) targetIds.add(r.id);
+        else targetIds.delete(r.id);
+        updateTargetsDescription();
+      });
+      items.append(label);
+    }
+    targetsRoot.append(items);
+    updateTargetsDescription();
+  }
+
+  function updateTargetsDescription() {
+    const rooms = targetRooms();
+    for (const box of targetsRoot.querySelectorAll('input[type=checkbox]')) box.checked = targetIds.has(box.value);
+    const area = rooms.reduce((sum, item) => sum + item.area_m2, 0);
+    targetStatus.textContent = !P?.scale_confirmed ?
+      'Primero confirma la escala. Después aprueba los ambientes que quieras cotizar.' :
+      !rooms.length ? 'Selecciona al menos un ambiente aprobado para asignar el material.' :
+      rooms.length + (rooms.length === 1 ? ' ambiente seleccionado · ' : ' ambientes seleccionados · ') +
+        area.toFixed(2) + ' m² netos entre todos. Cada habitación tendrá su propia partida y redondeo de cajas.';
+  }
+
+  function selectOnlyRoom(id) {
+    const r = id && room(id);
+    targetIds = r?.reviewed && P?.scale_confirmed ? new Set([id]) : new Set();
+    targetMode = 'auto';
+    syncTargets();
+  }
+
+  $('sp-target-all').addEventListener('click', () => {
+    targetIds = new Set(P?.scale_confirmed ? P.rooms.filter(r => r.reviewed).map(r => r.id) : []);
+    targetMode = 'manual';
+    syncTargets();
+  });
+  $('sp-target-current').addEventListener('click', () => selectOnlyRoom(activeRoom()?.id));
+  window.ObraRoomTargets = {getSelected: targetRooms, selectOnly: selectOnlyRoom, refresh:syncTargets};
 
   const activeRoom = () => typeof P !== 'undefined' && P && typeof selected !== 'undefined' &&
     selected.length === 1 ? room(selected[0]) : null;
@@ -108,13 +186,34 @@
       !P.scale_confirmed ? 'Confirma la escala del plano antes de aprobar el ambiente.' :
       !r.reviewed ? 'Comprueba los límites del ambiente y pulsa «Aprobar ambiente».' :
       'Listo para cotizar. El presupuesto utilizará las medidas de este ambiente.';
-    roomButton.disabled = !ready;
+    roomButton.disabled = !r;
+    roomButton.textContent = !r ? 'Selecciona un ambiente' :
+      !P.scale_confirmed ? 'Confirmar escala para continuar' :
+      !r.reviewed ? 'Aprobar este ambiente para continuar' :
+      'Elegir materiales para ' + r.name;
   }
 
   roomButton.addEventListener('click', () => {
-    if (!approved()) return;
-    $('work-type').scrollIntoView({block: 'start', behavior: 'smooth'});
-    $('qty-kind').focus({preventScroll: true});
+    const r = activeRoom();
+    if (!r) {
+      $('room-cta-help').textContent = 'Selecciona una habitación del plano o de la lista.';
+      return;
+    }
+    if (!P.scale_confirmed) {
+      $('room-cta-help').textContent = 'Debes confirmar la escala del dibujo antes de aprobar este ambiente.';
+      window.ObraNavigation?.navigate('#viewer');
+      $('scale').focus({preventScroll:true});
+      $('scale').scrollIntoView({block:'nearest',behavior:'smooth'});
+      return;
+    }
+    if (!r.reviewed) {
+      $('room-cta-help').textContent = 'Pulsa «Aprobar ambiente» después de comprobar su geometría.';
+      $('reviewbtn')?.focus({preventScroll:true});
+      $('reviewbtn')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+      return;
+    }
+    selectOnlyRoom(r.id);
+    window.ObraNavigation?.navigate('#supplier-panel');
   });
 
   $('sp-paste-link').addEventListener('click', async () => {
@@ -135,9 +234,10 @@
     }
   });
 
-  document.addEventListener('obra:project-opened', sync);
-  document.addEventListener('obra:view-updated', sync);
+  document.addEventListener('obra:project-opened', () => {syncTargets(true);sync();});
+  document.addEventListener('obra:view-updated', () => {syncTargets();sync();});
   document.addEventListener('obra:budget-updated', sync);
   chooseShop('laminate', true);
+  syncTargets(true);
   sync();
 })();
