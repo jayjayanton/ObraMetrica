@@ -219,11 +219,9 @@
       <button type="button" class="supplier-choice" data-supplier-category="paint">Pintura</button>
       <button type="button" class="supplier-choice" data-supplier-category="skirting">Zócalos</button>
     </div>
-    <a id="sp-browse" class="button primary supplier-launch" href="https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/pisos-flotantes" target="_blank" rel="noopener noreferrer">Ver pisos de madera y laminados en Kywi</a>
-    <p class="supplier-note">Kywi abre en otra pestaña; ObraMétrica conserva tus medidas. Copia el enlace del producto elegido y vuelve aquí para registrarlo y añadirlo al presupuesto.</p>
   </div>
-  <details class="supplier-advanced" id="sp-advanced">
-    <summary>Comparar ofertas ya registradas y aplicar filtros (opcional)</summary>
+  <details class="supplier-advanced" id="sp-advanced" open>
+    <summary>Define tus criterios de búsqueda</summary>
   <fieldset id="sp-controls" disabled hidden>
     <legend class="sr-only">Filtros de materiales y ofertas</legend>
     <label class="scope-picker" for="sp-work">Aplicar a
@@ -262,10 +260,12 @@
       </label>
     </div>
     <div class="row sp-actions">
-      <button id="sp-search" type="button" class="primary">Comparar ofertas</button>
+      <button id="sp-search" type="button" class="primary">Comparar ofertas en Kywi</button>
+      <button id="sp-search-local" type="button">Comparar ofertas registradas</button>
     </div>
   </fieldset>
   </details>
+  <div class="supplier-browse" id="sp-shop-launch"><p id="sp-search-context" class="qty-help" role="status">Define el material, acabado y presupuesto antes de buscar.</p><a id="sp-browse" class="button supplier-launch" href="https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/pisos-flotantes" target="_blank" rel="noopener noreferrer">Abrir categoría en Kywi</a><p class="supplier-note">La búsqueda abre Kywi en otra pestaña. El rango en USD/m² se verifica aquí cuando registras la unidad y cobertura del producto; no equivale necesariamente al precio por caja publicado por la tienda.</p></div>
   <div class="sp-intake" id="sp-link-import">
     <h3>Traer el producto elegido a tu presupuesto</h3>
     <p class="qty-help">Pega el enlace del producto: precargaremos el precio de venta cuando tengamos una lectura verificable de la ficha o una referencia fechada. Si hay un precio rebajado, separaremos el precio anterior y las cuotas. Las condiciones de compra las revisa el consumidor.</p>
