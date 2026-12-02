@@ -237,6 +237,25 @@ const supplierPanel = (() => {
           'Confirma unidad y cobertura' :
       'Precio sin confirmar';
   }
+  function showPriceSource(draft) {
+    const price=draft.price==null?null:Number(draft.price);
+    const previous=draft.list_price==null?null:Number(draft.list_price);
+    fields['previous-price'].value=previous&&previous>price?'$'+previous.toFixed(2):'';
+    const reference=draft.selling_price_source==='dated_reference';
+    const active=draft.selling_price_source==='product_price_block';
+    const fetched=['authorized_page','public_kywi_product','authorized_feed'].includes(draft.source);
+    fields['price-source'].textContent=reference && Number.isFinite(price)?
+      'Precio de venta observado el '+(draft.reference_date||'2026-12-02')+
+      ': $'+price.toFixed(2)+' por caja. Referencia fechada, no cotización actualizada. Comprueba las condiciones de compra.' :
+      active && Number.isFinite(price)?
+      'Precio de venta detectado junto al SKU: $'+price.toFixed(2)+
+      (previous&&previous>price?' (precio anterior $'+previous.toFixed(2)+').':'.')+
+      ' Las cuotas no se usan como precio.' :
+      fetched && Number.isFinite(price)?
+      'Precio publicado recuperado de la ficha: $'+price.toFixed(2)+'. Confirma variante, condiciones y disponibilidad.' :
+      'No se identificó un precio de venta verificable. Copia el bloque de compra junto al SKU o escribe el importe que ves; las cuotas son informativas.';
+  }
+
   function showInferred(draft, text) {
     const facts=links.physicalFacts(text||draft.name||'');
     fields.dimensions.value=draft.dimensions||facts.dimensions||'';
@@ -247,6 +266,7 @@ const supplierPanel = (() => {
       draft.source==='url_slug' ?
       'SKU y cobertura sugeridos desde el enlace. Las medidas y el precio todavía deben confirmarse con la ficha de Kywi.' :
       'Descripción interpretada; comprueba la presentación, el precio, las medidas y la cobertura antes de agregar.';
+    showPriceSource(draft);
     previewProduct();
   }
   function fillDraft(draft) {
@@ -266,6 +286,8 @@ const supplierPanel = (() => {
     const material = fields['offer-material'].value;
     const finish = fields['offer-finish'].value;
     for (const key of Object.values(draftFields)) fields[key].value = '';
+    fields['previous-price'].value='';
+    fields['price-source'].textContent='Buscando el precio de venta mostrado junto al SKU; no usamos cuotas como costo unitario.';
     fields['offer-material'].value = material || 'laminate';
     fields['offer-finish'].value = finish || 'wood';
     fields.coverage.required = false;
@@ -281,8 +303,9 @@ const supplierPanel = (() => {
     const suggestion=links.fromProductUrl(url);
     if(suggestion.source==='url_slug'||suggestion.source==='reference_specifications')fillDraft(suggestion);
     else showInferred({source:'url'},'');
-    // Do not infer live supplier prices from URL identifiers.
-    fields.price.value='';
+    // Retain a dated price reference for this exact SKU, but never claim it
+    // is refreshed from the store unless the authorized importer confirms it.
+    if(suggestion.selling_price_source!=='dated_reference')fields.price.value='';
     previewProduct();
   }
 
@@ -298,7 +321,7 @@ const supplierPanel = (() => {
         return;
       }
       if (!importApi) {
-        importMessage('Se interpretaron los datos disponibles del enlace. Copia la descripción para completar dimensiones y confirma el precio.');
+        importMessage('Datos del enlace precargados; el precio de referencia, cuando exista, está fechado y requiere confirmación. Para actualizarlo copia el bloque de compra junto al SKU.');
         fields['copy-details'].open = true;
         return;
       }
@@ -313,15 +336,18 @@ const supplierPanel = (() => {
         throw Error('No se pudo verificar una ficha para este enlace.');
       }
       fillDraft(data.draft);
+      showPriceSource({...data.draft,source:data.source});
       importMessage(data.source === 'demo_page' ? 'Precio simulado de un producto de ejemplo. Revisa sus datos en la oferta.' :
-        'Ficha recuperada. Confirma la variante, el precio en USD, la unidad de venta y la cobertura.');
+        'Ficha recuperada: el precio de venta se distingue de las cuotas y del precio anterior. Confirma la variante, la unidad de venta y la cobertura.');
     } catch {
       if (token !== importToken) return;
       if (!activeImportUrl) {
         importMessage('Ingresa un enlace HTTPS válido del producto.');
         return;
       }
-      importMessage('Los datos inferibles del enlace están precargados; el precio y otros datos no pudieron confirmarse automáticamente. Copia la descripción visible de la ficha o completa los campos.');
+      importMessage(fields.price.value ?
+        'El enlace contiene un precio de referencia fechado, pero no se recuperó una oferta nueva. Confírmalo en Kywi antes de presupuestar.' :
+        'No se pudo leer un precio de venta actualizado desde esta URL. Copia el bloque visible del SKU para interpretarlo, o introduce el importe anunciado.');
       fields['copy-details'].open = true;
     }
   }
@@ -369,7 +395,11 @@ const supplierPanel = (() => {
       for (const key of ['price', 'unit', 'coverage']) fields[key].value = '';
       fillDraft(draft);
       showInferred(draft,val('copy-text'));
-      importMessage('Descripción interpretada: nombre, SKU, dimensiones y cobertura cuando aparecen. Si hay varios precios (promoción, anterior, cuotas), elige el correcto en la ficha.');
+      importMessage(draft.price!=null?
+        'Precio de venta identificado: $'+Number(draft.price).toFixed(2)+
+        (draft.list_price?' (anterior $'+Number(draft.list_price).toFixed(2)+').':'.')+
+        ' No se confundió con las cuotas.' :
+        'Descripción física interpretada. Copia el precio junto al SKU o introduce el precio de venta que aparece en la ficha.');
     } catch (error) {
       importMessage(error.message);
     }
