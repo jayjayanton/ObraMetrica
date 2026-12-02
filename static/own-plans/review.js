@@ -98,7 +98,7 @@ function drawProject() {
 
 function toggleLayers() {
   plan.classList.toggle('show-openings', byId('show-open').checked);
-  plan.classList.toggle('show-comparison', byId('show-cnn').checked);
+  plan.classList.remove('show-comparison');
 }
 function setView(next) {
   view = next;
@@ -165,7 +165,7 @@ function updateRoom(id) {
   const r = room(id);
   if (!r) return;
   const active = selected[0] === id;
-  const color = r.reviewed ? 'reviewed' : r.source === 'cnn_unmatched' ? 'cnn' : r.flags?.length ? 'inferred' : 'cad';
+  const color = r.reviewed ? 'reviewed' : r.flags?.length ? 'inferred' : 'cad';
   const bulk = window.ObraRoomTargets?.isSelected?.(id) || false;
   roomPaths.get(id)?.setAttribute('class', 'candidate ' + color + (active ? ' selected' : '') + (bulk ? ' multi-picked' : ''));
   buttonVisualUpdate(id, bulk);
