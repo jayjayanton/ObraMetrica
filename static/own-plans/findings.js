@@ -55,6 +55,9 @@
       if (detail.excluded_length_m != null) assumptions.push('Tramos excluidos ' + decimal(detail.excluded_length_m) + ' m');
       if (detail.coats != null) assumptions.push(detail.coats + ' manos a ' + decimal(detail.coverage_m2_per_l) + ' m²/L');
       if (item.packages !== null) assumptions.push(item.packages + (item.packages === 1 ? ' empaque de ' : ' empaques de ') + decimal(item.pack) + ' ' + item.unit);
+      if (item.source?.url) assumptions.push('Producto: ' + (item.source.product || 'sin nombre') +
+        ' · Proveedor: ' + (item.source.supplier || 'sin nombre') +
+        ' · Ficha: ' + item.source.url + (item.source.observed_at ? ' · Precio observado: ' + item.source.observed_at : ''));
       return [item.room_name + ' · ' + kinds[item.kind], decimal(item.net) + ' ' + item.net_unit,
         decimal(item.waste) + ' %', decimal(item.required) + ' ' + item.unit, decimal(item.purchase) + ' ' + item.unit,
         item.price == null ? 'Pendiente' : money(item.price) + '/' + item.unit,
