@@ -15,6 +15,30 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
  const materialNames={'porcelanato':'porcelain','porcelain':'porcelain','cerámica':'ceramic','ceramica':'ceramic','ceramic':'ceramic','madera natural':'wood','natural wood':'wood','laminado':'laminate','laminate':'laminate','vinilo':'vinyl','vinyl':'vinyl','spc':'vinyl','mármol natural':'marble','marmol natural':'marble','natural marble':'marble','otro':'other'};
  const finishNames={'aspecto mármol':'marble','aspecto marmol':'marble','marble look':'marble','aspecto madera':'wood','wood look':'wood','aspecto piedra':'stone','stone look':'stone','liso':'plain','plain':'plain','otro':'other'};
  draft.material=one(vals(/^material\s*:\s*(.+)$/i).map(x=>materialNames[x.toLowerCase()]));draft.finish=one(vals(/^(?:acabado|finish)\s*:\s*(.+)$/i).map(x=>finishNames[x.toLowerCase()]));
+ // A shopper can copy publicly visible product facts from Kywi instead of typing
+ // a structured template. Ambiguous prices/units are intentionally left blank.
+ if(!draft.name){
+   const names=lines.filter(x=>/^(?:piso flotante|piso laminado|cer[aá]mica|porcelanato|barredera|pintura|tablero|revestimiento|mosaico)\b/i.test(x)&&x.length>=12&&x.length<=180);
+   if(names.length===1)draft.name=names[0];
+ }
+ if(!draft.sku){
+   const matches=[...s.matchAll(/\bSKU\s*:\s*([0-9]{3,12})\b/gi)].map(m=>m[1]);
+   draft.sku=one(matches);
+ }
+ if(!draft.coverage_m2){
+   const matches=[...s.matchAll(/\b(?:caja|cj)\s*[:=]?\s*(\d{1,4}(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)\b/gi)].map(m=>decimal(m[1]));
+   draft.coverage_m2=one(matches);
+ }
+ if(!draft.price){
+   const prices=[...s.matchAll(/\$\s*(\d{1,6}[.,]\d{2})(?!\d)/g)].map(m=>decimal(m[1]));
+   const visiblePrice=one(prices);
+   if(visiblePrice!=null){draft.price=visiblePrice;draft.currency='USD';}
+ }
+ // A box unit is inferred only when the pasted text explicitly says "Caja <area> m²".
+ if(draft.price!=null&&!draft.price_unit&&draft.coverage_m2!=null&&
+    /\b(?:caja|cj)\s*[:=]?\s*\d{1,4}(?:[.,]\d{1,4})?\s*m(?:²|2|\^2)/i.test(s)){
+   draft.price_unit='box';
+ }
  return Object.fromEntries(Object.entries(draft).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
 function productFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres.');let d;try{d=JSON.parse(text)}catch{return textFacts(text)}if(!d||typeof d!=='object')return {};const rows=Array.isArray(d)?d:Array.isArray(d['@graph'])?d['@graph']:[d];const typed=(v,t)=>[v?.['@type']].flat().some(x=>x===t||x===`https://schema.org/${t}`||x===`http://schema.org/${t}`);const products=rows.filter(x=>typed(x,'Product'));if(products.length!==1)return {};let p=products[0],out={name:clean(p.name),sku:clean(p.sku)};let offers=[p.offers].flat().filter(x=>x&&typeof x==='object');if(offers.length===1&&typed(offers[0],'Offer')){let o=offers[0],spec=[o.priceSpecification].flat().filter(Boolean),x=spec.length===1&&typed(spec[0],'UnitPriceSpecification')?spec[0]:o;let currency=x.priceCurrency||o.priceCurrency,price=decimal(x.price);let u=one([unit(x.unitCode),unit(x.unitText)]);if(x.referenceQuantity&&Number(x.referenceQuantity.value)!==1)u=null;if(currency==='USD'&&price!==null&&(!o.priceCurrency||o.priceCurrency===currency)&&(!o.price||decimal(o.price)===price)){out.price=price;out.currency='USD';out.price_unit=u;}}
  let coverage=[p.additionalProperty].flat().filter(x=>x&&/^(?:cobertura por caja|coverage per box|contenido por caja)$/i.test(clean(x.name))).map(x=>{let m=String(x.value??'').match(/^(\d+(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)$/i);return m?decimal(m[1]):unit(x.unitCode||x.unitText)==='m2'?decimal(x.value):null});out.coverage_m2=one(coverage);return Object.fromEntries(Object.entries(out).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
