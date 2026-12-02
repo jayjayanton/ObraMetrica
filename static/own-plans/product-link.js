@@ -14,6 +14,11 @@ function sellingPriceFacts(text) {
   const lines=text.replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean);
   const idx=lines.findIndex(line=>/^SKU\s*[:：]\s*[0-9]{3,12}\s*$/i.test(line));
   if(idx<0)return {};
+  // Require this to be a product detail, not two unrelated price labels from
+  // a list/copy that happens to contain a SKU and more than one offer.
+  const heading=lines.slice(Math.max(0,idx-7),idx).some(line=>
+    /^(?:#{1,3}\s*)?(?:piso\b|porcelanato\b|cer[aá]mica\b|revestimiento\b|madera\b|alfombra\b|moqueta\b|tablero\b|azulejo\b|producto\s*:)/i.test(line)&&line.length>=12);
+  if(!heading)return {};
   const prices=[];
   const parse=part=>{
     const v=String(part).replace(/\s/g,'');
