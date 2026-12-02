@@ -54,7 +54,7 @@ try {
  assert.match(await page.locator('#cart-total').innerText(),/1[.,]496/);
  console.log('PASS: zoom, two-room selection, fictional product pricing and cart');
 
- // Explicit preview from Kywi URL; missing price stays blank.
+ // Kywi reference: published selling price is prefilled with its observation date.
  await page.route('**/api/materials/import',route=>route.fulfill({
   status:200,contentType:'application/json',body:JSON.stringify({status:'manual',reason:'not_authorized_or_unsupported'})
  }));
@@ -62,8 +62,9 @@ try {
  await clickButton('sp-import-link');
  assert.equal(await page.locator('#sp-sku').inputValue(),'341561');
  assert.equal(await page.locator('#sp-coverage').inputValue(),'1.76');
- assert.equal(await page.locator('#sp-price').inputValue(),'');
- console.log('PASS: SKU/box prefill from link and no guessed live price');
+ assert.equal(await page.locator('#sp-price').inputValue(),'43.3');
+ assert.match(await page.locator('#sp-price-source').innerText(),/observado.*2026-12-02/i);
+ console.log('PASS: Kywi SKU/box and dated observed selling-price prefill; installment excluded');
 
  // Geometry split and named derived room are recalculated without approval.
  await loadSample();
