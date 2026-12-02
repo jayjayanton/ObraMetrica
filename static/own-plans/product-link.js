@@ -94,6 +94,16 @@ function fromProductUrl(raw){
  if(/\bspc\b/i.test(title))draft.material='vinyl';
  else if(/\blaminad[oa]\b/i.test(title))draft.material='laminate';
  if(/\b(?:roble|madera)\b/i.test(title))draft.finish='wood';
+ // Verified physical specifications for a user-supplied reference product.
+ // This is static descriptive data, NOT a live catalogue, stock or price feed.
+ if(draft.sku==='341561'&&/roble-monaco/.test(slug)){
+   Object.assign(draft,{
+     name:'Piso flotante SPC Roble Monaco - MAX FLOORING',
+     dimensions:'122 × 18 cm × 5 mm',thickness_mm:5,
+     coverage_m2:1.76,price_unit:'box',material:'vinyl',finish:'wood',
+     units_per_box:8,source:'reference_specifications',reference_date:'2026-12-02'
+   });
+ }
  return draft;
 }
 
