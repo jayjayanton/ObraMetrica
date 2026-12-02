@@ -35,17 +35,3 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/obra-web.log 2>&1 &
           sleep 2
           node tests/browser_workflow.mjs
-      - name: Inspect rendered product pricing for one Kywi SKU (diagnostic)
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        run: node tests/probe_browser_kywi.mjs
-
-  public-price-probe:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check public SKU price source is reachable (informational)
-        continue-on-error: true
-        run: python3 tests/probe_single_kywi_price.py
