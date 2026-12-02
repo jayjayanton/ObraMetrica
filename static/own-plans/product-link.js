@@ -68,7 +68,8 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
  }
  if(draft.price==null){
    // For unstructured copy, only accept an unambiguous single price.
-   const prices=[...s.matchAll(/\$\s*(\d{1,6}[.,]\d{2})(?!\d)/g)].map(m=>decimal(m[1]));
+   const prices=lines.filter(line=>!/(?:cuotas|cuota\b|difi[eé]relo|sin inter[eé]s|tasa mensual|mensualidad|meses sin inter[eé]s)/i.test(line))
+     .flatMap(line=>[...line.matchAll(/\$\s*(\d{1,6}[.,]\d{2})(?!\d)/g)].map(m=>decimal(m[1])));
    const visiblePrice=one(prices);
    if(visiblePrice!=null){draft.price=visiblePrice;draft.currency='USD';}
  }
