@@ -286,6 +286,19 @@ const supplierPanel = (() => {
     importMessage('Pulsa Importar enlace para consultar la ficha.');
   });
 
+  fields['copy-paste'].addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard?.readText) throw Error('Portapapeles no disponible.');
+      const copied = await navigator.clipboard.readText();
+      if (!copied || copied.length > 20000) throw Error('Los datos copiados deben tener entre 1 y 20.000 caracteres.');
+      fields['copy-text'].value = copied;
+      fields['copy-parse'].click();
+    } catch {
+      fields['copy-text'].focus();
+      importMessage('No se pudo leer el portapapeles. Pega el nombre, SKU, precio y cobertura con Ctrl+V, y selecciona «Interpretar datos».');
+    }
+  });
+
   fields['copy-parse'].addEventListener('click', () => {
     try {
       if (!activeImportUrl || links.canonical(val('import-url')) !== activeImportUrl) throw Error('Importa primero el enlace del producto.');
