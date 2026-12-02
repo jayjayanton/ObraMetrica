@@ -47,6 +47,13 @@ El proveedor no se introduce a mano en el flujo habitual de madera/cerámica: se
 
 Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y presupuestos de acabados en USD. Diseño original en grafito, marfil y cobre. Nombre provisional; no se ha verificado disponibilidad de dominio o marca.
 
+## Experiencia web
+
+La portada pública (`/` y `static/index.html`) presenta ObraMétrica y permite abrir el estudio CAD unificado en `static/own-plans/index.html`. Incluye un ejemplo interactivo de superficies claramente ilustrativo, el flujo de revisión y materiales, y los formatos de salida. La demostración de la portada no escribe datos en un proyecto.
+
+Los enlaces existentes al estudio manual (`static/index.html#estudio`, `#presupuesto`, `#guia`) y las rutas directas del estudio CAD siguen disponibles. La raíz conserva los anclajes de las herramientas CAD y dirige las visitas sin anclaje a la portada. La capa visual comparte la identidad en cobre y grafito, mejora el tamaño de los controles y se adapta a pantallas pequeñas; respeta la preferencia de movimiento reducido.
+
+
 ## Flujo de CAD real → tienda → presupuesto (diciembre de 2026)
 
 El flujo de trabajo público está en `static/own-plans/index.html`:
