@@ -1,5 +1,9 @@
 # ObraMétrica · piloto Ecuador
 
+### Alfombra/moqueta y selección por exclusión
+
+La opción **Alfombra / moqueta** lleva directamente a la sección verificada de [Alfombras y Protectores de Kywi](https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/alfombras-y-protectores). Una selección múltiple permite incluir todos los ambientes aprobados salvo uno o varios desmarcados: el presupuesto conserva partidas por habitación. La categoría contiene moquetas por metro lineal y tapetes por unidad además de otros productos: **la app no convierte automáticamente precios por metro lineal a USD/m² sin ancho y cobertura verificados**. Para la estimación actual se exige una ficha con precio confirmado por m² o caja y, cuando corresponde, área de cobertura por caja.
+
 ## Edición de geometrías, multiselección y carrito (diciembre 2026)
 
 El visor DXF ofrece selección de ambientes con **zoom al contorno** y desplazamiento automático de la lista. Activa **Seleccionar varios** (o Ctrl/Cmd/Shift + clic) para marcar habitaciones aprobadas directamente en el plano y reflejarlas en la selección de Materiales; permite excluir habitaciones individuales de un material sin cambiar el resto del proyecto.
