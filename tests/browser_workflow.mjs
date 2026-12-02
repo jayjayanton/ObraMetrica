@@ -66,10 +66,10 @@ try {
  await clickButton('edit-finish');
  assert.equal(await page.locator('#rooms button[data-id]').count(),3);
  const splitStatus=await page.locator('#edit-room-status').innerText();
- const halfAreas=[...splitStatus.matchAll(/([0-9]+(?:\.[0-9]+)?) m²/g)].map(m=>Number(m[1]));
- assert.equal(halfAreas.length,2);
- assert.ok(Math.abs(halfAreas[0]-30)<.25);
- assert.ok(Math.abs(halfAreas[0]+halfAreas[1]-60)<.05);
+ const newArea=Number(splitStatus.match(/creado: ([0-9.]+) m²/)?.[1]);
+ const remainingArea=Number(splitStatus.match(/»: ([0-9.]+) m²/)?.[1]);
+ assert.ok(Math.abs(newArea-30)<.25,'new split area: '+splitStatus);
+ assert.ok(Math.abs(newArea+remainingArea-60)<.05,'split must conserve original area: '+splitStatus);
  console.log('PASS: named line-split, area recalculation');
 
  // Free polygon carve within the original 60 square metre room.
