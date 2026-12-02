@@ -63,7 +63,12 @@
     const active = activeRoom();
     const approvedIds = new Set(P?.scale_confirmed ? P.rooms.filter(r => r.reviewed).map(r => r.id) : []);
     targetIds = new Set([...targetIds].filter(id => approvedIds.has(id)));
-    if (targetMode === 'auto' && (active?.id !== lastActiveRoom || targetIds.size === 0)) {
+    if (active?.id !== lastActiveRoom) {
+      // Clicking another room means subsequent material choices apply to that
+      // room by default; previously checked rooms are not silently overwritten.
+      targetMode = 'auto';
+      targetIds = active && approvedIds.has(active.id) ? new Set([active.id]) : new Set();
+    } else if (targetMode === 'auto' && !targetIds.size) {
       targetIds = active && approvedIds.has(active.id) ? new Set([active.id]) : new Set();
     }
     lastActiveRoom = active?.id || null;
