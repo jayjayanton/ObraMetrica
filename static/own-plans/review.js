@@ -261,7 +261,7 @@ async function openFile(file) {
   if (!file) return;
   const version = ++loadVersion;
   try {
-    if (file.size > 5 * 1024 * 1024) throw Error('El archivo supera el límite de 5 MiB.');
+    if (file.size > 20 * 1024 * 1024) throw Error('El archivo supera el límite de 20 MiB.');
     const source = await file.text();
     if (version !== loadVersion) return;
     let data;
