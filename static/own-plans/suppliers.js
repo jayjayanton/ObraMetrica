@@ -1,6 +1,6 @@
 /* Floor and wall-covering price comparison. Selling units always come from verified product records. */
 (function(root){'use strict';
-const materials={ceramic:'Cerámica',porcelain:'Porcelanato',wood:'Madera natural',laminate:'Laminado',vinyl:'Vinilo / SPC',marble:'Mármol natural',other:'Otro'};
+const materials={ceramic:'Cerámica',porcelain:'Porcelanato',wood:'Madera natural',laminate:'Laminado',vinyl:'Vinilo / SPC',carpet:'Alfombra / moqueta',marble:'Mármol natural',other:'Otro'};
 const finishes={any:'Cualquier acabado',wood:'Aspecto madera',marble:'Aspecto mármol',stone:'Aspecto piedra',plain:'Liso',other:'Otro'};
 function num(x,label,min,max){if(x===''||x==null||typeof x==='boolean'||!['string','number'].includes(typeof x))throw Error('Ingresa '+label+'.');const n=Number(x);if(!Number.isFinite(n)||n<min||n>max)throw Error('Valor inválido: '+label+'.');return n}
 function str(x,label,n=180){if(typeof x!=='string'||!x.trim()||x.trim().length>n)throw Error('Ingresa '+label+' válido.');return x.trim()}
