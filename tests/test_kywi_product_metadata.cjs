@@ -14,6 +14,9 @@ test('Kywi URL preloads SKU, material, thickness and box coverage without fabric
  assert.equal(facts.thickness_mm,5);
  assert.equal(facts.price_unit,'box');
  assert.equal(facts.material,'vinyl');
+ assert.equal(facts.dimensions,'122 × 18 cm × 5 mm');
+ assert.equal(facts.units_per_box,8);
+ assert.equal(facts.source,'reference_specifications');
  assert.ok(!Object.hasOwn(facts,'price'));
  assert.ok(facts.needs_confirmation);
 });
