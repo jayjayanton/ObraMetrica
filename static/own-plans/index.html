@@ -21,7 +21,7 @@
         <a href="#main" aria-current="page">Proyecto</a>
         <a href="#viewer">Plano</a>
         <a href="#qty-panel">Cantidades</a>
-        <a href="#supplier-panel">Materiales</a>
+        <a href="#supplier-panel">Materiales</a><button type="button" class="nav-cart" id="open-cart">Carrito <span id="cart-count">0</span></button>
       </nav>
       <div class="mast-actions"><a href="../index.html#guia"><i data-icon="book"></i>Guía</a><a href="#json-entry" class="button">Cambiar plano</a></div>
     </div>
@@ -113,19 +113,34 @@
           <div class="toolbar">
             <button data-mode="select" aria-pressed="true"><i data-icon="pointer"></i>Seleccionar</button>
             <button data-mode="pan" aria-pressed="false"><i data-icon="hand"></i>Mover</button>
+            <button type="button" id="bulk-pick" aria-pressed="false" title="Marca varios ambientes para aplicar un mismo acabado">Seleccionar varios</button>
             <label><input id="show-open" type="checkbox">Aberturas</label><label><input id="show-cnn" type="checkbox">Candidatos CNN</label>
           </div>
           <div class="drawing">
             <svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano de los ambientes. También puedes elegirlos en la lista."></svg>
             <div class="zoom"><button id="zout" aria-label="Alejar"><i data-icon="minus"></i></button><button id="zin" aria-label="Acercar"><i data-icon="plus"></i></button><button id="fit" aria-label="Encuadrar plano"><i data-icon="fit"></i></button></div>
           </div>
-          <div class="legend"><span><i class="dot cad"></i>Contorno CAD</span><span><i class="dot inferred"></i>Límite por revisar</span><span><i class="dot cnn"></i>Candidato CNN</span><span><i class="dot reviewed"></i>Aprobado</span></div>
+          <div class="legend"><span><i class="dot cad"></i>Contorno CAD</span><span><i class="dot inferred"></i>Límite por revisar</span><span><i class="dot cnn"></i>Candidato CNN</span><span><i class="dot reviewed"></i>Aprobado</span><span><i class="dot multi-picked"></i>Selección múltiple</span></div>
+          <section class="edit-tools" id="room-edit-tools" aria-label="Corrección manual de límites">
+            <div class="edit-tools-head"><strong>Corregir ambientes</strong><span>Solo espacios no aprobados</span></div>
+            <p>Divide un espacio con una línea desde fuera de un lado hasta fuera del opuesto, o dibuja un polígono completamente interior. Las áreas se recalculan al guardar; después deberás aprobar ambas superficies.</p>
+            <div class="row">
+              <button type="button" id="edit-split">Dividir con línea (2 puntos)</button>
+              <button type="button" id="edit-polygon">Dibujar polígono interior</button>
+              <button type="button" id="edit-cancel" hidden>Cancelar trazo</button>
+            </div>
+            <div id="edit-confirm" class="edit-confirm" hidden>
+              <label for="edit-room-name">Nombre del ambiente nuevo<input id="edit-room-name" maxlength="100" value="Nuevo ambiente" placeholder="Ej. Habitación, baño, pasillo"></label>
+              <button type="button" id="edit-finish" class="primary">Guardar geometría y calcular áreas</button>
+            </div>
+            <p role="status" id="edit-room-status">Selecciona un espacio pendiente de aprobar para corregirlo.</p>
+          </section>
           <details class="plan-info"><summary>Anotaciones del plano</summary><div id="labels"></div></details>
         </section>
         <aside class="panel inspector" id="side" aria-labelledby="inspector-title">
           <div class="panel-head"><i data-icon="rooms"></i><h3 id="inspector-title">Revisión de ambientes</h3></div>
           <div class="scale-box"><h4>1. Confirmar escala del plano</h4><p id="units"></p><label><input id="scale" type="checkbox">Confirmo que las unidades y la escala son correctas</label><p class="scale-help">Si no confirmas la escala, no se habilitará ningún cálculo. Revisa el plano antes de aprobar los ambientes.</p></div>
-          <div class="room-group"><h4>Ambientes</h4><div class="roomlist" id="rooms"></div></div>
+          <div class="room-group"><h4>Ambientes</h4><p class="qty-help">Clic: enfocar ambiente en el plano. Ctrl/Cmd+clic o «Seleccionar varios»: marcar varias habitaciones para aplicar un material.</p><div class="roomlist" id="rooms"></div></div>
           <div id="detail"><p class="empty">Selecciona un ambiente para comprobar sus medidas.</p></div>
           <p class="review-feedback" id="review-feedback" role="status" aria-live="polite">2. Selecciona y aprueba un ambiente después de confirmar la escala.</p>
           <div class="room-cta" id="room-cta" aria-live="polite">
@@ -282,6 +297,11 @@ Cobertura por caja: … m²"></textarea>
         </label>
         <label>SKU (opcional)<input id="sp-sku" maxlength="100">
         </label>
+        <label>Dimensiones de pieza (informativas)<input id="sp-dimensions" readonly placeholder="Ej. 122 × 18 cm × 5 mm"></label>
+        <label>Espesor (informativo)<input id="sp-thickness" readonly placeholder="Ej. 5 mm"></label>
+        <label>Cobertura detectada<input id="sp-coverage-preview" readonly placeholder="Ej. 1.76 m²/caja"></label>
+        <label>Precio equivalente por m²<input id="sp-effective-price" readonly placeholder="Introduce el precio/caja para calcular"></label>
+        <p id="sp-inference-note" class="qty-help sp-wide" role="status">Las medidas inferidas de la URL son sugerencias; confirma la ficha y la unidad de venta.</p>
         <label>Material<select id="sp-offer-material" required>
             <option value="">Confirmar material</option>
           </select>
@@ -342,6 +362,17 @@ Cobertura por caja: … m²"></textarea>
     </div>
   </div>
   <p class="qty-help">Cada habitación se cotiza por separado y las cajas se redondean por habitación. Para ahorrar cajas, puedes comparar por tu cuenta un pedido agrupado; verifica inventario, IVA, desperdicio, transporte e instalación con el proveedor.</p>
+  <section class="project-cart" id="cart-panel" hidden aria-labelledby="cart-title">
+    <div class="cart-head">
+      <div><span class="eyebrow">PRESUPUESTO DEL PROYECTO</span><h3 id="cart-title">Carrito de materiales</h3></div>
+      <button type="button" id="cart-close">Cerrar</button>
+    </div>
+    <p id="cart-context" class="qty-help">Este carrito es un presupuesto; no ejecuta compras en Kywi.</p>
+    <div class="cart-list" id="cart-rows"></div>
+    <div class="cart-summary"><span>Subtotal de materiales con precio</span><strong id="cart-total">$0,00</strong></div>
+    <p id="cart-unpriced" class="qty-help">Verifica precios, cantidades e impuestos antes de comprar.</p>
+    <div class="row"><button type="button" id="cart-download">Exportar presupuesto CSV</button><button type="button" id="cart-save">Guardar proyecto JSON</button></div>
+  </section>
 </section>
     </section>
   </main>
@@ -350,6 +381,7 @@ Cobertura por caja: … m²"></textarea>
   <script src="../assets/findings.js"></script>
   <script src="quantity.js"></script>
   <script src="local-mode.js"></script>
+  <script src="room-geometry.js"></script>
   <script src="review.js"></script>
   <script src="quantities-ui.js"></script>
   <script src="suppliers.js"></script>
@@ -359,5 +391,7 @@ Cobertura por caja: … m²"></textarea>
   <script src="unified.js"></script>
   <script src="shopping-flow.js"></script>
   <script src="navigation-fix.js"></script>
+  <script src="room-editor.js"></script>
+  <script src="cart.js"></script>
 </body>
 </html>
