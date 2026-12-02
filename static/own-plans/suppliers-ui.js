@@ -242,7 +242,9 @@ const supplierPanel = (() => {
     fields.dimensions.value=draft.dimensions||facts.dimensions||'';
     const thickness=draft.thickness_mm||facts.thickness_mm;
     fields.thickness.value=thickness?thickness+' mm':'No identificable';
-    fields['inference-note'].textContent=draft.source==='url_slug' ?
+    fields['inference-note'].textContent=draft.source==='reference_specifications' ?
+      'Referencia física documentada para SKU 341561 (2026-12-02). No es un precio en vivo: verifica las medidas y el costo actual en Kywi.' :
+      draft.source==='url_slug' ?
       'SKU y cobertura sugeridos desde el enlace. Las medidas y el precio todavía deben confirmarse con la ficha de Kywi.' :
       'Descripción interpretada; comprueba la presentación, el precio, las medidas y la cobertura antes de agregar.';
     previewProduct();
@@ -277,7 +279,7 @@ const supplierPanel = (() => {
     fields['offer-details'].open = true;
     resetResults();
     const suggestion=links.fromProductUrl(url);
-    if(suggestion.source==='url_slug')fillDraft(suggestion);
+    if(suggestion.source==='url_slug'||suggestion.source==='reference_specifications')fillDraft(suggestion);
     else showInferred({source:'url'},'');
     // Do not infer live supplier prices from URL identifiers.
     fields.price.value='';
