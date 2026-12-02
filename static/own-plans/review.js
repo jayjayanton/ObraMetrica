@@ -271,7 +271,7 @@ async function openFile(file) {
       if (!data.project || !Array.isArray(data.estimates)) throw Error('El proyecto guardado está incompleto.');
       init(data.project);
       quantityPanel.restoreSaved(data.estimates);
-      notice('Proyecto y presupuesto recuperados. Verifica precios y disponibilidad antes de comprar.');
+      notice('Proyecto y precios recuperados. Vuelve a confirmar escala y ambientes para recalcular el presupuesto.');
     } else init(data);
   } catch (error) {
     notice(error.message, true);
@@ -368,7 +368,7 @@ function save(name, body, type) {
 byId('save').addEventListener('click', () => {
   const bundle = {
     format: 'obrametrica-studio-v2', saved_at: new Date().toISOString(),
-    project: P, estimates: quantityPanel.entriesForReport()
+    project: P, estimates: quantityPanel.entriesForSave()
   };
   save('obrametrica_proyecto_y_presupuesto.json', JSON.stringify(bundle, null, 2), 'application/json');
 });
