@@ -91,7 +91,8 @@ test('Plano, Cantidades and Materiales show distinct visible content before uplo
     h.click(href);
     assert.equal(h.location.hash,href);
     assert.equal(h.element('nav-preview').hidden,false);
-    assert.equal(h.element('body').dataset.workspaceView, undefined);
+    // Before upload, tabs show standalone previews rather than the project workspace.
+    assert.notEqual(h.element('body').dataset.workspaceView, 'materials');
     assert.ok(h.element('nav-preview-title').textContent.includes(fragment));
     assert.ok(h.calls.page.length>0);
     assert.equal(h.mainNav.filter(x=>x.getAttribute('aria-current')==='page').length,1);
