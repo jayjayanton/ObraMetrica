@@ -126,12 +126,14 @@
     if (history && location.hash !== hash) window.history.pushState(null, '', hash);
     highlight(hash);
     if (hash === '#main') {
+      document.body.dataset.workspaceView = 'project';
       document.body.classList.remove('section-preview');
       preview.hidden = true;
       window.scrollTo({top:0, behavior:smooth ? 'smooth' : 'auto'});
       return;
     }
     if (hash === '#json-entry') {
+      document.body.dataset.workspaceView = 'project';
       document.body.classList.remove('section-preview');
       preview.hidden = true;
       scrollPage(upload, smooth);
@@ -145,6 +147,8 @@
     }
     document.body.classList.remove('section-preview');
     preview.hidden = true;
+    document.body.dataset.workspaceView = hash === '#supplier-panel' ? 'materials' :
+      hash === '#qty-panel' ? 'quantities' : 'plan';
     const target = document.querySelector(hash);
     if (target) {
       scrollSection(target, smooth);
@@ -180,7 +184,7 @@
     document.body.classList.remove('section-preview');
     preview.hidden = true;
     if (!location.hash || location.hash === '#main' || location.hash === '#json-entry') {
-      highlight('#viewer');
+      navigate('#viewer', {history:false, smooth:false});
     } else {
       navigate(location.hash, {history:false, smooth:false});
     }
