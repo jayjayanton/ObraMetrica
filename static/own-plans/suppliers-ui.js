@@ -299,8 +299,17 @@ const supplierPanel = (() => {
 
   fields['import-link'].addEventListener('click', importLink);
   fields['import-demo'].addEventListener('click', () => {
+    // Fully synthetic, local fixture for testing the real room-to-budget UI.
+    // Never mislabel these values as a commercial supplier offer.
+    if (!P?.metadata?.demo) return;
     fields['import-url'].value = demoUrl;
-    importLink();
+    beginImport(demoUrl);
+    fillDraft({
+      url:demoUrl, supplier:demoSupplier, name:'DEMO — Porcelanato aspecto mármol 60 × 60 cm',
+      sku:'OBRA-DEMO-001', material:'porcelain', finish:'marble',
+      currency:'USD', price:17.60, price_unit:'box', coverage_m2:1.44
+    });
+    importMessage('PRODUCTO FICTICIO — $17,60 por caja de 1,44 m². Solo sirve para probar cálculos; no es una oferta de Kywi.');
   });
   fields['import-url'].addEventListener('input', () => {
     importToken++;
