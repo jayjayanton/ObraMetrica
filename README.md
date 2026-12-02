@@ -2,6 +2,26 @@
 
 Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y presupuestos de acabados en USD. Diseño original en grafito, marfil y cobre. Nombre provisional; no se ha verificado disponibilidad de dominio o marca.
 
+## Flujo de CAD real → tienda → presupuesto (diciembre de 2026)
+
+El flujo de trabajo público está en `static/own-plans/index.html`:
+
+1. **Subir DXF** al analizador temporal en Render, o cargar un proyecto JSON. El primer ambiente queda seleccionado en el mismo visor CAD (no en una ventana nueva).
+2. **Verificar escala y aprobar contorno** del ambiente. Área y perímetro se calculan desde la geometría revisada. El visor permanece visible en la columna izquierda; a la derecha están revisión, rubros, cantidades y proveedores.
+3. **Seleccionar un acabado**, por ejemplo pisos de madera/laminado, porcelanato, cerámica, revestimientos de pared, pintura o zócalos.
+4. **Ir directamente a la sección correspondiente de Kywi**, sin navegar primero dentro de un catálogo genérico: el enlace abre otra pestaña, sin perder el dibujo. El usuario elige su producto y copia la URL.
+5. **Volver al mismo ambiente**, pegar el enlace (o usar el botón de portapapeles), interpretar metadatos autorizados cuando estén disponibles y confirmar producto, **precio y unidad de venta**. Si la ficha no está autorizada para importación, permite copiar los datos visibles y analizarlos localmente sin adivinar precios ambiguos.
+6. **Confirmar y añadir al presupuesto**: un único botón calcula cantidad, merma, cajas enteras y costo del producto para el ambiente revisado, guarda el enlace y la fecha, y actualiza la tabla de presupuesto de inmediato. No exige copiar el precio a otra forma y pulsar otro botón.
+7. **Exportar** CSV, informe y JSON de proyecto + partidas; la reapertura obliga a revisar escala y ambientes de nuevo.
+
+**Unidades y alcance:** El comparador automático por m² usa pisos y revestimientos de pared con longitud, altura y deducciones introducidas por el usuario. Para pintura y zócalos se ofrecen enlaces directos a Kywi, pero el presupuesto se calcula por litro o metro desde los campos de Cantidades, donde se puede conservar la ficha. Los materiales/precios de prueba nunca se presentan como ofertas reales. Mano de obra y equipo no se calculan automáticamente en este flujo.
+
+### Selenium: integración permitida y límites actuales
+
+Selenium se evaluó como futuro adaptador de tiendas, **no como un rastreador de todas las páginas de Kywi**. Una aplicación web pública no puede leer ni controlar las pestañas de otra web por seguridad del navegador. Para recuperar una selección automáticamente haría falta una integración de proveedor (API o feed autorizado), un flujo de captura explícitamente instalado/autorizado, o un servicio de navegador autorizado que envíe únicamente productos seleccionados por el usuario.
+
+La importación en producción hoy sigue **restringida a fuentes autorizadas** y por eso un enlace de Kywi puede necesitar completar manualmente el precio, la presentación y el rendimiento. No se afirma que Selenium está desplegado, que se dispone de permiso para raspar el sitio, ni que los precios o stock sean actualizados. Antes de activar Selenium o una integración comercial de Kywi, comprobar sus términos y solicitar autorización para el uso previsto, establecer cuotas y validar precios y unidades con datos verificables. El sistema nunca debe inventar una unidad por m² cuando el producto se vende por caja, galón, litro, pieza o metro.
+
 ## Estudio integrado de presupuestos (diciembre 2026)
 
 La página principal abre el estudio unificado en `static/own-plans/index.html`:
