@@ -70,16 +70,16 @@ try {
  // and financing terms: only the actual selling amount belongs in the quote.
  await page.locator('#sp-copy-details').evaluate(el=>el.open=true);
  await page.locator('#sp-copy-text').fill(
-  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\\n'+
-  'SKU: 341561\\n$33,77\\n$43,30\\nDifierelo a 3 cuotas de: $11,25 sin interés'
+  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\n'+
+  'SKU: 341561\n$33,77\n$43,30\nDifierelo a 3 cuotas de: $11,25 sin interés'
  );
  await page.locator('#sp-copy-parse').click();
  assert.equal(await page.locator('#sp-price').inputValue(),'33.77');
  assert.equal(await page.locator('#sp-previous-price').inputValue(),'$43.30');
  assert.match(await page.locator('#sp-price-source').innerText(),/cuotas no se usan/i);
  await page.locator('#sp-copy-text').fill(
-  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\\n'+
-  'SKU: 341561\\n$43,30\\nDifierelo a 3 cuotas de: $14,43 sin interés'
+  'Piso flotante SPC ROBLE MONACO de 122 x 18 cm x 5 mm Caja 1.76 m2. - MAX FLOORING\n'+
+  'SKU: 341561\n$43,30\nDifierelo a 3 cuotas de: $14,43 sin interés'
  );
  await page.locator('#sp-copy-parse').click();
  assert.equal(await page.locator('#sp-price').inputValue(),'43.3');
