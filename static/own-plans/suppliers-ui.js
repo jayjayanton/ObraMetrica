@@ -217,9 +217,15 @@ const supplierPanel = (() => {
   function beginImport(url) {
     activeImportUrl = url;
     fields.url.value = url;
+    const material = fields['offer-material'].value;
+    const finish = fields['offer-finish'].value;
     for (const key of Object.values(draftFields)) fields[key].value = '';
+    fields['offer-material'].value = material || 'laminate';
+    fields['offer-finish'].value = finish || 'wood';
     fields.coverage.required = false;
-    fields.name.value = url === demoUrl ? demoSupplier : new URL(url).hostname;
+    const hostname = new URL(url).hostname;
+    fields.name.value = url === demoUrl ? demoSupplier :
+      hostname === 'kywi.com.ec' || hostname === 'www.kywi.com.ec' ? 'Kywi' : hostname;
     fields['import-open'].href = url;
     fields['import-open'].hidden = false;
     fields['copy-text'].value = '';
@@ -280,6 +286,19 @@ const supplierPanel = (() => {
     importMessage('Pulsa Importar enlace para consultar la ficha.');
   });
 
+  fields['copy-paste'].addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard?.readText) throw Error('Portapapeles no disponible.');
+      const copied = await navigator.clipboard.readText();
+      if (!copied || copied.length > 20000) throw Error('Los datos copiados deben tener entre 1 y 20.000 caracteres.');
+      fields['copy-text'].value = copied;
+      fields['copy-parse'].click();
+    } catch {
+      fields['copy-text'].focus();
+      importMessage('No se pudo leer el portapapeles. Pega el nombre, SKU, precio y cobertura con Ctrl+V, y selecciona «Interpretar datos».');
+    }
+  });
+
   fields['copy-parse'].addEventListener('click', () => {
     try {
       if (!activeImportUrl || links.canonical(val('import-url')) !== activeImportUrl) throw Error('Importa primero el enlace del producto.');
@@ -309,11 +328,16 @@ const supplierPanel = (() => {
       manual.push(offer);
       refreshOffers();
       if (approved()) {
-        searchLocal();
-        selectOffer(offer);
-        message('Oferta confirmada. La cotización corresponde al ambiente seleccionado.');
+        // Calculate with the actual room's reviewed geometry, not the fictional example.
+        const quote = catalog.quote(selectedRoom(), P.scale_confirmed, offer, val('waste'), quoteScope());
+        selectOffer(offer, quote);
+        quantityPanel.addSupplierOffer(offer, quote);
+        fields['offer-details'].open = false;
+        message('✓ ' + offer.name + ' incorporado al presupuesto de ' + selectedRoom().name +
+          '. La partida conserva el enlace del proveedor.');
+        importMessage('Material y costo añadidos al presupuesto. Puedes elegir otro producto o ambiente.');
       } else {
-        message('Oferta guardada para esta sesión. Aprueba un ambiente para calcular el costo de compra.');
+        message('Oferta guardada para esta sesión. Confirma la escala y aprueba un ambiente para cotizarla.');
       }
     } catch (error) {
       message(error.message);
@@ -324,7 +348,6 @@ const supplierPanel = (() => {
   fields.search.addEventListener('click', search);
   fields.controls.addEventListener('input', () => {
     resetResults();
-    fields.browse.href = val('material') === 'porcelain' ? catalogUrl + '/porcelanato' : catalogUrl;
     if (approved()) message('Pulsa Comparar ofertas para aplicar los filtros.');
   });
 
@@ -366,15 +389,9 @@ const supplierPanel = (() => {
   fields.use.addEventListener('click', () => {
     try {
       const {offer, quote} = currentQuote();
-      quantityPanel.setKind(val('work'));
-      el('qty-waste').value = quote.waste;
-      el('qty-pack').value = offer.coverage_m2 ?? '';
-      el('qty-price').value = offer.price_m2;
-      quantityPanel.attachOffer(offer);
-      el('qty-controls').dispatchEvent(new Event('input', {bubbles: true}));
-      el('qty-kind').focus({preventScroll: true});
-      el('qty-panel').scrollIntoView({block: 'start'});
-      message('Precio y ficha del proveedor vinculados al rubro. Pulsa «Agregar o actualizar cantidad» para guardar la partida en el presupuesto.');
+      quantityPanel.addSupplierOffer(offer, quote);
+      message('✓ Producto añadido al presupuesto del ambiente seleccionado. Consulta el total y la ficha del proveedor en Cantidades.');
+      el('qty-panel').scrollIntoView({block: 'nearest', behavior: 'smooth'});
     } catch (error) {
       message(error.message);
     }

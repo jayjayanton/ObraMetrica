@@ -45,3 +45,83 @@ html{scroll-behavior:smooth}body{background:var(--paper)}
 @media(max-width:62rem){.studio-hero{grid-template-columns:1fr}.hero-aside{border-left:none;border-top:1px solid #ffffff32;padding:1rem 0 0}.studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.job-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:46rem){.mast{position:static}.upload-stage{grid-template-columns:1fr}.upload-side{border-left:0;border-top:1px solid var(--line);padding:1rem 1.3rem}.plan-graphic{display:none}.studio-hero{gap:1rem;padding:1.6rem}.studio-hero h1{font-size:2.45rem}.studio-step{padding:.6rem}.studio-step strong{font-size:.78rem}.studio-step small{font-size:.67rem}.studio-step>span{font-size:.83rem}.studio-steps{gap:.35rem}.job-options{gap:.4rem}.job-option{padding:.55rem}.job-option strong{font-size:.8rem}.linked-source .span-2{grid-column:span 1}.scope-picker{display:grid}.upload-buttons .button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Live CAD must feel like the demonstration: the drawing stays visible while users budget rooms. */
+body.project-active .studio-hero{display:none}
+body.project-active .workspace{padding-top:1.1rem}
+body.project-active .upload-stage{grid-template-columns:1fr;min-height:0;margin-bottom:1rem}
+body.project-active .upload-stage .upload-main{padding:1rem 1.25rem}
+body.project-active .upload-stage .upload-main>p:not(.upload-status){display:none}
+body.project-active .upload-stage .upload-side{display:none}
+body.project-active .upload-stage .upload-buttons{margin-top:.65rem}
+body.project-active .upload-stage .upload-buttons .button{min-height:2.4rem}
+body.project-active .upload-stage h2{font-size:1.2rem}
+body.project-active .upload-stage .eyebrow{font-size:.65rem;margin-bottom:.1rem}
+body.project-active .upload-stage .upload-status{font-size:.8rem;margin-top:.55rem}
+#review-work .layout{grid-template-columns:minmax(0,1.45fr) minmax(23rem,1fr);gap:.85rem;align-items:start}
+#review-work #viewer{position:sticky;top:5.1rem;align-self:start}
+#review-work #plan{height:min(67vh,46rem)}
+#review-work .work-sidebar{display:grid;gap:.8rem;max-height:calc(100vh - 5.3rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:.2rem}
+#review-work .work-sidebar>*{margin:0}
+#review-work .work-sidebar .job-choice{padding:1rem}
+#review-work .work-sidebar .job-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#review-work .work-sidebar .job-choice-heading .job-note{display:none}
+#review-work .work-sidebar .job-choice-heading h3{font-size:1.2rem}
+#review-work .work-sidebar .job-choice-heading p{font-size:.81rem}
+#review-work .work-sidebar .qty-panel{padding:1.05rem}
+#review-work .work-sidebar .qty-head h2{font-size:1.45rem}
+#review-work .work-sidebar .qty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#review-work .work-sidebar .qty-grid label{min-width:0;font-size:.79rem}
+#review-work .work-sidebar .qty-grid .sp-wide{grid-column:span 2}
+#review-work .work-sidebar .qty-table{max-width:100%;overflow-x:auto}
+#review-work .work-sidebar #qty-rows{font-size:.8rem}
+#review-work .work-sidebar .supplier-panel{border-top:4px solid var(--accent)}
+#review-work .work-sidebar .supplier-panel .qty-head{padding-bottom:.25rem}
+#review-work .work-sidebar #side{overflow:visible}
+.room-cta{margin:0 .9rem 1rem;border:1px solid #bfd8cd;background:#f2f9f5;padding:.9rem 1rem;border-radius:.55rem}
+.room-cta .eyebrow{color:#3d745b;font-size:.65rem}
+.room-cta strong{display:block;font-size:1.1rem;line-height:1.2}
+.room-cta .room-facts{display:flex;gap:.5rem;flex-wrap:wrap;margin:.45rem 0}
+.room-cta .room-facts span{display:inline-block;padding:.25rem .45rem;background:#fff;border-radius:.32rem;border:1px solid #cfe3d6;font-size:.76rem;font-weight:750}
+.room-cta p{color:var(--muted);font-size:.79rem;margin-bottom:.7rem}
+.room-cta button{width:100%}
+.measure-assist{min-height:2.1rem;padding:.35rem .55rem;background:#f3f7f5;color:#356959;border-color:#b6d6c6;font-size:.76rem;white-space:normal}
+.supplier-browse{background:#f9faf8;border:1px solid #cad8d2;border-radius:.65rem;padding:1rem;margin-top:1rem}
+.supplier-browse h3{font-size:1.17rem;line-height:1.25}
+.supplier-browse .supplier-note{font-size:.76rem;line-height:1.55;color:#607078;margin-top:.55rem}
+.supplier-categories{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0}
+.supplier-categories .supplier-choice{min-height:2rem;font-size:.72rem;font-weight:700;padding:.32rem .55rem;border-radius:100px}
+.supplier-categories .supplier-choice[aria-pressed=true]{background:#fff0e8;color:#934023;border-color:#af6849;box-shadow:inset 0 0 0 1px #af6849}
+.supplier-launch{width:100%;padding:.7rem .85rem;text-align:center;white-space:normal;line-height:1.4}
+.supplier-advanced{margin-top:.85rem;border:1px solid var(--line);border-radius:.5rem;padding:.75rem .85rem;font-size:.8rem}
+.supplier-advanced summary{cursor:pointer;color:#3e5d5f;font-size:.82rem;font-weight:700}
+.supplier-advanced fieldset{margin:.7rem 0 .3rem}
+#sp-link-import{margin-top:.9rem;padding:1rem;background:#fff;border:1px solid var(--line);border-radius:.6rem}
+#sp-link-import h3{font-size:1.07rem}
+#sp-link-import .sp-actions{margin-top:.6rem}
+#sp-link-import .sp-actions button{font-size:.8rem}
+#sp-import-demo{display:none}
+#sp-offer-details{margin-top:.7rem}
+#sp-offer-details summary{font-weight:750;color:var(--accent)}
+#sp-offer-details .qty-grid{gap:.6rem}
+#sp-offer-details button[type=submit]{margin-top:.85rem;width:100%}
+#sp-selected{margin-top:.8rem}
+#sp-selected #sp-use{font-weight:750}
+#qty-panel .qty-result-row strong{font-size:.88rem}
+body.project-active #review-work{margin-top:1rem}
+#review-work .local-nav{position:sticky;top:4.3rem;z-index:4;background:#f3f6f5f0;padding:.45rem 0}
+@media(max-width:64rem){
+ #review-work .layout{grid-template-columns:minmax(0,1fr)}
+ #review-work #viewer{position:relative;top:auto}
+ #review-work #plan{height:clamp(22rem,58vh,40rem)}
+ #review-work .work-sidebar{max-height:none;overflow:visible;padding-right:0}
+ #review-work .local-nav{position:static}
+}
+@media(max-width:39rem){
+ #review-work .work-sidebar .qty-grid{grid-template-columns:1fr}
+ #review-work .work-sidebar .qty-grid .sp-wide{grid-column:1}
+ #review-work .work-sidebar .job-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .room-cta{margin:.4rem .8rem .8rem}
+ .supplier-categories .supplier-choice{font-size:.7rem}
+}

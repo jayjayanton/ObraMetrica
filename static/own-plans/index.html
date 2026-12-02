@@ -105,6 +105,13 @@
           <div class="scale-box"><h4>Escala del dibujo</h4><p id="units"></p><label><input id="scale" type="checkbox">Verifiqué la escala del plano</label></div>
           <div class="room-group"><h4>Ambientes</h4><div class="roomlist" id="rooms"></div></div>
           <div id="detail"><p class="empty">Selecciona un ambiente para comprobar sus medidas.</p></div>
+          <div class="room-cta" id="room-cta" aria-live="polite">
+            <span class="eyebrow">AMBIENTE ACTIVO</span>
+            <strong id="room-cta-name">Selecciona un ambiente</strong>
+            <div class="room-facts"><span id="room-cta-area">— m²</span><span id="room-cta-perimeter">— m de perímetro</span></div>
+            <p id="room-cta-help">Abre tu plano, verifica la escala y aprueba un ambiente antes de cotizar.</p>
+            <button type="button" class="primary" id="room-cta-action" disabled>Elegir acabado para este ambiente</button>
+          </div>
           <button id="undo" disabled>Deshacer último cambio</button>
         </aside>
       </div>
@@ -116,6 +123,7 @@
             <label>Material<select id="qty-kind"><option value="floor">Piso</option><option value="wall_tile">Revestimiento de pared</option><option value="paint">Pintura</option><option value="skirting">Zócalo</option></select></label>
             <label>Desperdicio (%)<input id="qty-waste" type="number" min="0" max="100" step="any" value="10"></label>
             <label id="qty-wall-length" hidden>Longitud de pared a cubrir (m)<input id="qty-length" type="number" min="0" step="any" placeholder="Longitud medida"></label>
+            <button id="qty-use-perimeter" type="button" class="measure-assist" hidden>Usar perímetro calculado como punto de partida</button>
             <label id="qty-wall-height" hidden>Altura del acabado (m)<input id="qty-height" type="number" min="0" step="any"></label>
             <label id="qty-area-deduction" hidden>Área de vanos y exclusiones (m²)<input id="qty-deduct" type="number" min="0" step="any" placeholder="0 si no hay vanos"></label>
             <label id="qty-linear-deduction" hidden>Longitud de vanos y exclusiones (m)<input id="qty-gaps" type="number" min="0" step="any" placeholder="0 si no hay vanos"></label>
@@ -151,6 +159,23 @@
     <span id="sp-room" class="tag">Selecciona un ambiente</span>
   </div>
   <p class="qty-help" id="sp-source-note">Para comparar productos y precios de compra, verifica la escala y aprueba un ambiente. Los precios requieren confirmación con el proveedor.</p>
+  <div class="supplier-browse" id="sp-shop">
+    <span class="eyebrow">ELIGE TU MATERIAL EN LA TIENDA</span>
+    <h3 id="sp-shop-title">Buscar materiales para tu proyecto</h3>
+    <p id="sp-shop-room" class="qty-help">Tu selección de ambiente y acabado se mantendrá al abrir Kywi.</p>
+    <div class="supplier-categories" role="group" aria-label="Tipos de productos de Kywi">
+      <button type="button" class="supplier-choice" data-supplier-category="laminate" aria-pressed="true">Madera / laminado</button>
+      <button type="button" class="supplier-choice" data-supplier-category="wood">Tableros de madera</button>
+      <button type="button" class="supplier-choice" data-supplier-category="porcelain">Porcelanato</button>
+      <button type="button" class="supplier-choice" data-supplier-category="ceramic">Cerámica</button>
+      <button type="button" class="supplier-choice" data-supplier-category="paint">Pintura</button>
+      <button type="button" class="supplier-choice" data-supplier-category="skirting">Zócalos</button>
+    </div>
+    <a id="sp-browse" class="button primary supplier-launch" href="https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/pisos-flotantes" target="_blank" rel="noopener noreferrer">Ver pisos de madera y laminados en Kywi</a>
+    <p class="supplier-note">Kywi abre en otra pestaña; ObraMétrica conserva tus medidas. Copia el enlace del producto elegido y vuelve aquí para registrarlo y añadirlo al presupuesto.</p>
+  </div>
+  <details class="supplier-advanced" id="sp-advanced">
+    <summary>Comparar ofertas ya registradas y aplicar filtros (opcional)</summary>
   <fieldset id="sp-controls" disabled hidden>
     <legend class="sr-only">Filtros de materiales y ofertas</legend>
     <label class="scope-picker" for="sp-work">Aplicar a
@@ -191,23 +216,25 @@
       <button id="sp-search" type="button" class="primary">Comparar ofertas</button>
     </div>
   </fieldset>
+  </details>
   <div class="sp-intake" id="sp-link-import">
-    <h3>Importar material desde un enlace</h3>
-    <p class="qty-help">Pega el enlace de una ficha para buscar su precio y cobertura. El servicio de importación recibe únicamente la URL del producto.</p>
+    <h3>Traer el producto elegido a tu presupuesto</h3>
+    <p class="qty-help">Pega el enlace de la ficha de Kywi. Si existe una fuente autorizada, intentaremos recuperar sus datos; si no, podrás completar el precio y la unidad que viste en la tienda, conservando el enlace.</p>
     <div class="qty-grid">
       <label class="sp-wide">Enlace del producto (HTTPS)<input id="sp-import-url" type="url" maxlength="2000" placeholder="https://proveedor.com/producto">
       </label>
     </div>
     <div class="row sp-actions">
-      <button id="sp-import-link" type="button" class="primary">Importar enlace</button>
-      <button id="sp-import-demo" type="button">Probar con un producto de ejemplo</button>
-      <a id="sp-browse" href="https://www.kywi.com.ec/decoracion-y-acabados/pisos-y-revestimientos/porcelanato" target="_blank" rel="noopener noreferrer">Ver catálogo oficial de Kywi</a>
+      <button id="sp-import-link" type="button" class="primary">Leer ficha del producto</button>
+      <button id="sp-paste-link" type="button">Pegar enlace copiado</button>
+      <button id="sp-import-demo" type="button">Ejemplo de prueba (no comercial)</button>
       <a id="sp-import-open" hidden target="_blank" rel="noopener noreferrer">Abrir ficha original</a>
     </div>
     <p class="qty-help" id="sp-import-status" role="status" aria-live="polite">El precio y la unidad de venta deben confirmarse antes de cotizar.</p>
     <details id="sp-copy-details">
-      <summary>Copiar datos del producto (si falta información)</summary>
-      <p class="qty-help">Pega el nombre, precio y cobertura en líneas separadas. También puedes pegar los datos de una ficha Product JSON-LD. El texto se procesa en este navegador.</p>
+      <summary>Si el precio no se importó: leer el texto copiado del producto</summary>
+      <p class="qty-help">En Kywi selecciona el nombre, SKU, precio y cobertura por caja y cópialos. Esta opción interpreta los datos visibles que tú copies; no lee ni controla la otra pestaña.</p>
+      <button id="sp-copy-paste" type="button">Leer texto copiado de Kywi</button>
       <label for="sp-copy-text">Datos de la ficha</label>
       <textarea id="sp-copy-text" maxlength="20000" rows="5" placeholder="Producto: …
 Precio por caja: USD …
@@ -216,7 +243,7 @@ Cobertura por caja: … m²"></textarea>
     </details>
   </div>
   <details class="sp-intake" id="sp-offer-details">
-    <summary>Añadir una oferta comprobada</summary>
+    <summary>Confirmar producto, precio y unidad de venta</summary>
     <p class="qty-help">Revisa o completa el nombre, material, precio y unidad de venta. La cobertura por caja es obligatoria cuando se vende por caja. El enlace se conserva en la cotización. No se garantiza stock ni precio de compra.</p>
     <form id="sp-form">
       <div class="qty-grid">
@@ -247,7 +274,7 @@ Cobertura por caja: … m²"></textarea>
         <label class="sp-wide">Enlace directo HTTPS<input id="sp-url" type="url" required maxlength="2000" placeholder="https://...">
         </label>
       </div>
-      <button type="submit">Confirmar y cotizar</button>
+      <button type="submit" class="primary">Confirmar y añadir al presupuesto</button>
     </form>
   </details>
   <details class="sp-intake">
@@ -281,7 +308,7 @@ Cobertura por caja: … m²"></textarea>
     <dl id="sp-breakdown"></dl>
     <a id="sp-product-link" target="_blank" rel="noopener noreferrer">Abrir ficha del producto</a>
     <div class="row sp-actions">
-      <button id="sp-use" type="button" class="primary">Usar este material en cantidades</button>
+      <button id="sp-use" type="button" class="primary">Agregar al presupuesto de este ambiente</button>
       <button id="sp-export" type="button">Exportar cotización CSV</button>
     </div>
   </div>
@@ -301,5 +328,6 @@ Cobertura por caja: … m²"></textarea>
   <script src="suppliers-ui.js"></script>
   <script src="findings.js"></script>
   <script src="unified.js"></script>
+  <script src="shopping-flow.js"></script>
 </body>
 </html>
