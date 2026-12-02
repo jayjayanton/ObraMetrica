@@ -232,8 +232,9 @@
     </div>
     <p class="qty-help" id="sp-import-status" role="status" aria-live="polite">El precio y la unidad de venta deben confirmarse antes de cotizar.</p>
     <details id="sp-copy-details">
-      <summary>Copiar datos del producto (si falta información)</summary>
-      <p class="qty-help">Pega el nombre, precio y cobertura en líneas separadas. También puedes pegar los datos de una ficha Product JSON-LD. El texto se procesa en este navegador.</p>
+      <summary>Si el precio no se importó: leer el texto copiado del producto</summary>
+      <p class="qty-help">En Kywi selecciona el nombre, SKU, precio y cobertura por caja y cópialos. Esta opción interpreta los datos visibles que tú copies; no lee ni controla la otra pestaña.</p>
+      <button id="sp-copy-paste" type="button">Leer texto copiado de Kywi</button>
       <label for="sp-copy-text">Datos de la ficha</label>
       <textarea id="sp-copy-text" maxlength="20000" rows="5" placeholder="Producto: …
 Precio por caja: USD …
