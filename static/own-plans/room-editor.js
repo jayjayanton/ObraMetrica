@@ -28,7 +28,7 @@ function draw(){
 }
 function reset(quiet=false){
  mode=null;coords=[];sourceId=null;overlay?.remove();overlay=null;
- for(const id of ['edit-split','edit-polygon'])$(id).setAttribute('aria-pressed','false');
+ for(const id of ['edit-split','edit-polygon','edit-replace'])$(id).setAttribute('aria-pressed','false');
  $('edit-cancel').hidden=true;
  $('edit-confirm').hidden=true;
  plan.classList.remove('editing');
@@ -45,12 +45,14 @@ function begin(next){
  $(next==='split'?'edit-split':'edit-polygon').setAttribute('aria-pressed','true');
  $('edit-cancel').hidden=false;
  $('edit-confirm').hidden=false;
- $('edit-room-name').value='Nuevo ambiente';
+ $('edit-room-name').value=next==='replace'?space.name:'Nuevo ambiente';
  status(next==='split'?'Haz clic en dos puntos: empieza ligeramente fuera de un borde y termina fuera del borde opuesto.':
+  next==='replace'?'Redibuja el perímetro correcto con al menos 3 vértices, y guarda el nuevo nombre y área.':
   'Haz clic dentro del ambiente para colocar al menos tres vértices. Pulsa Guardar geometría al finalizar.');
 }
 $('edit-split').addEventListener('click',()=>begin('split'));
 $('edit-polygon').addEventListener('click',()=>begin('polygon'));
+$('edit-replace').addEventListener('click',()=>begin('replace'));
 $('edit-cancel').addEventListener('click',()=>reset());
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mode){e.preventDefault();reset()}
@@ -72,8 +74,9 @@ plan.addEventListener('click',event=>{
    status('División geométrica válida: '+result.areas.map(x=>x.toFixed(2)+' m²').join(' + ')+'. Escribe el nombre y guarda para crear el nuevo ambiente.');
   }else if(mode==='polygon'&&coords.length>=3){
    try{
-    const result=ObraRoomGeometry.carve(sourceRoom().geometry,coords);
-    status('Área preliminar nueva: '+result.areas[1].toFixed(2)+' m². Puedes seguir trazando o guardar.');
+    const result=mode==='replace'?ObraRoomGeometry.redraw(sourceRoom().geometry,coords):
+      ObraRoomGeometry.carve(sourceRoom().geometry,coords);
+    status('Área preliminar: '+(mode==='replace'?result.areas[0]:result.areas[1]).toFixed(2)+' m². Puedes seguir trazando o guardar.');
    }catch{status(coords.length+' vértices. Pulsa Guardar para validar el polígono.')}
   }else status(coords.length+' punto(s) añadidos. '+(mode==='split'?'Falta el segundo punto.':'Se necesitan al menos 3 puntos.'));
  }catch(e){status(e.message,true);if(mode==='split'&&coords.length>=2){coords=[];draw()}}
@@ -84,8 +87,32 @@ $('edit-finish').addEventListener('click',()=>{
  const name=$('edit-room-name').value.trim();
  if(!name||name.length>100){status('Escribe un nombre de máximo 100 caracteres para el nuevo ambiente.',true);return}
  try{
-  const result=mode==='split'?ObraRoomGeometry.split(source.geometry,coords):ObraRoomGeometry.carve(source.geometry,coords);
+  const result=mode==='split'?ObraRoomGeometry.split(source.geometry,coords):
+    mode==='replace'?ObraRoomGeometry.redraw(source.geometry,coords):ObraRoomGeometry.carve(source.geometry,coords);
   localReview.validate(result.retained);
+  if(mode==='replace'){
+    for(const other of P.rooms){
+      if(other.id!==source.id&&other.reviewed&&localReview.overlap(result.retained,other.geometry))
+        throw Error('El nuevo contorno se superpone con otro ambiente aprobado.');
+    }
+    const stats=ObraQuantity.measure(result.retained);
+    const id='redraw-'+Date.now().toString(36);
+    const revised={...source,name,geometry:result.retained,area_m2:stats.area,
+      perimeter_m:stats.perimeter,reviewed:false,printed_area_m2:null,
+      flags:[...new Set([...(source.flags||[]),'user_edited'])],label_ids:[id]};
+    const polygonRing=result.retained.coordinates[0];
+    const center=[
+      (Math.min(...polygonRing.map(x=>x[0]))+Math.max(...polygonRing.map(x=>x[0])))/2,
+      (Math.min(...polygonRing.map(x=>x[1]))+Math.max(...polygonRing.map(x=>x[1])))/2
+    ];
+    const labels=P.labels.filter(l=>!(l.candidate_ids||[]).includes(source.id));
+    labels.push({id,name,point:center,candidate_ids:[source.id],printed_area_m2:null});
+    commit({...P,rooms:P.rooms.map(r=>r.id===source.id?revised:r),labels});
+    selected=[source.id];refresh();focusRoom(source.id);reset(true);
+    const msg='Perímetro corregido de «'+name+'»: '+stats.area.toFixed(2)+' m². Revisa y aprueba el ambiente antes de cotizar.';
+    status(msg);roomFeedback(msg);notice(msg);
+    return;
+  }
   localReview.validate(result.created);
   for(const other of P.rooms){
    if(other.id===source.id)continue;
