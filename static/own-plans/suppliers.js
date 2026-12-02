@@ -1,4 +1,4 @@
-/* Flooring offer comparison. No scraping, cookies, persistence or inferred selling units. */
+/* Floor and wall-covering price comparison. Selling units always come from verified product records. */
 (function(root){'use strict';
 const materials={ceramic:'Cerámica',porcelain:'Porcelanato',wood:'Madera natural',laminate:'Laminado',vinyl:'Vinilo / SPC',marble:'Mármol natural',other:'Otro'};
 const finishes={any:'Cualquier acabado',wood:'Aspecto madera',marble:'Aspecto mármol',stone:'Aspecto piedra',plain:'Liso',other:'Otro'};
@@ -18,12 +18,12 @@ function normalize(o,source='manual'){
  if(source==='feed'&&!observed)throw Error('El proveedor debe indicar fecha de consulta del precio.');
  return {name:str(o.name,'nombre'),supplier:str(o.supplier,'proveedor',100),sku:typeof o.sku==='string'?o.sku.slice(0,100):'',url:link(o.url),material,finish,currency:'USD',price,price_unit:o.price_unit,coverage_m2:coverage,price_m2:perM2,observed_at:observed,source};
 }
-function quote(room,scale,offer,waste){if(!scale||!room?.reviewed)throw Error('Confirma escala y aprueba el ambiente.');let q=root.ObraQuantity.calculate(room,scale,{kind:'floor',waste,pack:offer.coverage_m2,price:offer.price_m2});
+function quote(room,scale,offer,waste,scope={}){if(!scale||!room?.reviewed)throw Error('Confirma escala y aprueba el ambiente.');const kind=scope.kind||'floor';if(!['floor','wall_tile'].includes(kind))throw Error('La comparación por m² solo admite pisos y revestimientos.');let q=root.ObraQuantity.calculate(room,scale,{...scope,kind,waste,pack:offer.coverage_m2,price:offer.price_m2});
  // Preserve the supplier's selling unit: never multiply a rounded display price per m².
  let total=offer.price_unit==='box'?q.packages*offer.price:q.purchase*offer.price;
  return {...q,price_m2:offer.price_m2,net_cost:q.net*offer.price_m2,required_cost:q.required*offer.price_m2,cost:total};
 }
-function filter(offers,criteria,room,scale){let min=num(criteria.min,'precio mínimo',0,1e7),max=num(criteria.max,'precio máximo',0,1e7);if(min>max)throw Error('El precio mínimo supera al máximo.');if(!Object.hasOwn(materials,criteria.material)||!Object.hasOwn(finishes,criteria.finish))throw Error('Filtro inválido.');return offers.filter(o=>o.material===criteria.material&&(criteria.finish==='any'||criteria.finish===o.finish)&&(!criteria.supplier||criteria.supplier===o.supplier)&&o.price_m2>=min&&o.price_m2<=max).map(o=>({offer:o,quote:quote(room,scale,o,criteria.waste)})).sort((a,b)=>a.quote.cost-b.quote.cost||a.offer.price_m2-b.offer.price_m2)}
+function filter(offers,criteria,room,scale){let min=num(criteria.min,'precio mínimo',0,1e7),max=num(criteria.max,'precio máximo',0,1e7);if(min>max)throw Error('El precio mínimo supera al máximo.');if(!Object.hasOwn(materials,criteria.material)||!Object.hasOwn(finishes,criteria.finish))throw Error('Filtro inválido.');return offers.filter(o=>o.material===criteria.material&&(criteria.finish==='any'||criteria.finish===o.finish)&&(!criteria.supplier||criteria.supplier===o.supplier)&&o.price_m2>=min&&o.price_m2<=max).map(o=>({offer:o,quote:quote(room,scale,o,criteria.waste,criteria.scope||{})})).sort((a,b)=>a.quote.cost-b.quote.cost||a.offer.price_m2-b.offer.price_m2)}
 function feed(data){const list=Array.isArray(data)?data:data?.offers;if(!Array.isArray(list)||list.length>500)throw Error('Formato de catálogo no válido (máx. 500 ofertas).');const good=[],errors=[];list.forEach((o,i)=>{try{good.push(normalize(o,'feed'))}catch(e){errors.push({row:i+1,message:e.message})}});return {offers:good,errors}}
 root.ObraSuppliers={materials,finishes,normalize,quote,filter,feed};if(typeof module!=='undefined')module.exports=root.ObraSuppliers;
 })(typeof window!=='undefined'?window:globalThis);

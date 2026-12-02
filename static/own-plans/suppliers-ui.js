@@ -78,16 +78,24 @@ const supplierPanel = (() => {
     else message('Abre un proyecto revisado para cotizar productos por ambiente.');
   }
 
+  function quoteScope() {
+    const kind = val('work');
+    return kind === 'wall_tile' ? {
+      kind, length: el('qty-length').value, height: el('qty-height').value,
+      deduct: el('qty-deduct').value
+    } : {kind: 'floor'};
+  }
+
   function criteria() {
     return {
       material: val('material'), finish: val('finish'), min: val('min'), max: val('max'),
-      waste: val('waste'), supplier: val('supplier')
+      waste: val('waste'), supplier: val('supplier'), scope: quoteScope()
     };
   }
 
   function selectOffer(offer, quote) {
     if (!approved()) return;
-    quote ??= catalog.quote(selectedRoom(), P.scale_confirmed, offer, val('waste'));
+    quote ??= catalog.quote(selectedRoom(), P.scale_confirmed, offer, val('waste'), quoteScope());
     chosen = {offer, quote, signature: roomSignature(selectedRoom())};
     fields.selected.hidden = false;
     fields['selected-name'].textContent = offer.name;
@@ -156,7 +164,7 @@ const supplierPanel = (() => {
       message(count + ' con los filtros. ' + (extra || (offers.length ? 'Verifica los precios y la disponibilidad con el proveedor.' : 'Agrega una oferta o importa un catálogo.')));
       if (results.length === 1) selectOffer(results[0].offer, results[0].quote);
     } catch (error) {
-      message(error.message);
+      message(error.message + (val('work') === 'wall_tile' ? ' Para paredes, introduce primero longitud, altura y vanos en Cantidades.' : ''));
     }
   }
 
@@ -358,14 +366,15 @@ const supplierPanel = (() => {
   fields.use.addEventListener('click', () => {
     try {
       const {offer, quote} = currentQuote();
-      el('qty-kind').value = 'floor';
+      quantityPanel.setKind(val('work'));
       el('qty-waste').value = quote.waste;
       el('qty-pack').value = offer.coverage_m2 ?? '';
       el('qty-price').value = offer.price_m2;
+      quantityPanel.attachOffer(offer);
       el('qty-controls').dispatchEvent(new Event('input', {bubbles: true}));
       el('qty-kind').focus({preventScroll: true});
       el('qty-panel').scrollIntoView({block: 'start'});
-      message('Precio y cobertura copiados a Cantidades. Agrega el material a la lista o exporta la cotización con su enlace.');
+      message('Precio y ficha del proveedor vinculados al rubro. Pulsa «Agregar o actualizar cantidad» para guardar la partida en el presupuesto.');
     } catch (error) {
       message(error.message);
     }

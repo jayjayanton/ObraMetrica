@@ -2,6 +2,23 @@
 
 Aplicación separada de PredioAI y Atlas Litoral para cuantificación asistida y presupuestos de acabados en USD. Diseño original en grafito, marfil y cobre. Nombre provisional; no se ha verificado disponibilidad de dominio o marca.
 
+## Estudio integrado de presupuestos (diciembre 2026)
+
+La página principal abre el estudio unificado en `static/own-plans/index.html`:
+
+1. **Plano**: importa DXF (hasta 8 MiB) en la misma página mediante la API experimental `obrametrica-review`. La pantalla no redirige a Render. También admite JSON de proyectos guardados (hasta 20 MiB). Para DWG convierte a DXF; la demo manual en `static/index.html` sigue disponible.
+2. **Trabajo**: selecciona pisos, revestimientos de paredes, pintura o zócalos. La geometría del ambiente proviene del plano, pero siempre se exige confirmación de escala y aprobación de cada contorno antes de calcular.
+3. **Cantidades**: para pisos usa superficie neta; para paredes exige longitud, altura y exclusiones; pintura considera rendimiento y manos; zócalos descuentan vanos. Calcula desperdicio y, si hay cobertura por empaque, redondea la compra a unidades enteras.
+4. **Proveedores**: importa una ficha autorizada por enlace HTTPS, introduce manualmente su precio o importa un catálogo autorizado. El comparador por m² admite pisos y revestimientos de pared con dimensiones verificadas. Pintura y zócalos pueden usar precios manuales por litro/metro con URL de origen. Cada partida guarda proveedor, producto, enlace, fecha declarada y precio unitario.
+5. **Presupuesto**: varias partidas por proyecto; exporta CSV con fuentes, imprime el informe de hallazgos y guarda un JSON con geometría y partidas. Al reabrir, **se exige reconfirmar escala y ambientes**; los importes se recalculan y no se confían ciegamente los totales guardados.
+
+### Límites y seguridad
+
+- La extracción automática de precios se restringe a páginas/catálogos autorizados y metadatos compatibles; un enlace cualquiera puede requerir copia manual del precio/cobertura. No se garantiza stock, impuestos, envío, exactitud o actualidad del precio.
+- El servicio remoto es un piloto con detección experimental, límites de archivo y concurrencia. Los planos se procesan temporalmente; evita subir información confidencial. No constituye una plataforma comercial endurecida.
+- El cálculo material no incluye automáticamente costos de mano de obra, instalación o equipo; estos pueden requerir un APU adicional. El estudio manual original sigue disponible y no se mezcla con los presupuestos de este flujo.
+- Servidor experimental: `ObraMetrica-ML/review_pilot/web_server.py`; la API de importación de productos permanece aislada en `supplier-api/`. El origen cruzado solo está autorizado para `https://jayjayanton.github.io` en las rutas CAD designadas.
+
 ## Ejecutar
 
 - Para una demostración sin instalación, abre `static/index.html` en Chrome, Edge, Firefox o Safari. El ejemplo de dos plantas es ficticio. Permite medidas, capas, selección múltiple, presupuestos, CSV, impresión y guardar/reabrir proyectos JSON.
