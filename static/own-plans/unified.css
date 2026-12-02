@@ -125,3 +125,32 @@ body.project-active #review-work{margin-top:1rem}
  .room-cta{margin:.4rem .8rem .8rem}
  .supplier-categories .supplier-choice{font-size:.7rem}
 }
+
+
+/* Navigation is functional even before a user imports a drawing. */
+.nav-preview{margin:1rem 0 1.5rem;padding:clamp(1.2rem,3vw,2.1rem);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(14rem,.75fr);gap:2rem;align-items:center;border:1px solid #cbdad9;background:#fff;scroll-margin-top:6.5rem}
+.nav-preview h2{font-size:clamp(1.6rem,2.6vw,2.25rem);line-height:1.15;max-width:23ch}
+.nav-preview-content>p{color:var(--muted);max-width:49rem;line-height:1.65;font-size:.93rem;margin:.7rem 0 1rem}
+.nav-preview-details{display:grid;gap:.58rem;margin:.6rem 0 1.4rem}
+.nav-preview-item{display:grid;grid-template-columns:2rem 1fr;gap:.45rem;align-items:start}
+.nav-preview-item>span{color:var(--accent);font-size:.72rem;font-weight:800;padding-top:.12rem}
+.nav-preview-item>p{font-size:.88rem;color:var(--ink);line-height:1.55}
+.nav-preview-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.nav-preview-actions button,.nav-preview-actions .button{min-height:2.65rem;padding:.55rem .9rem}
+.nav-preview-example{align-self:stretch;min-height:15rem;padding:1.5rem;background:#1b3439;color:white;border-radius:.65rem;display:flex;flex-direction:column;justify-content:center}
+.nav-preview-example-label{font-size:.68rem;letter-spacing:.12em;color:#bfd3d0;font-weight:800}
+.nav-preview-example-top{display:grid;gap:.2rem;margin:1rem 0}
+.nav-preview-example-top strong{font-size:clamp(2.35rem,4vw,3.2rem);font-weight:700;line-height:1;letter-spacing:-.06em}
+.nav-preview-example-top span{font-size:.85rem;color:#d0ddd9}
+.nav-preview-example-meter{display:flex;gap:.2rem;height:.35rem}
+.nav-preview-example-meter span{background:#d1a185;flex:2;border-radius:2px}
+.nav-preview-example-meter span:nth-child(2){background:#7caaa0;flex:1}
+.nav-preview-example-meter span:nth-child(3){background:#4e7880;flex:.7}
+.nav-preview-example p{color:#c5d2d1;font-size:.75rem;line-height:1.5;margin-top:1.2rem}
+.studio-step.nav-selected{box-shadow:inset 0 0 0 2px #b65f3f;border-color:var(--accent)}
+.mast nav a[aria-current=page]{color:var(--accent);box-shadow:inset 0 -3px var(--accent);font-weight:700}
+#review-work .work-sidebar{scroll-behavior:smooth;scroll-padding-top:.65rem}
+#review-work #viewer,#review-work #qty-panel,#review-work #supplier-panel,#review-work #work-type,#review-work #side{scroll-margin-top:6rem}
+#review-work #qty-panel:focus-visible,#review-work #supplier-panel:focus-visible,#review-work #side:focus-visible,#review-work #viewer:focus-visible,#review-work #work-type:focus-visible{outline:2px solid #be7958;outline-offset:3px}
+@media(max-width:50rem){.nav-preview{grid-template-columns:1fr;gap:.85rem}.nav-preview-example{min-height:9rem}.nav-preview-example-top strong{font-size:2rem}}
+@media(max-width:36rem){.nav-preview-actions button,.nav-preview-actions .button{width:100%}}
