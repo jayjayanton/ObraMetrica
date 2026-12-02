@@ -159,258 +159,27 @@
     selected.length === 1 ? room(selected[0]) : null;
   const approved = () => !!(activeRoom()?.reviewed && P?.scale_confirmed);
 
-  // User-directed navigation only. The normalized USD/m² budget stays local:
-  // retailer list prices may be per box or piece rather than per m².
   const materialTerms={porcelain:'porcelanato',ceramic:'cerámica',wood:'madera natural',laminate:'piso laminado',carpet:'alfombra moqueta',vinyl:'piso SPC vinilo',marble:'mármol natural',other:''};
   const finishTerms={any:'',marble:'aspecto mármol',wood:'aspecto madera',stone:'aspecto piedra',plain:'liso',other:''};
+  const compare=$('sp-search');
   function searchContext(){
     const material=$('sp-material').value, finish=$('sp-finish').value;
     const min=Number($('sp-min').value), max=Number($('sp-max').value);
     const term=[materialTerms[material],finishTerms[finish]].filter(Boolean).join(' ');
     const valid=$('sp-min').value!==''&&$('sp-max').value!==''&&Number.isFinite(min)&&Number.isFinite(max)&&min>=0&&max>=min;
-    $('sp-search-context').textContent=valid?'Búsqueda: '+(term||entries[category].label)+' · Presupuesto: 
-    if (!Object.hasOwn(entries, next)) return;
-    category = next;
-    const entry = entries[next];
-    choiceButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.supplierCategory === next)));
-    $('sp-shop-title').textContent = entry.label + ' · Kywi';
-    browse.href = entry.url;
-    browse.textContent = 'Abrir categoría en Kywi';
-    $('sp-shop-room').textContent = entry.note;
-    const measured = entry.work === 'floor' || entry.work === 'wall_tile';
-    $('sp-link-import').hidden = !measured;
-    $('sp-advanced').hidden = !measured;
-    $('sp-search-context').hidden = !measured;
-    // One supplier workflow: use product-link import for measured floor/wall
-    // offers; use the distinct per-litre/metre manual fields only for paint/trim.
-    $('linked-source').hidden = measured;
-    if (measured) {
-      $('sp-material').value = entry.material;
-      $('sp-finish').value = entry.finish;
-      $('sp-offer-material').value = entry.material;
-      $('sp-offer-finish').value = entry.finish;
-      // Respect the selected task if ceramic/porcelain is applied to a floor rather than a wall.
-      const desiredWork = next === 'ceramic' ? 'wall_tile' : $('qty-kind').value === 'wall_tile' && next === 'porcelain' ? 'wall_tile' : 'floor';
-      $('sp-work').value = desiredWork;
-      $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
-    }
-    if(measured) searchContext();
-    if (!fromWork) {
-      const work = next === 'porcelain' && $('qty-kind').value === 'wall_tile' ? 'wall_tile' : entry.work;
-      const button = document.querySelector('[data-work-kind="' + work + '"]');
-      if (button && $('qty-kind').value !== work) button.click();
-    }
-    if (!measured) {
-      $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
-      $('sp-selected').hidden = true;
-      $('linked-source').open = true;
-      $('sp-shop-room').textContent += ' Este material se incorpora desde Cantidades porque la unidad no es m².';
-    }
-  }
-
-  choiceButtons.forEach(button => button.addEventListener('click', () => chooseShop(button.dataset.supplierCategory)));
-  document.querySelectorAll('[data-work-kind]').forEach(button => button.addEventListener('click', () => {
-    const kind = button.dataset.workKind;
-    if (kind === 'paint' || kind === 'skirting') chooseShop(kind, true);
-    else if (kind === 'wall_tile' && !['ceramic', 'porcelain'].includes(category)) chooseShop('ceramic', true);
-    else if (kind === 'floor' && ['paint', 'skirting'].includes(category)) chooseShop('laminate', true);
-    $('sp-work').value = kind === 'wall_tile' ? 'wall_tile' : 'floor';
-  }));
-
-  function sync() {
-    document.body.classList.toggle('project-active', !!P);
-    document.body.classList.toggle('demo-mode', !!P?.metadata?.demo);
-    const r = activeRoom();
-    const ready = approved();
-    $('room-cta-name').textContent = r?.name || 'Selecciona un ambiente';
-    $('room-cta-area').textContent = r ? r.area_m2.toFixed(2) + ' m²' : '— m²';
-    $('room-cta-perimeter').textContent = r ? r.perimeter_m.toFixed(2) + ' m de perímetro' : '— m';
-    $('room-cta-help').textContent = !P ? 'Sube un DXF para obtener cantidades de tu propio proyecto.' :
-      !r ? 'Haz clic en un ambiente del plano o en la lista.' :
-      !P.scale_confirmed ? 'Confirma la escala del plano antes de aprobar el ambiente.' :
-      !r.reviewed ? 'Comprueba los límites del ambiente y pulsa «Aprobar ambiente».' :
-      'Listo para cotizar. El presupuesto utilizará las medidas de este ambiente.';
-    roomButton.disabled = !r;
-    roomButton.textContent = !r ? 'Selecciona un ambiente' :
-      !P.scale_confirmed ? 'Confirmar escala para continuar' :
-      !r.reviewed ? 'Aprobar este ambiente para continuar' :
-      'Elegir materiales para ' + r.name;
-  }
-
-  roomButton.addEventListener('click', () => {
-    const r = activeRoom();
-    if (!r) {
-      $('room-cta-help').textContent = 'Selecciona una habitación del plano o de la lista.';
-      return;
-    }
-    if (!P.scale_confirmed) {
-      $('room-cta-help').textContent = 'Debes confirmar la escala del dibujo antes de aprobar este ambiente.';
-      window.ObraNavigation?.navigate('#viewer');
-      $('scale').focus({preventScroll:true});
-      $('scale').scrollIntoView({block:'nearest',behavior:'smooth'});
-      return;
-    }
-    if (!r.reviewed) {
-      $('room-cta-help').textContent = 'Pulsa «Aprobar ambiente» después de comprobar su geometría.';
-      $('reviewbtn')?.focus({preventScroll:true});
-      $('reviewbtn')?.scrollIntoView({block:'nearest',behavior:'smooth'});
-      return;
-    }
-    selectOnlyRoom(r.id);
-    window.ObraNavigation?.navigate('#supplier-panel');
-  });
-
-  $('sp-paste-link').addEventListener('click', async () => {
-    const input = $('sp-import-url');
-    try {
-      if (!navigator.clipboard?.readText) throw Error('Clipboard not available');
-      const url = (await navigator.clipboard.readText()).trim();
-      const parsed = new URL(url);
-      if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
-          !parsed.hostname.includes('.')) throw Error('No valid HTTPS URL');
-      input.value = parsed.href;
-      input.dispatchEvent(new Event('input', {bubbles: true}));
-      $('sp-import-link').click();
-    } catch {
-      input.focus();
-      $('sp-import-status').textContent =
-        'Tu navegador no permitió leer el portapapeles. Pega la dirección aquí con Ctrl+V y pulsa «Leer ficha del producto».';
-    }
-  });
-
-  document.addEventListener('obra:project-opened', () => {syncTargets(true);sync();});
-  document.addEventListener('obra:view-updated', () => {syncTargets();sync();});
-  document.addEventListener('obra:budget-updated', sync);
-  chooseShop('laminate', true);
-  syncTargets(true);
-  sync();
-})();
-+min+'–
-    if (!Object.hasOwn(entries, next)) return;
-    category = next;
-    const entry = entries[next];
-    choiceButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.supplierCategory === next)));
-    $('sp-shop-title').textContent = entry.label + ' · Kywi';
-    browse.href = entry.url;
-    browse.textContent = 'Abrir ' + entry.label.toLowerCase() + ' en Kywi';
-    $('sp-shop-room').textContent = entry.note;
-    const measured = entry.work === 'floor' || entry.work === 'wall_tile';
-    $('sp-link-import').hidden = !measured;
-    $('sp-advanced').hidden = !measured;
-    // One supplier workflow: use product-link import for measured floor/wall
-    // offers; use the distinct per-litre/metre manual fields only for paint/trim.
-    $('linked-source').hidden = measured;
-    if (measured) {
-      $('sp-material').value = entry.material;
-      $('sp-finish').value = entry.finish;
-      $('sp-offer-material').value = entry.material;
-      $('sp-offer-finish').value = entry.finish;
-      // Respect the selected task if ceramic/porcelain is applied to a floor rather than a wall.
-      const desiredWork = next === 'ceramic' ? 'wall_tile' : $('qty-kind').value === 'wall_tile' && next === 'porcelain' ? 'wall_tile' : 'floor';
-      $('sp-work').value = desiredWork;
-      $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
-    }
-    if (!fromWork) {
-      const work = next === 'porcelain' && $('qty-kind').value === 'wall_tile' ? 'wall_tile' : entry.work;
-      const button = document.querySelector('[data-work-kind="' + work + '"]');
-      if (button && $('qty-kind').value !== work) button.click();
-    }
-    if (!measured) {
-      $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
-      $('sp-selected').hidden = true;
-      $('linked-source').open = true;
-      $('sp-shop-room').textContent += ' Este material se incorpora desde Cantidades porque la unidad no es m².';
-    }
-  }
-
-  choiceButtons.forEach(button => button.addEventListener('click', () => chooseShop(button.dataset.supplierCategory)));
-  document.querySelectorAll('[data-work-kind]').forEach(button => button.addEventListener('click', () => {
-    const kind = button.dataset.workKind;
-    if (kind === 'paint' || kind === 'skirting') chooseShop(kind, true);
-    else if (kind === 'wall_tile' && !['ceramic', 'porcelain'].includes(category)) chooseShop('ceramic', true);
-    else if (kind === 'floor' && ['paint', 'skirting'].includes(category)) chooseShop('laminate', true);
-    $('sp-work').value = kind === 'wall_tile' ? 'wall_tile' : 'floor';
-  }));
-
-  function sync() {
-    document.body.classList.toggle('project-active', !!P);
-    document.body.classList.toggle('demo-mode', !!P?.metadata?.demo);
-    const r = activeRoom();
-    const ready = approved();
-    $('room-cta-name').textContent = r?.name || 'Selecciona un ambiente';
-    $('room-cta-area').textContent = r ? r.area_m2.toFixed(2) + ' m²' : '— m²';
-    $('room-cta-perimeter').textContent = r ? r.perimeter_m.toFixed(2) + ' m de perímetro' : '— m';
-    $('room-cta-help').textContent = !P ? 'Sube un DXF para obtener cantidades de tu propio proyecto.' :
-      !r ? 'Haz clic en un ambiente del plano o en la lista.' :
-      !P.scale_confirmed ? 'Confirma la escala del plano antes de aprobar el ambiente.' :
-      !r.reviewed ? 'Comprueba los límites del ambiente y pulsa «Aprobar ambiente».' :
-      'Listo para cotizar. El presupuesto utilizará las medidas de este ambiente.';
-    roomButton.disabled = !r;
-    roomButton.textContent = !r ? 'Selecciona un ambiente' :
-      !P.scale_confirmed ? 'Confirmar escala para continuar' :
-      !r.reviewed ? 'Aprobar este ambiente para continuar' :
-      'Elegir materiales para ' + r.name;
-  }
-
-  roomButton.addEventListener('click', () => {
-    const r = activeRoom();
-    if (!r) {
-      $('room-cta-help').textContent = 'Selecciona una habitación del plano o de la lista.';
-      return;
-    }
-    if (!P.scale_confirmed) {
-      $('room-cta-help').textContent = 'Debes confirmar la escala del dibujo antes de aprobar este ambiente.';
-      window.ObraNavigation?.navigate('#viewer');
-      $('scale').focus({preventScroll:true});
-      $('scale').scrollIntoView({block:'nearest',behavior:'smooth'});
-      return;
-    }
-    if (!r.reviewed) {
-      $('room-cta-help').textContent = 'Pulsa «Aprobar ambiente» después de comprobar su geometría.';
-      $('reviewbtn')?.focus({preventScroll:true});
-      $('reviewbtn')?.scrollIntoView({block:'nearest',behavior:'smooth'});
-      return;
-    }
-    selectOnlyRoom(r.id);
-    window.ObraNavigation?.navigate('#supplier-panel');
-  });
-
-  $('sp-paste-link').addEventListener('click', async () => {
-    const input = $('sp-import-url');
-    try {
-      if (!navigator.clipboard?.readText) throw Error('Clipboard not available');
-      const url = (await navigator.clipboard.readText()).trim();
-      const parsed = new URL(url);
-      if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
-          !parsed.hostname.includes('.')) throw Error('No valid HTTPS URL');
-      input.value = parsed.href;
-      input.dispatchEvent(new Event('input', {bubbles: true}));
-      $('sp-import-link').click();
-    } catch {
-      input.focus();
-      $('sp-import-status').textContent =
-        'Tu navegador no permitió leer el portapapeles. Pega la dirección aquí con Ctrl+V y pulsa «Leer ficha del producto».';
-    }
-  });
-
-  document.addEventListener('obra:project-opened', () => {syncTargets(true);sync();});
-  document.addEventListener('obra:view-updated', () => {syncTargets();sync();});
-  document.addEventListener('obra:budget-updated', sync);
-  chooseShop('laminate', true);
-  syncTargets(true);
-  sync();
-})();
-+max+'/m² (verificación en ObraMétrica).':'Introduce un rango de precios válido.';
-    return {term,valid};
+    const enabled=valid&&approved();
+    const entry=entries[category];
+    const same=material===entry.material&&(finish===entry.finish||finish==='any');
+    const url=same||!term?entry.url:ROOT+'/'+encodeURIComponent(term)+'?map=ft';
+    if(enabled)compare.href=url;else compare.removeAttribute('href');
+    compare.setAttribute('aria-disabled',String(!enabled));
+    $('sp-search-context').textContent=valid?'Búsqueda: '+(term||entry.label)+' · Presupuesto: USD '+min+'–'+max+'/m² (verificación en ObraMétrica).':'Introduce un rango de precios válido.';
+    return enabled;
   }
   $('sp-controls').addEventListener('input',searchContext);
-  $('sp-search').addEventListener('click',()=>{
-    if(!approved())return;
-    const {term,valid}=searchContext();
-    if(!valid){$('sp-max').focus();return;}
-    const url=term?ROOT+'/'+encodeURIComponent(term)+'?map=ft':entries[category].url;
-    window.open(url,'_blank','noopener,noreferrer');
-  });
+  $('sp-controls').addEventListener('change',searchContext);
+  compare.addEventListener('click',event=>{if(!searchContext()){event.preventDefault();}});
+
   function chooseShop(next, fromWork = false) {
     if (!Object.hasOwn(entries, next)) return;
     category = next;
@@ -418,11 +187,13 @@
     choiceButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.supplierCategory === next)));
     $('sp-shop-title').textContent = entry.label + ' · Kywi';
     browse.href = entry.url;
-    browse.textContent = 'Abrir ' + entry.label.toLowerCase() + ' en Kywi';
+    browse.textContent = 'Comparar ofertas';
     $('sp-shop-room').textContent = entry.note;
     const measured = entry.work === 'floor' || entry.work === 'wall_tile';
     $('sp-link-import').hidden = !measured;
     $('sp-advanced').hidden = !measured;
+    browse.hidden=measured;
+    $('sp-search-context').hidden=!measured;
     // One supplier workflow: use product-link import for measured floor/wall
     // offers; use the distinct per-litre/metre manual fields only for paint/trim.
     $('linked-source').hidden = measured;
@@ -436,6 +207,7 @@
       $('sp-work').value = desiredWork;
       $('sp-controls').dispatchEvent(new Event('input', {bubbles: true}));
     }
+    if(measured)searchContext();
     if (!fromWork) {
       const work = next === 'porcelain' && $('qty-kind').value === 'wall_tile' ? 'wall_tile' : entry.work;
       const button = document.querySelector('[data-work-kind="' + work + '"]');
@@ -471,6 +243,7 @@
       !P.scale_confirmed ? 'Confirma la escala del plano antes de aprobar el ambiente.' :
       !r.reviewed ? 'Comprueba los límites del ambiente y pulsa «Aprobar ambiente».' :
       'Listo para cotizar. El presupuesto utilizará las medidas de este ambiente.';
+    searchContext();
     roomButton.disabled = !r;
     roomButton.textContent = !r ? 'Selecciona un ambiente' :
       !P.scale_confirmed ? 'Confirmar escala para continuar' :
