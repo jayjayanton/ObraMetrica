@@ -105,7 +105,16 @@
     updateTargetsDescription();
   }
 
+  function paintSelectedRooms() {
+    if(!P)return;
+    for(const r of P.rooms){
+      const picked=targetIds.has(r.id);
+      roomPaths?.get(r.id)?.classList.toggle('multi-picked',picked);
+      roomButtons?.get(r.id)?.button?.classList.toggle('bulk-picked',picked);
+    }
+  }
   function updateTargetsDescription() {
+    paintSelectedRooms();
     const rooms = targetRooms();
     for (const box of targetsRoot.querySelectorAll('input[type=checkbox]')) box.checked = targetIds.has(box.value);
     const area = rooms.reduce((sum, item) => sum + item.area_m2, 0);
@@ -129,7 +138,17 @@
     syncTargets();
   });
   $('sp-target-current').addEventListener('click', () => selectOnlyRoom(activeRoom()?.id));
-  window.ObraRoomTargets = {getSelected: targetRooms, selectOnly: selectOnlyRoom, refresh:syncTargets};
+  function toggleFromPlan(id) {
+    const r=room(id);
+    if(!P?.scale_confirmed||!r?.reviewed)return false;
+    targetMode='manual';
+    if(targetIds.has(id))targetIds.delete(id);else targetIds.add(id);
+    lastActiveRoom=id; // review.js will make this the focused room immediately afterward.
+    updateTargetsDescription();
+    return true;
+  }
+  window.ObraRoomTargets = {getSelected:targetRooms,selectOnly:selectOnlyRoom,refresh:syncTargets,
+    toggleFromPlan,isSelected:id=>targetIds.has(id)};
 
   const activeRoom = () => typeof P !== 'undefined' && P && typeof selected !== 'undefined' &&
     selected.length === 1 ? room(selected[0]) : null;
