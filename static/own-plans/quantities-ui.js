@@ -18,6 +18,7 @@ const quantityPanel = (() => {
   let selectionWasReady;
   let current = null;
   let preferredKind = 'floor';
+  let pendingSaved = []; // Saved estimates wait for a fresh scale and room review.
 
   const selectedRoom = () => selected.length === 1 ? room(selected[0]) : null;
   const signature = space => JSON.stringify([space.id, space.name, space.geometry, space.reviewed]);
@@ -133,8 +134,10 @@ const quantityPanel = (() => {
     if (changed) {
       lastSelection = selectedSignature;
       selectionWasReady = ready;
-      for (const key of ['length', 'height', 'deduct', 'gaps', 'coverage', 'pack', 'price',
+      for (const key of ['length', 'height', 'coverage', 'pack', 'price',
         'source-supplier', 'source-product', 'source-url', 'source-date']) fields[key].value = '';
+      fields.deduct.value = '0';
+      fields.gaps.value = '0';
       fields.coats.value = '2';
       fields.waste.value = '10';
       fields.kind.value = preferredKind;
@@ -149,6 +152,7 @@ const quantityPanel = (() => {
       preview();
     }
     if (removed) fields.note.textContent = 'Se retiraron los materiales de ambientes modificados. Revisa sus medidas antes de agregarlos nuevamente.';
+    recoverSaved();
   }
 
   fields.controls.addEventListener('input', preview);
@@ -219,6 +223,7 @@ const quantityPanel = (() => {
 
   document.addEventListener('obra:project-opened', () => {
     estimates = [];
+    pendingSaved = [];
     lastSelection = undefined;
     renderTable();
   });
@@ -243,12 +248,22 @@ const quantityPanel = (() => {
 
   function restoreSaved(items) {
     if (!Array.isArray(items) || items.length > 500) throw Error('El presupuesto guardado no es válido.');
-    const accepted = [];
-    for (const saved of items) {
+    pendingSaved = items.slice();
+    recoverSaved();
+    if (pendingSaved.length) fields.note.textContent =
+      'Proyecto recuperado. Confirma la escala y aprueba cada ambiente para recalcular las partidas guardadas.';
+  }
+
+  function recoverSaved() {
+    if (!P?.scale_confirmed || !pendingSaved.length) return;
+    const remaining = [];
+    let recovered = 0;
+    for (const saved of pendingSaved) {
       try {
         if (!saved || !Object.hasOwn(names, saved.kind)) continue;
         const space = room(saved.room_id);
-        if (!space?.reviewed || !P?.scale_confirmed) continue;
+        if (!space) continue;
+        if (!space.reviewed) { remaining.push(saved); continue; }
         const detail = saved.detail || {};
         const recalc = ObraQuantity.calculate(space, true, {
           kind: saved.kind, waste: saved.waste, pack: saved.pack ?? '', price: saved.price ?? '',
@@ -268,16 +283,22 @@ const quantityPanel = (() => {
             };
           }
         }
-        accepted.push({...recalc, signature: signature(space), source});
-      } catch { /* Ignore invalid saved entries rather than trusting old price totals. */ }
+        if (!estimates.some(x => x.room_id === saved.room_id && x.kind === saved.kind)) {
+          estimates.push({...recalc, signature: signature(space), source});
+          recovered++;
+        }
+      } catch { /* Recalculate rather than trusting saved totals; discard invalid entries. */ }
     }
-    estimates = accepted;
-    renderTable();
-    document.dispatchEvent(new Event('obra:budget-updated'));
-    if (accepted.length !== items.length) fields.note.textContent = 'Se omitieron rubros no verificables; vuelve a revisar la escala, los ambientes y los precios.';
+    pendingSaved = remaining;
+    if (recovered) {
+      renderTable();
+      fields.note.textContent = recovered + ' partidas guardadas recalculadas. Confirma que los precios sigan vigentes.';
+      document.dispatchEvent(new Event('obra:budget-updated'));
+    }
   }
   return {
     entriesForReport() { sync(); return estimates; },
+    entriesForSave() { sync(); return [...estimates, ...pendingSaved]; },
     setKind, attachOffer, restoreSaved
   };
 })();
