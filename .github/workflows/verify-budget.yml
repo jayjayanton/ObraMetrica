@@ -16,3 +16,22 @@ jobs:
           node-version: "22"
       - name: Check room geometry, supplier parsing, estimates and navigation
         run: node --test tests/*.cjs
+  browser-smoke:
+    needs: geometry-products-budget
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser test runner
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static app and exercise real workflows
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/obra-web.log 2>&1 &
+          sleep 2
+          node tests/browser_workflow.mjs
