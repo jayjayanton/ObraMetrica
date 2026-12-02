@@ -292,7 +292,11 @@ const quantityPanel = (() => {
       sku: offer.sku || '', listed_price: offer.price, selling_unit: offer.price_unit,
       coverage_m2: offer.coverage_m2,
       dimensions:offer.dimensions||null, thickness:offer.thickness||null,
-      note: 'Precio y unidad confirmados por el usuario. No constituye disponibilidad garantizada.'
+      price_source:offer.price_source || 'user_verified',
+      list_price:offer.list_price ?? null,
+      note: offer.price_source==='dated_reference' ?
+        'Precio de referencia fechado; verifica el importe actual en Kywi antes de comprar.' :
+        'Precio y unidad visibles en el proveedor o confirmados por el usuario. No garantiza disponibilidad.'
     };
     const entry = {...recalculated, cost: quote.cost, signature: signature(space), source};
     const index = estimates.findIndex(x => x.room_id === entry.room_id && x.kind === entry.kind);
@@ -353,7 +357,9 @@ const quantityPanel = (() => {
               selling_unit:saved.source.selling_unit||null,
               coverage_m2:saved.source.coverage_m2??null,
               dimensions:String(saved.source.dimensions||'').slice(0,180),
-              thickness:String(saved.source.thickness||'').slice(0,80)
+              thickness:String(saved.source.thickness||'').slice(0,80),
+              price_source:String(saved.source.price_source||'').slice(0,80),
+              list_price:saved.source.list_price??null
             };
           }
         }
