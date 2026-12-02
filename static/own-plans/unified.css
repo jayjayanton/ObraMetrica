@@ -215,3 +215,50 @@ body.demo-mode #filename{color:#a55335}
 .rename-inline-feedback:not([hidden]){font-size:.8rem;line-height:1.5;font-weight:650;color:#285f48;background:#e9f6ef;border-left:3px solid #377d5b;padding:.55rem .7rem;margin:.4rem 0}
 #renamebtn{transition:background .15s}
 #renamebtn:has(+ #reviewbtn){white-space:normal}
+
+
+/* Verified-room map editing and multi-room material assignment. */
+#plan.editing{cursor:crosshair!important;touch-action:none}
+#plan .room-edit-preview{stroke:#b45331!important;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:.32 .17;vector-effect:non-scaling-stroke;stroke-width:3px!important}
+#plan .candidate.multi-picked{fill:#287c63;fill-opacity:.46;stroke:#1a7a5e;stroke-width:.11}
+#plan .candidate.multi-picked.selected{stroke:#ca6a3e;stroke-width:.14;fill-opacity:.57}
+.room.bulk-picked{border-color:#238368;background:#ecf7f2;box-shadow:inset 0 0 0 1px #238368}
+.legend .multi-picked{background:#287c63}
+#bulk-pick[aria-pressed=true]{background:#dcf2e8;color:#1a634b;border-color:#22805d;box-shadow:inset 0 0 0 1px #22805d}
+.edit-tools{padding:1rem 1.1rem;background:#fbfcfb;border-top:1px solid var(--line)}
+.edit-tools-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.edit-tools-head strong{font-size:.98rem}
+.edit-tools-head span{font-size:.74rem;color:var(--muted)}
+.edit-tools>p{font-size:.79rem;color:#5f7379;line-height:1.5;margin:.45rem 0 .7rem}
+.edit-tools .row{gap:.45rem;flex-wrap:wrap}
+.edit-tools button{font-size:.77rem;white-space:normal;min-height:2.4rem;line-height:1.3}
+.edit-tools button[aria-pressed=true]{color:#fff;background:#aa573b;border-color:#aa573b}
+.edit-tools #edit-cancel{color:#8a3c27}
+.edit-confirm{margin-top:.7rem;padding:.75rem;background:#fff;border:1px dashed #b9c9c5;border-radius:.4rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:end}
+.edit-confirm label{font-size:.8rem;font-weight:700;display:grid;gap:.35rem}
+.edit-confirm input{border:1px solid #bccbcc;border-radius:.3rem;padding:.5rem;min-height:2.4rem;width:100%}
+#edit-room-status{color:#376854!important;font-weight:650;background:#ecf7f1;padding:.55rem .65rem;border-radius:.35rem;margin:.7rem 0 0!important;line-height:1.4}
+#edit-room-status.error{color:#953a2b!important;background:#fff1e8}
+.sp-intake .qty-grid label:has(input[readonly]) input{background:#f2f5f4;border-color:#d3deda;color:#31555a;cursor:default}
+#sp-inference-note{border-left:3px solid #b67046;background:#fff7e9;padding:.55rem .7rem;margin:.2rem 0;font-size:.78rem}
+.project-cart{margin:1rem 0;padding:1.05rem;background:#fff;border:2px solid #a6c9ba;border-radius:.75rem;box-shadow:0 7px 22px #1a3d2e16}
+.cart-head{display:flex;justify-content:space-between;align-items:start;gap:1rem}
+.cart-head h3{font-size:1.4rem}
+.cart-head button{min-height:2.25rem}
+.cart-list{display:grid;gap:.6rem;margin:1rem 0}
+.cart-item{padding:.8rem .9rem;background:#f8faf9;border:1px solid #d8e4df;border-radius:.45rem}
+.cart-item-head,.cart-item-bottom,.cart-summary{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.cart-item-head strong{font-size:.89rem}
+.cart-remove{font-size:.75rem;min-height:2rem;padding:.25rem .6rem}
+.cart-item p{font-size:.8rem;color:#526971;margin:.3rem 0}
+.cart-item a{font-size:.79rem}
+.cart-item-bottom{padding-top:.45rem;margin-top:.4rem;border-top:1px solid #d8e4df}
+.cart-item-bottom span{color:#607777;font-size:.75rem}
+.cart-item-bottom strong{font-size:.95rem;color:#245f4a}
+.cart-summary{border-top:2px solid #8fb5a4;padding:1rem .2rem;margin-top:.9rem;font-weight:750}
+.cart-summary strong{font-size:1.55rem;color:#235d45}
+.nav-cart{margin:auto 0;padding:.35rem .55rem;font-size:.8rem;border-radius:.5rem;min-height:2.3rem;background:#eaf6f0;border-color:#b8d8c7}
+.nav-cart span{padding:.13rem .35rem;border-radius:1rem;background:#236f51;color:#fff}
+body.project-active .cart-list{max-height:30rem;overflow:auto}
+@media(max-width:58rem){.edit-confirm{grid-template-columns:1fr}}
+@media(max-width:35rem){.mast nav .nav-cart{margin:.1rem 0;font-size:.73rem;padding:.2rem .4rem}}
