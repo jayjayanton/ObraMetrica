@@ -156,12 +156,19 @@ function displayAnnotations() {
   if (!P.labels.length) byId('labels').textContent = 'El plano no incluye anotaciones.';
 }
 
+function buttonVisualUpdate(id, bulk) {
+  const node = roomButtons.get(id)?.button;
+  if (node) node.classList.toggle('bulk-picked', !!bulk);
+}
+
 function updateRoom(id) {
   const r = room(id);
   if (!r) return;
   const active = selected[0] === id;
   const color = r.reviewed ? 'reviewed' : r.source === 'cnn_unmatched' ? 'cnn' : r.flags?.length ? 'inferred' : 'cad';
-  roomPaths.get(id)?.setAttribute('class', 'candidate ' + color + (active ? ' selected' : ''));
+  const bulk = window.ObraRoomTargets?.isSelected?.(id) || false;
+  roomPaths.get(id)?.setAttribute('class', 'candidate ' + color + (active ? ' selected' : '') + (bulk ? ' multi-picked' : ''));
+  buttonVisualUpdate(id, bulk);
   const {button, name, status} = roomButtons.get(id);
   button.setAttribute('aria-pressed', String(active));
   name.textContent = r.name;
@@ -227,24 +234,45 @@ function refresh() {
   document.dispatchEvent(new Event('obra:view-updated'));
 }
 
-function choose(id) {
-  if (!room(id) || selected[0] === id) return;
-  const previous = selected[0];
-  selected = [id];
-  updateRoom(previous);
+function focusRoom(id) {
+  const space = room(id);
+  if (!space || !Array.isArray(space.geometry?.coordinates)) return;
+  const pts = space.geometry.coordinates.flat().filter(p=>Array.isArray(p)&&p.length>=2&&p.every(Number.isFinite));
+  if (!pts.length) return;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>-p[1]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const pad=Math.max(maxX-minX,maxY-minY)*.18+.1;
+  const w=Math.max(1,maxX-minX+2*pad),h=Math.max(1,maxY-minY+2*pad);
+  setView([minX-pad,minY-pad,w,h]);
+  roomButtons.get(id)?.button?.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function choose(id, opts={}) {
+  if (!room(id)) return;
+  const previous=selected[0];
+  if(opts.multi){
+    const marked=window.ObraRoomTargets?.toggleFromPlan?.(id);
+    if(!marked) roomFeedback('Primero confirma la escala y aprueba este ambiente para incluirlo en la selección múltiple.',true);
+  }
+  selected=[id];
+  if(previous&&previous!==id) updateRoom(previous);
   updateRoom(id);
   showDetail();
-  notice('');
-  roomFeedback(room(id).reviewed ? 'Ambiente aprobado: ya puedes elegir un material.' :
-    'Comprueba el área, confirma la escala y pulsa «Aprobar ambiente».');
+  focusRoom(id);
+  if(!opts.multi) roomFeedback(room(id).reviewed?'Ambiente enfocado: elige su acabado o marca varios.' :
+    'Espacio enfocado. Si su límite es incorrecto, usa «Corregir ambientes» antes de aprobarlo.');
   document.dispatchEvent(new Event('obra:view-updated'));
 }
 
 function commit(next) {
-  undoStack.push({project: P, selected: [...selected]});
-  if (undoStack.length > 30) undoStack.shift();
-  P = next;
+  const geometryChanged=next.rooms.length!==P.rooms.length ||
+    next.rooms.some((r,i)=>r.geometry!==P.rooms[i]?.geometry);
+  undoStack.push({project:P,selected:[...selected]});
+  if(undoStack.length>30)undoStack.shift();
+  P=next;
+  roomsById=new Map(P.rooms.map(r=>[r.id,r]));
+  if(geometryChanged){showRoomList();drawProject();}
   refresh();
+  if(geometryChanged)displayAnnotations();
 }
 function replaceRoom(r, changes) {
   commit({...P, rooms: P.rooms.map(item => item.id === r.id ? {...item, ...changes} : item)});
@@ -308,7 +336,7 @@ entry.addEventListener('drop', e => {
 });
 byId('rooms').addEventListener('click', e => {
   const button = e.target.closest('button[data-id]');
-  if (button) choose(button.dataset.id);
+  if (button) choose(button.dataset.id,{multi:e.ctrlKey||e.metaKey||e.shiftKey||byId('bulk-pick').getAttribute('aria-pressed')==='true'});
 });
 byId('detail').addEventListener('input', e => {
   if (e.target.id === 'rename') {
@@ -376,19 +404,31 @@ byId('undo').addEventListener('click', () => {
   if (!previous) return;
   P = previous.project;
   selected = previous.selected;
+  roomsById=new Map(P.rooms.map(r=>[r.id,r]));
+  showRoomList();
+  drawProject();
   refresh();
-  notice('Se deshizo el último cambio.');
+  displayAnnotations();
+  notice('Se deshizo el último cambio y se restauró la geometría anterior.');
 });
 
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMoveMode(button.dataset.mode === 'pan')));
 byId('fit').addEventListener('click', () => setView(fitView));
+byId('bulk-pick').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+  roomFeedback(b.getAttribute('aria-pressed')==='true'?
+    'Selección múltiple: haz clic en varios ambientes aprobados (en el plano o la lista). Excluye otros con un segundo clic.' :
+    'Selección individual: haz clic en un ambiente para ampliar su contorno.');
+});
 byId('zin').addEventListener('click', () => zoom(.8));
 byId('zout').addEventListener('click', () => zoom(1.25));
 byId('show-open').addEventListener('change', toggleLayers);
 byId('show-cnn').addEventListener('change', toggleLayers);
 
 plan.addEventListener('click', e => {
-  if (!moveMode && !e.altKey && e.target.hasAttribute('data-id')) choose(e.target.dataset.id);
+  if (!moveMode&&!e.altKey&&e.target.hasAttribute('data-id'))
+    choose(e.target.dataset.id,{multi:e.ctrlKey||e.metaKey||e.shiftKey||byId('bulk-pick').getAttribute('aria-pressed')==='true'});
 });
 plan.addEventListener('wheel', e => {
   if (!view) return;
