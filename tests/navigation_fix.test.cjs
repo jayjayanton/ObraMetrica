@@ -16,7 +16,7 @@ function harness() {
       const e={
         id,hidden:id==='review-work'||id==='nav-preview',textContent:'',scrollTop:0,
         attrs:{}, events:{}, children:[], clientHeight:500, scrollHeight:1200,
-        classList:{toggle(){}},
+        dataset:{},classList:{add(){},remove(){},toggle(){}},
         getBoundingClientRect(){return {top:100,left:0,width:320,height:50}},
         getAttribute(k){return this.attrs[k]??null},
         hasAttribute(k){return Object.hasOwn(this.attrs,k)},
@@ -50,10 +50,11 @@ function harness() {
   const header=element('mast');
   header.getBoundingClientRect=()=>({height:66,top:0});
   const document={
+    body:element('body'),
     getElementById:element,
     querySelector(q){if(q==='#review-work .work-sidebar')return sidebar;if(q==='#review-work .layout')return layout;if(q==='.mast')return header;return q.startsWith('#')?element(q.slice(1)):null;},
     querySelectorAll(q) {
-      if(q.startsWith('.mast nav a')&&q.includes('.studio-steps'))return allLinks;
+      if(q.startsWith('.mast nav a')&&q.includes('.local-nav'))return allLinks;
       if(q==='.mast nav a[href^="#"]')return mainNav;
       if(q==='.studio-steps a[href]')return stages;
       return [];
@@ -90,6 +91,7 @@ test('Plano, Cantidades and Materiales show distinct visible content before uplo
     h.click(href);
     assert.equal(h.location.hash,href);
     assert.equal(h.element('nav-preview').hidden,false);
+    assert.equal(h.element('body').dataset.workspaceView, undefined);
     assert.ok(h.element('nav-preview-title').textContent.includes(fragment));
     assert.ok(h.calls.page.length>0);
     assert.equal(h.mainNav.filter(x=>x.getAttribute('aria-current')==='page').length,1);
@@ -104,6 +106,7 @@ test('loaded CAD uses the independent sidebar scroller for Cantidades and Materi
     const prior=h.calls.sidebar.length;
     h.click(target);
     assert.equal(h.element('nav-preview').hidden,true);
+    assert.equal(h.element('body').dataset.workspaceView,target==='#supplier-panel'?'materials':'quantities');
     assert.equal(h.calls.sidebar.length,prior+1);
     assert.equal(h.calls.sidebar.at(-1).id,'sidebar');
     assert.equal(h.mainNav.find(x=>x.getAttribute('href')===target).getAttribute('aria-current'),'page');
@@ -112,6 +115,15 @@ test('loaded CAD uses the independent sidebar scroller for Cantidades and Materi
   const prior=h.calls.sidebar.length;
   h.click('#supplier-panel');
   assert.equal(h.calls.sidebar.length,prior+1);
+});
+
+test('guide buttons are independent from the top tabs and never change the URL',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../static/own-plans/index.html'),'utf8');
+  const guide=html.match(/<div class="studio-steps"[\s\S]*?<\/div>/)?.[0]||'';
+  assert.ok(guide.includes('data-guide-step="upload"'));
+  assert.ok(guide.includes('data-guide-step="budget"'));
+  assert.ok(!guide.includes('href="#viewer"'));
+  assert.ok(!guide.includes('href="#supplier-panel"'));
 });
 
 test('back/forward and upload tab still have visible destinations',()=>{
