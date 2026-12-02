@@ -199,7 +199,12 @@ function showDetail() {
   review.id = 'reviewbtn'; review.className = 'primary'; review.disabled = false;
   review.textContent = r.reviewed ? 'Retirar aprobación' : 'Aprobar ambiente';
   actions.append(rename, review);
-  detail.replaceChildren(label, metrics, flags, actions);
+  const renameFeedback = document.createElement('p');
+  renameFeedback.id = 'rename-inline-feedback';
+  renameFeedback.className = 'rename-inline-feedback';
+  renameFeedback.setAttribute('role', 'status');
+  renameFeedback.hidden = true;
+  detail.replaceChildren(label, metrics, flags, actions, renameFeedback);
   if (!P.scale_confirmed) {
     const hint = document.createElement('p');
     hint.className = 'qty-help';
@@ -305,6 +310,14 @@ byId('rooms').addEventListener('click', e => {
   const button = e.target.closest('button[data-id]');
   if (button) choose(button.dataset.id);
 });
+byId('detail').addEventListener('input', e => {
+  if (e.target.id === 'rename') {
+    const btn = byId('renamebtn');
+    if (btn) btn.textContent = 'Guardar nuevo nombre';
+    const feedback = byId('rename-inline-feedback');
+    if (feedback) feedback.hidden = true;
+  }
+});
 byId('detail').addEventListener('click', e => {
   const r = room(selected[0]);
   if (!r) return;
@@ -316,11 +329,17 @@ byId('detail').addEventListener('click', e => {
         const message = 'El nombre ya está guardado. Cambia el texto para renombrar este ambiente.';
         notice(message);
         roomFeedback(message);
+        byId('renamebtn').textContent = 'Nombre ya guardado ✓';
+        byId('rename-inline-feedback').textContent = message;
+        byId('rename-inline-feedback').hidden = false;
         return;
       }
       replaceRoom(r, {name, reviewed: false});
       notice('Nombre guardado. Revisa el ambiente para aprobarlo.');
       roomFeedback('Nombre actualizado. Vuelve a aprobar este ambiente para cotizar.');
+      byId('renamebtn').textContent = 'Nombre actualizado ✓';
+      byId('rename-inline-feedback').textContent = 'El nuevo nombre quedó guardado en el proyecto. Vuelve a aprobar el ambiente.';
+      byId('rename-inline-feedback').hidden = false;
     } else if (e.target.id === 'reviewbtn') {
       if (!P.scale_confirmed) {
         const message = 'Antes de aprobar: confirma la escala y las unidades del dibujo en el recuadro de arriba.';
