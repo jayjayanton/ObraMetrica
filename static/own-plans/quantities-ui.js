@@ -164,7 +164,7 @@ const quantityPanel = (() => {
     fields.note.textContent = 'Se usó el perímetro del ambiente como referencia. Verifica qué caras de paredes se cubrirán y descuenta tramos compartidos o excluidos.';
     preview();
   });
-  fields.kind.addEventListener('change', () => { preferredKind = fields.kind.value; });
+  fields.kind.addEventListener('change', () => setKind(fields.kind.value));
   fields.add.addEventListener('click', () => {
     preview();
     if (!current) return;
@@ -240,8 +240,18 @@ const quantityPanel = (() => {
   sync();
   function setKind(kind) {
     if (!Object.hasOwn(names, kind)) return;
+    const changed = preferredKind !== kind;
     preferredKind = kind;
     fields.kind.value = kind;
+    if (changed) {
+      // Never reuse a product/price from wood flooring as a paint or skirting price.
+      for (const field of ['pack','price','source-supplier','source-product','source-url','source-date']) fields[field].value = '';
+      fields.length.value = '';
+      fields.height.value = '';
+      fields.coverage.value = '';
+      fields.deduct.value = '0';
+      fields.gaps.value = '0';
+    }
     preview();
   }
 
