@@ -38,7 +38,8 @@
       'Selecciona un ambiente aprobado para usar su área verificada y comparar pisos por m².';
     if (P) {
       next.querySelector('span').textContent = note;
-      if (!auto) byId('qty-panel').scrollIntoView({behavior:'smooth', block:'start'});
+      if (!auto) window.ObraNavigation?.navigate(kind === 'paint' || kind === 'skirting' ?
+        '#qty-panel' : '#supplier-panel');
     }
   }
   cards.forEach(card => card.addEventListener('click', () => workKind(card.dataset.workKind)));
