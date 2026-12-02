@@ -60,6 +60,24 @@
         </details>
       </div>
     </section>
+    <section class="nav-preview panel" id="nav-preview" aria-labelledby="nav-preview-title" tabindex="-1" hidden>
+      <div class="nav-preview-content">
+        <span class="eyebrow" id="nav-preview-kicker">VISTA PREVIA</span>
+        <h2 id="nav-preview-title">Tu espacio de trabajo</h2>
+        <p id="nav-preview-description">Sube tu plano para comenzar.</p>
+        <div id="nav-preview-details" class="nav-preview-details"></div>
+        <div class="nav-preview-actions">
+          <button class="primary" type="button" id="nav-preview-upload">Subir plano DXF</button>
+          <a class="button" id="nav-preview-demo" href="../index.html#estudio">Explorar el ejemplo interactivo</a>
+        </div>
+      </div>
+      <div class="nav-preview-example" aria-label="Ejemplo ilustrativo; no representa un proyecto cargado">
+        <span class="nav-preview-example-label">EJEMPLO ILUSTRATIVO</span>
+        <div class="nav-preview-example-top"><strong id="nav-preview-stat">50 m²</strong><span id="nav-preview-unit">Superficie de habitación</span></div>
+        <div class="nav-preview-example-meter"><span></span><span></span><span></span></div>
+        <p id="nav-preview-example-note">Las mediciones reales vendrán del plano que subas.</p>
+      </div>
+    </section>
     <p id="alert" class="notice" role="status" hidden></p>
     <section id="review-work" hidden aria-labelledby="filename">
       <div class="studio-next" id="studio-next" role="status" aria-live="polite"><strong>Siguiente paso</strong><span>Confirma escala y selecciona el ambiente a cotizar.</span></div>
@@ -329,5 +347,6 @@ Cobertura por caja: … m²"></textarea>
   <script src="findings.js"></script>
   <script src="unified.js"></script>
   <script src="shopping-flow.js"></script>
+  <script src="navigation-fix.js"></script>
 </body>
 </html>
