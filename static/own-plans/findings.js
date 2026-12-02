@@ -76,7 +76,11 @@
       'Oferta seleccionada para «' + quote.room_name + '»: ' + offer.name + ' · ' + offer.supplier + '.',
       'Precio de la ficha: ' + money(offer.price) + (offer.price_unit === 'box' ? ' por caja.' : ' por m².') +
         ' Área neta ' + decimal(quote.net) + ' m². Desperdicio ' + decimal(quote.waste) + ' %. Compra ' + purchase + '.',
-      'Total estimado de esta oferta: ' + money(quote.cost) + ' USD. Se muestra por separado del subtotal de materiales.',
+      'Total estimado de esta oferta: ' + money(quote.cost) + ' USD. ' +
+        (quantityPanel.entriesForReport().some(item => item.room_id === quote.room_id &&
+          item.source?.url === offer.url) ?
+          'Ya forma parte del presupuesto de materiales; no se suma una segunda vez.' :
+          'Todavía no se incluyó en el presupuesto de materiales.'),
       (offer.source === 'manual' ? 'Precio confirmado por el usuario.' : 'Precio de catálogo.') +
         (offer.observed_at ? ' Fecha registrada: ' + offer.observed_at.slice(0,10) + '.' : '') + ' Ficha: ' + offer.url
     ];
