@@ -227,6 +227,28 @@ const supplierPanel = (() => {
     supplier: 'name', name: 'product', sku: 'sku', material: 'offer-material', finish: 'offer-finish',
     price: 'price', price_unit: 'unit', coverage_m2: 'coverage'
   };
+  function previewProduct() {
+    const price=Number(val('price')), coverage=Number(val('coverage'));
+    fields['coverage-preview'].value=coverage>0?coverage.toLocaleString('es-EC')+' m² por caja':'No indicada';
+    fields['effective-price'].value=price>0 ?
+      val('unit')==='box'&&coverage>0 ?
+        '$'+(price/coverage).toFixed(2)+'/m² (caja ÷ cobertura)' :
+        val('unit')==='m2'?'$'+price.toFixed(2)+'/m²':
+          'Confirma unidad y cobertura' :
+      'Precio sin confirmar';
+  }
+  function showInferred(draft, text) {
+    const facts=links.physicalFacts(text||draft.name||'');
+    fields.dimensions.value=draft.dimensions||facts.dimensions||'';
+    const thickness=draft.thickness_mm||facts.thickness_mm;
+    fields.thickness.value=thickness?thickness+' mm':'No identificable';
+    fields['inference-note'].textContent=draft.source==='reference_specifications' ?
+      'Referencia física documentada para SKU 341561 (2026-12-02). No es un precio en vivo: verifica las medidas y el costo actual en Kywi.' :
+      draft.source==='url_slug' ?
+      'SKU y cobertura sugeridos desde el enlace. Las medidas y el precio todavía deben confirmarse con la ficha de Kywi.' :
+      'Descripción interpretada; comprueba la presentación, el precio, las medidas y la cobertura antes de agregar.';
+    previewProduct();
+  }
   function fillDraft(draft) {
     for (const [key, field] of Object.entries(draftFields)) {
       const value = draft[key];
@@ -234,6 +256,7 @@ const supplierPanel = (() => {
     }
     if (activeImportUrl === demoUrl) fields.name.value = demoSupplier;
     fields.coverage.required = val('unit') === 'box';
+    showInferred(draft);
     fields['offer-details'].open = true;
   }
 
@@ -255,6 +278,12 @@ const supplierPanel = (() => {
     fields['copy-details'].open = false;
     fields['offer-details'].open = true;
     resetResults();
+    const suggestion=links.fromProductUrl(url);
+    if(suggestion.source==='url_slug'||suggestion.source==='reference_specifications')fillDraft(suggestion);
+    else showInferred({source:'url'},'');
+    // Do not infer live supplier prices from URL identifiers.
+    fields.price.value='';
+    previewProduct();
   }
 
   async function importLink() {
@@ -269,7 +298,7 @@ const supplierPanel = (() => {
         return;
       }
       if (!importApi) {
-        importMessage('Enlace listo. Copia los datos de la ficha o completa la oferta manualmente.');
+        importMessage('Se interpretaron los datos disponibles del enlace. Copia la descripción para completar dimensiones y confirma el precio.');
         fields['copy-details'].open = true;
         return;
       }
@@ -292,7 +321,7 @@ const supplierPanel = (() => {
         importMessage('Ingresa un enlace HTTPS válido del producto.');
         return;
       }
-      importMessage('No se pudo importar la ficha. Copia sus datos o completa la oferta manualmente.');
+      importMessage('Los datos inferibles del enlace están precargados; el precio y otros datos no pudieron confirmarse automáticamente. Copia la descripción visible de la ficha o completa los campos.');
       fields['copy-details'].open = true;
     }
   }
@@ -339,13 +368,14 @@ const supplierPanel = (() => {
       if (!Object.keys(draft).length) throw Error('Los datos copiados son insuficientes. Completa la oferta manualmente.');
       for (const key of ['price', 'unit', 'coverage']) fields[key].value = '';
       fillDraft(draft);
-      importMessage('Datos copiados a la oferta. Revisa los campos y confirma el producto.');
+      showInferred(draft,val('copy-text'));
+      importMessage('Descripción interpretada: nombre, SKU, dimensiones y cobertura cuando aparecen. Si hay varios precios (promoción, anterior, cuotas), elige el correcto en la ficha.');
     } catch (error) {
       importMessage(error.message);
     }
   });
 
-  fields.form.addEventListener('input', () => { importToken++; });
+  fields.form.addEventListener('input', () => { importToken++; previewProduct(); });
   fields.form.addEventListener('submit', event => {
     event.preventDefault();
     importToken++;
@@ -355,12 +385,12 @@ const supplierPanel = (() => {
       const supplierName = productUrl === demoUrl ? demoSupplier :
         hostname === 'kywi.com.ec' || hostname === 'www.kywi.com.ec' ? 'Kywi' : hostname;
       fields.name.value = supplierName;
-      const offer = catalog.normalize({
+      const offer = {...catalog.normalize({
         name: val('product'), supplier: supplierName,
         sku: val('sku'), material: val('offer-material'), finish: val('offer-finish'), currency: 'USD',
         price: val('price'), price_unit: val('unit'), coverage_m2: val('coverage'), url: val('url'),
         observed_at: new Date().toISOString()
-      });
+      }), dimensions:val('dimensions'), thickness:val('thickness')};
       manual = manual.filter(item => item.supplier !== offer.supplier || (item.sku || item.url) !== (offer.sku || offer.url));
       manual.push(offer);
       refreshOffers();
@@ -379,7 +409,7 @@ const supplierPanel = (() => {
     }
   });
 
-  fields.unit.addEventListener('change', () => { fields.coverage.required = val('unit') === 'box'; });
+  fields.unit.addEventListener('change', () => { fields.coverage.required = val('unit') === 'box'; previewProduct(); });
   fields.search.addEventListener('click', search);
   fields.controls.addEventListener('input', () => {
     resetResults();

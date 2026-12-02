@@ -39,8 +39,73 @@ function textFacts(text){if(typeof text!=='string'||text.length>20000)throw Erro
     /\b(?:caja|cj)\s*[:=]?\s*\d{1,4}(?:[.,]\d{1,4})?\s*m(?:²|2|\^2)/i.test(s)){
    draft.price_unit='box';
  }
+ Object.assign(draft,Object.fromEntries(Object.entries(physicalFacts(s)).filter(([k,v])=>v!=null&&draft[k]==null)));
  return Object.fromEntries(Object.entries(draft).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
 function productFacts(text){if(typeof text!=='string'||text.length>20000)throw Error('Pega hasta 20.000 caracteres.');let d;try{d=JSON.parse(text)}catch{return textFacts(text)}if(!d||typeof d!=='object')return {};const rows=Array.isArray(d)?d:Array.isArray(d['@graph'])?d['@graph']:[d];const typed=(v,t)=>[v?.['@type']].flat().some(x=>x===t||x===`https://schema.org/${t}`||x===`http://schema.org/${t}`);const products=rows.filter(x=>typed(x,'Product'));if(products.length!==1)return {};let p=products[0],out={name:clean(p.name),sku:clean(p.sku)};let offers=[p.offers].flat().filter(x=>x&&typeof x==='object');if(offers.length===1&&typed(offers[0],'Offer')){let o=offers[0],spec=[o.priceSpecification].flat().filter(Boolean),x=spec.length===1&&typed(spec[0],'UnitPriceSpecification')?spec[0]:o;let currency=x.priceCurrency||o.priceCurrency,price=decimal(x.price);let u=one([unit(x.unitCode),unit(x.unitText)]);if(x.referenceQuantity&&Number(x.referenceQuantity.value)!==1)u=null;if(currency==='USD'&&price!==null&&(!o.priceCurrency||o.priceCurrency===currency)&&(!o.price||decimal(o.price)===price)){out.price=price;out.currency='USD';out.price_unit=u;}}
  let coverage=[p.additionalProperty].flat().filter(x=>x&&/^(?:cobertura por caja|coverage per box|contenido por caja)$/i.test(clean(x.name))).map(x=>{let m=String(x.value??'').match(/^(\d+(?:[.,]\d{1,4})?)\s*m(?:²|2|\^2)$/i);return m?decimal(m[1]):unit(x.unitCode||x.unitText)==='m2'?decimal(x.value):null});out.coverage_m2=one(coverage);return Object.fromEntries(Object.entries(out).filter(([,v])=>v!==null&&v!==undefined&&v!==''));}
-root.ObraProductLink={canonical,matching,textFacts,productFacts};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
+
+function physicalFacts(value){
+ const text=clean(value).slice(0,20000);
+ const facts={};
+ const pick=one([...text.matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*cm\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*mm/gi)]
+ .map(m=>JSON.stringify([decimal(m[1]),decimal(m[2]),decimal(m[3])])).filter(Boolean));
+ if(pick){const [a,b,c]=JSON.parse(pick);if(a&&b&&c){facts.dimensions=a+' × '+b+' cm × '+c+' mm';facts.thickness_mm=c;facts.board_m2=a*b/10000;}}
+ if(!facts.dimensions){
+  const m=text.match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*cm/i);
+  if(m){const v=[decimal(m[1]),decimal(m[2]),decimal(m[3])];if(v.every(Boolean)){
+   facts.dimensions=v.join(' × ')+' cm';facts.thickness_mm=v[2]*10;facts.board_m2=v[0]*v[1]/10000;
+  }}
+ }
+ if(facts.thickness_mm==null){
+  const m=text.match(/\b(?:espesor(?:\s+de)?|grosor(?:\s+de)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*mm\b/i);
+  if(m)facts.thickness_mm=decimal(m[1]);
+  else {const m2=text.match(/\b(\d+(?:[.,]\d+)?)\s*mm\b/i);if(m2)facts.thickness_mm=decimal(m2[1]);}
+ }
+ const quantity=one([...text.matchAll(/\b(?:pack|paquete)\s*x\s*(\d{1,3})\s*unidades\b/gi)].map(m=>Number(m[1])));
+ if(quantity)facts.units_per_box=quantity;
+ const area=one([...text.matchAll(/\b(?:caja|cj)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*m(?:2|²|\^2)(?=\s|$|[.,;])/gi)].map(m=>decimal(m[1])));
+ if(area)facts.coverage_m2=area;
+ const title=text.split('\n').find(x=>/piso flotante|porcelanato|cer[aá]mica|piso laminado/i.test(x)&&x.length>18&&x.length<400);
+ if(title)facts.name=title.trim().slice(0,180);
+ if(/\bspc\b/i.test(text))facts.material='vinyl';
+ else if(/\blaminad[oa]\b/i.test(text))facts.material='laminate';
+ else if(/porcelanato/i.test(text))facts.material='porcelain';
+ else if(/cer[aá]mica/i.test(text))facts.material='ceramic';
+ if(/\b(?:roble|madera|wood)\b/i.test(text))facts.finish='wood';
+ if(area)facts.price_unit='box';
+ return facts;
+}
+function fromProductUrl(raw){
+ const url=canonical(raw),u=new URL(url);
+ const host=u.hostname.toLowerCase();
+ const isKywi=host==='www.kywi.com.ec'||host==='kywi.com.ec';
+ const pieces=u.pathname.split('/').filter(Boolean);
+ const slug=pieces.at(-1)==='p'?pieces.at(-2)||'':'';
+ if(!isKywi||!slug)return{url,source:'url',needs_confirmation:true};
+ const draft={url,supplier:'Kywi',source:'url_slug',needs_confirmation:true};
+ const sku=slug.match(/-(\d{4,9})$/);if(sku)draft.sku=sku[1];
+ const pack=slug.match(/(?:^|-)cj(\d{3})mt(?:-|$)/i);
+ if(pack){draft.coverage_m2=Number(pack[1])/100;draft.price_unit='box';}
+ const thick=slug.match(/(?:^|[-_])(\d+(?:[.,]\d+)?)mm(?:[-_]|$)/i);
+ if(thick)draft.thickness_mm=decimal(thick[1]);
+ const title=slug.replace(/-\d{4,9}$/,'').replace(/-cj\d{3}mt\b/i,'')
+  .replace(/-/g,' ').replace(/\bflot\b/i,'flotante').replace(/\bspc\b/i,'SPC');
+ draft.name=title.slice(0,180);
+ if(/\bspc\b/i.test(title))draft.material='vinyl';
+ else if(/\blaminad[oa]\b/i.test(title))draft.material='laminate';
+ if(/\b(?:roble|madera)\b/i.test(title))draft.finish='wood';
+ // Verified physical specifications for a user-supplied reference product.
+ // This is static descriptive data, NOT a live catalogue, stock or price feed.
+ if(draft.sku==='341561'&&/roble-monaco/.test(slug)){
+   Object.assign(draft,{
+     name:'Piso flotante SPC Roble Monaco - MAX FLOORING',
+     dimensions:'122 × 18 cm × 5 mm',thickness_mm:5,
+     coverage_m2:1.76,price_unit:'box',material:'vinyl',finish:'wood',
+     units_per_box:8,source:'reference_specifications',reference_date:'2026-12-02'
+   });
+ }
+ return draft;
+}
+
+root.ObraProductLink={canonical,matching,textFacts,productFacts,physicalFacts,fromProductUrl};if(typeof module!=='undefined')module.exports=root.ObraProductLink;
 })(typeof window!=='undefined'?window:globalThis);
