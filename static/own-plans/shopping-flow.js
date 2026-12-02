@@ -17,6 +17,11 @@
       material: 'laminate', finish: 'wood', work: 'floor',
       note: 'Elige un piso flotante y comprueba cuántos m² cubre cada caja antes de registrar su precio.'
     },
+    carpet: {
+      label: 'Alfombras y protectores', url: ROOT + '/decoracion-y-acabados/pisos-y-revestimientos/alfombras-y-protectores',
+      material: 'carpet', finish: 'plain', work: 'floor',
+      note: 'Selecciona varias habitaciones y desmarca la que no llevará alfombra. IMPORTANTE: muchas moquetas de Kywi se venden por metro lineal o por pieza; solo usa esta cotización de m² si confirmaste el precio real por m² o caja y su cobertura.'
+    },
     wood: {
       label: 'Tableros de madera para carpintería', url: ROOT + '/construccion/material-de-construccion/tableros-de-madera',
       material: 'wood', finish: 'wood', work: 'floor',

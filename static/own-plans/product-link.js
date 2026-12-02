@@ -71,6 +71,7 @@ function physicalFacts(value){
  else if(/\blaminad[oa]\b/i.test(text))facts.material='laminate';
  else if(/porcelanato/i.test(text))facts.material='porcelain';
  else if(/cer[aá]mica/i.test(text))facts.material='ceramic';
+ else if(/\b(?:alfombra|moqueta|carpet)\b/i.test(text))facts.material='carpet';
  if(/\b(?:roble|madera|wood)\b/i.test(text))facts.finish='wood';
  if(area)facts.price_unit='box';
  return facts;
@@ -93,6 +94,7 @@ function fromProductUrl(raw){
  draft.name=title.slice(0,180);
  if(/\bspc\b/i.test(title))draft.material='vinyl';
  else if(/\blaminad[oa]\b/i.test(title))draft.material='laminate';
+ else if(/\b(?:alfombra|moqueta)\b/i.test(title))draft.material='carpet';
  if(/\b(?:roble|madera)\b/i.test(title))draft.finish='wood';
  // Verified physical specifications for a user-supplied reference product.
  // This is static descriptive data, NOT a live catalogue, stock or price feed.
