@@ -71,6 +71,8 @@
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         const detail = typeof data?.detail === 'string' ? data.detail : 'El procesador no pudo analizar el plano.';
+        if (format === 'DWG' && response.status === 400 && detail.includes('DXF only'))
+          throw Error('Este analizador admite DXF. Exporta el plano DWG a DXF y vuelve a subirlo.');
         throw Error(response.status === 429 ? 'El analizador está ocupado. Vuelve a intentarlo.' : detail);
       }
       if (!data || !Array.isArray(data.rooms)) throw Error('La respuesta no contiene ambientes válidos.');
