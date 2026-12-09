@@ -55,7 +55,7 @@
           <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
           <button type="button" class="button" id="load-sample">Ver tutorial interactivo</button>
         </div>
-        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Formatos compatibles: planos arquitectónicos DWG y DXF (hasta 8 MiB) y proyectos guardados de ObraMétrica JSON (hasta 20 MiB). Puedes subir tu DWG directamente. Ejemplo: dos habitaciones ficticias (60 y 50 m²).</p>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Sube tu plano DXF (hasta 8 MiB) o abre un proyecto JSON (hasta 20 MiB). Para DWG necesitas un procesador con conversor instalado. Si el analizador solicita DXF, exporta el plano en ese formato. El ejemplo incluye dos habitaciones ficticias de 60 y 50 m².</p>
         <p class="small-note">El plano se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
       </div>
       <div class="upload-side">
@@ -383,7 +383,7 @@ Cobertura por caja: … m²"></textarea>
 </section>
     </section>
   </main>
-  <footer class="site-foot"><strong>ObraMétrica</strong><span>Ecuador · Sistema métrico · USD</span></footer>
+  <footer class="site-foot"><strong>ObraMétrica</strong><a href="../index.html#estudio">Volver al estudio manual</a><span>Ecuador · Sistema métrico · USD</span></footer>
   <script src="../assets/icons.js"></script>
   <script src="../assets/findings.js"></script>
   <script src="quantity.js"></script>

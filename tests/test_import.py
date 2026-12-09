@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 from tempfile import TemporaryDirectory
 import ezdxf, fitz
 from fastapi.testclient import TestClient
-from server import app, import_dxf, import_pdf
+from server import app, identify_rooms, import_dxf, import_pdf
 
 def make_sample(path):
     d=ezdxf.new('R2000')
@@ -66,6 +66,23 @@ class TestWorkspace(unittest.TestCase):
 
 
 class TestImport(unittest.TestCase):
+    def test_room_candidates_preserve_boundaries_ambiguity_and_overlap(self):
+        def rectangle(x0, x1, layer='habitaciones'):
+            return {'kind':'poly', 'closed':True, 'layer':layer,
+                    'points':[(x0,0), (x1,0), (x1,4), (x0,4)]}
+
+        def label(x, name):
+            return {'kind':'text', 'text':name, 'points':[(x,0)]}
+
+        shapes = [
+            rectangle(0, 4, 'A'), rectangle(0, 4), rectangle(1, 3),
+            rectangle(4, 8), rectangle(8, 12), rectangle(12, 16, 'A'),
+            label(1, 'Sala'), label(9, 'Cocina'), label(11, 'Comedor'),
+        ]
+        rooms = identify_rooms(shapes)
+        self.assertEqual([r['name'] for r in rooms], ['Sala', 'Ambiente candidato 2'])
+        self.assertTrue(all(not r['reviewed'] for r in rooms))
+
     def setUp(self):
         self.tmp=TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

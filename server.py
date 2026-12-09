@@ -8,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 import ezdxf
 from ezdxf import path as ezpath
 from ezdxf.addons import odafc
+from shapely import STRtree
+from shapely.errors import GEOSException
 from shapely.geometry import Polygon, Point
 import fitz
 
@@ -39,25 +41,52 @@ def finite_shape(s): return all(math.isfinite(float(v)) and abs(v)<1e13 for p in
 def identify_rooms(shapes):
     """Conservative candidates: closed CAD paths with room-related layer OR interior label.
     Not a trained detector; no wall graph reconstruction or net/gross claims."""
-    texts=[s for s in shapes if s['kind']=='text' and any(w in s.get('text','').lower() for w in ROOM_WORDS)]
-    rooms=[]; polygons=[]
-    for s in shapes:
-        if s['kind']!='poly' or not s.get('closed') or len(s['points'])<3:continue
-        layer=s['layer'].lower()
-        if any(w in layer for w in NOT_ROOM):continue
-        if len(s['points'])>1000:continue
+    texts = [s for s in shapes if s['kind'] == 'text'
+             and any(w in s.get('text', '').lower() for w in ROOM_WORDS)]
+    label_index = STRtree([Point(s['points'][0]) for s in texts])
+    rooms = []
+    accepted = []
+    for contour in shapes:
+        if contour['kind'] != 'poly' or not contour.get('closed'):
+            continue
+        points = contour['points']
+        if not 3 <= len(points) <= 1000:
+            continue
+        layer = contour['layer'].lower()
+        if any(word in layer for word in NOT_ROOM):
+            continue
+        if points[0] == points[-1]:
+            points = points[:-1]
         try:
-            points=s['points'][:-1] if s['points'][0]==s['points'][-1] else s['points'];p=Polygon(points);
-            if not p.is_valid or p.area<=1e-10:continue
-            labels=[t['text'] for t in texts if p.covers(Point(t['points'][0]))]
-            if len(labels)>1:continue
-            if not labels and not any(w in layer for w in ROOM_WORDS):continue
-            if any(p.equals(q) for q in polygons):continue
-            # Avoid reporting nested / overlapping candidates as disjoint floor areas.
-            if any(p.intersection(q).area>min(p.area,q.area)*.1 for q in polygons):continue
-            polygons.append(p); rooms.append({'id':f'r{len(rooms)}','name':labels[0][:120] if labels else f'Ambiente candidato {len(rooms)+1}','points':points,'layer':s['layer'],'source':'Contorno CAD y/o etiqueta','reviewed':False})
-            if len(rooms)>=MAX_ROOMS:break
-        except Exception:continue
+            polygon = Polygon(points)
+            area = polygon.area
+            if not polygon.is_valid or area <= 1e-10:
+                continue
+            labels = label_index.query(polygon, predicate='covers')
+            if len(labels) > 1:
+                continue
+            if len(labels) == 0 and not any(word in layer for word in ROOM_WORDS):
+                continue
+
+            bounds = polygon.bounds
+            left, bottom, right, top = bounds
+            # Boundary contact contributes zero overlap area. Use exact overlap
+            # only for earlier rooms whose bounds have a positive intersection.
+            if any(polygon.intersection(other).area > .1 * min(area, other_area)
+                   for (x0, y0, x1, y1), other_area, other in accepted
+                   if left < x1 and x0 < right and bottom < y1 and y0 < top):
+                continue
+        except (ValueError, TypeError, GEOSException):
+            continue
+
+        accepted.append((bounds, area, polygon))
+        name = texts[labels[0]]['text'][:120] if len(labels) else f'Ambiente candidato {len(rooms)+1}'
+        rooms.append({
+            'id': f'r{len(rooms)}', 'name': name, 'points': points, 'layer': contour['layer'],
+            'source': 'Contorno CAD y/o etiqueta', 'reviewed': False,
+        })
+        if len(rooms) >= MAX_ROOMS:
+            break
     return rooms
 
 def import_dxf(doc,name,city,source):
