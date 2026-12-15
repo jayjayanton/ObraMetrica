@@ -1,5 +1,7 @@
 // Small interface symbols share the same optical size and stroke weight.
 const iconPaths = {
+  arrow: '<path d="M5 19 19 5M5 5h14v14"/>',
+  cart: '<path d="M2 4h3l2 11h12l2-8H6"/><circle cx="9" cy="19" r="1.25"/><circle cx="17" cy="19" r="1.25"/>',
   studio: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8.5 4v16m0-9h12"/>',
   budget: '<path d="M5 3.5h14v17l-3-1.7-4 1.7-4-1.7L5 20.5zM8.5 8h7m-7 4h7m-7 4H12"/>',
   book: '<path d="M3 5.5c3-.8 6.2-.3 9 1.4 2.8-1.7 6-2.2 9-1.4v13c-3-.8-6.2-.3-9 1.5-2.8-1.8-6-2.3-9-1.5zm9 1.4v13"/>',

@@ -79,7 +79,7 @@ async function applyRoute(focusContent = false) {
   element('about').classList.toggle('hidden', route !== 'guia');
   element('uploadTop').hidden = route === 'inicio';
   element('workspaceContext').textContent = route === 'presupuesto' ? 'Presupuesto del proyecto' : 'Estudio de cantidades';
-  element('homeStudio').textContent = workspaceReady ? 'Volver al estudio' : 'Explorar el ejemplo';
+  element('homeStudio').textContent = workspaceReady ? 'Volver al tutorial' : 'Ver tutorial';
   for (const [name, [id]] of Object.entries(routeTargets)) {
     const link = element(id);
     if (name === route) link.setAttribute('aria-current', 'page');

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/studio.css">
   <link rel="stylesheet" href="assets/findings.css">
   <link rel="stylesheet" href="assets/premium.css">
+  <link rel="stylesheet" href="assets/landing.css">
 </head>
 <body>
   <a class="skip" href="#home">Saltar al contenido</a>
@@ -20,65 +21,142 @@
         <a href="#inicio" id="navHome" aria-current="page">Inicio</a>
         <a href="#estudio" id="navWorkspace">Tutorial</a>
         <a href="#presupuesto" id="navBudget">Presupuesto <span class="nav-count" id="navBudgetCount" hidden>0</span></a>
-        <a href="own-plans/index.html">Estudio CAD</a>
+        <a href="own-plans/index.html" class="cad-link">Estudio CAD</a>
+        <a href="#guia" id="navAbout">Guía</a>
       </nav>
       <div class="mast-actions">
-        <a href="#guia" id="navAbout" class="guide-link"><i data-icon="book"></i>Guía</a>
         <button class="button primary mast-open" id="uploadTop" data-open-plan hidden><i data-icon="folder"></i>Abrir plano</button>
-        <a class="button primary landing-open" href="own-plans/index.html">Abrir estudio</a>
+        <a class="button primary landing-open" href="own-plans/index.html">Estudio CAD <i data-icon="arrow"></i></a>
       </div>
     </div>
   </header>
   <main id="home" class="home page" tabindex="-1">
-    <section class="om-hero" aria-labelledby="homeTitle">
-      <div class="om-hero-copy">
-        <p class="om-eyebrow">PLANOS. MATERIALES. DECISIONES.</p>
-        <h1 id="homeTitle">Del plano al presupuesto.<br><em>Con claridad.</em></h1>
-        <p class="om-hero-description">Tu proyecto tiene muchas piezas. Ponlas en orden: revisa cada ambiente, calcula los materiales y construye un presupuesto que puedes explicar.</p>
-        <div class="om-actions">
-          <a class="button primary" href="own-plans/index.html"><i data-icon="blueprint"></i>Comenzar mi proyecto</a>
-          <a class="button om-secondary" href="#estudio" id="homeStudio">Ver tutorial interactivo</a>
+    <section class="spread" aria-labelledby="homeTitle">
+      <div class="intro-copy">
+        <p class="annotation">Estudio de acabados</p>
+        <h1 id="homeTitle">Del plano al<br>presupuesto</h1>
+        <p>Mide cada ambiente en tu plano DWG o DXF. Calcula cuánto material necesitas y compara precios de proveedores en dólares.</p>
+        <div class="entry-links">
+          <a class="button primary" href="own-plans/index.html#json-entry">Subir plano <i data-icon="arrow"></i></a>
+          <a href="#estudio" id="homeStudio">Ver tutorial</a>
         </div>
-        <p class="om-hero-note">De tus planos arquitectónicos a una estimación de acabados en USD.</p>
       </div>
-      <div class="om-demo-wrap">
-        <div class="om-demo" aria-labelledby="omDemoTitle">
-          <div class="om-demo-top"><span class="om-mini-mark" aria-hidden="true">M</span><strong id="omDemoTitle">Un plano. Muchas posibilidades.</strong><span class="om-demo-badge">Demostración interactiva</span></div>
-          <div class="om-demo-toolbar"><span><i data-icon="blueprint"></i>Planta residencial</span><span>Vista de cantidades</span></div>
-          <div class="om-plan-board">
-            <svg class="om-plan" viewBox="0 0 520 340" role="img" aria-labelledby="omPlanTitle omPlanDesc">
-              <title id="omPlanTitle">Planta ilustrativa de una vivienda</title><desc id="omPlanDesc">Sala, habitación y cocina. Elige un ambiente en los botones para ver cómo cambia el ejemplo de cantidades.</desc>
-              <defs><pattern id="omGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#dce5e3" stroke-width=".5"/></pattern><pattern id="omHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#90b3a4" stroke-width="1"/></pattern></defs>
-              <rect width="520" height="340" fill="url(#omGrid)"/>
-              <g class="om-dimensions" stroke="#91a3a6" stroke-width="1" fill="none"><path d="M57 35H463M57 29V41M463 29V41M30 58V286M24 58H36M24 286H36"/></g>
-              <g fill="#70818a" font-size="11" font-family="system-ui,sans-serif"><text x="260" y="26" text-anchor="middle">DISTRIBUCIÓN ILUSTRATIVA</text><text x="475" y="178" transform="rotate(90 475 178)" text-anchor="middle">PLANTA RESIDENCIAL</text></g>
-              <path d="M58 59H462V285H58Z" fill="#fff"/>
-              <rect class="om-plan-room is-selected" data-plan-room="sala" x="61" y="62" width="235" height="220"/>
-              <rect class="om-plan-room" data-plan-room="habitacion" x="301" y="62" width="158" height="123"/>
-              <rect class="om-plan-room" data-plan-room="cocina" x="301" y="190" width="158" height="92"/>
-              <g stroke="#233b43" stroke-width="5" fill="none" stroke-linecap="square"><path d="M58 140V59H462V285H58V204M298 59V118M298 166V285M298 188H344M391 188H462"/></g>
-              <g stroke="#86a29f" stroke-width="1.5" fill="none"><path d="M58 140H121Q121 202 58 204M298 118H346Q346 166 298 166M344 188V235Q391 235 391 188"/></g>
-              <g fill="#f1f5f4" stroke="#7f9997" stroke-width="1.4"><rect x="77" y="76" width="33" height="95" rx="6"/><rect x="82" y="84" width="23" height="34" rx="3"/><rect x="82" y="124" width="23" height="34" rx="3"/><rect x="135" y="91" width="42" height="63" rx="12"/><rect x="338" y="75" width="83" height="76" rx="4"/><rect x="344" y="82" width="30" height="18" rx="4"/><rect x="384" y="82" width="30" height="18" rx="4"/><rect x="423" y="71" width="24" height="25" rx="2"/><path d="M313 266V249H429V201H447V266Z"/><circle cx="438" cy="219" r="5"/><circle cx="438" cy="235" r="5"/></g>
-              <g stroke="#fff" stroke-width="7"><path d="M153 59H235M462 110V152M128 285H228"/></g><g stroke="#7f9997" stroke-width="1.3"><path d="M153 55V63M153 59H235M235 55V63M458 110H466M462 110V152M458 152H466M128 281V289M128 285H228M228 281V289"/></g>
-              <g fill="#344b53" text-anchor="middle" font-family="system-ui,sans-serif"><text x="178" y="215" font-size="15" font-weight="650">Sala</text><text x="178" y="237" font-size="13">24 m²</text><text x="379" y="168" font-size="13" font-weight="650">Habitación · 18 m²</text><text x="365" y="224" font-size="13" font-weight="650">Cocina</text><text x="365" y="242" font-size="12">12 m²</text></g>
-              <g transform="translate(71,310)" font-family="system-ui,sans-serif" fill="#6a7d83" font-size="11"><path d="M0 0H52M0 -4V4M26 -4V4M52 -4V4" stroke="#6a7d83"/><text x="65" y="4">Vista conceptual · no usar para medir</text></g>
-            </svg>
-          </div>
-          <div class="om-room-switch" role="group" aria-label="Elige un ambiente para explorar el ejemplo"><button type="button" data-demo-room="sala" aria-pressed="true">Sala</button><button type="button" data-demo-room="habitacion" aria-pressed="false">Habitación</button><button type="button" data-demo-room="cocina" aria-pressed="false">Cocina</button></div>
-          <div class="om-demo-result" aria-live="polite" aria-atomic="true"><div><span>Área de <span id="om-demo-room-label">la sala</span></span><strong><span id="om-demo-area">24</span> <small>m²</small></strong></div><span class="om-result-divider" aria-hidden="true"></span><div><span>Material con 10 % de merma</span><strong class="om-demo-total"><span id="om-demo-required">26,4</span> <small>m²</small></strong></div></div>
+      <figure class="model">
+        <img src="assets/residencia-estudio.webp" width="1320" height="880" fetchpriority="high" alt="Maqueta de una vivienda en corte con pisos de madera en la sala y los dormitorios y cerámica en los baños.">
+        <figcaption><span>A–01</span> Corte residencial <span>Modelo ilustrativo</span></figcaption>
+      </figure>
+    </section>
+    <section class="materials" aria-label="Acabados y unidades de cálculo">
+      <span><i aria-hidden="true"></i>Pisos <small>m²</small></span>
+      <span><i aria-hidden="true"></i>Revestimientos <small>m²</small></span>
+      <span><i aria-hidden="true"></i>Pintura <small>L</small></span>
+      <span><i aria-hidden="true"></i>Zócalos <small>m</small></span>
+    </section>
+    <section class="takeoff" aria-labelledby="example-title">
+      <div class="takeoff-copy">
+        <p class="annotation">Ejemplo interactivo</p>
+        <h2 id="example-title">¿Cuánto piso compro?</h2>
+        <p>Elige un ambiente y ajusta la merma para cubrir cortes y desperdicios.</p>
+      </div>
+      <figure class="drawing-board">
+        <svg viewBox="0 0 520 348" role="img" aria-labelledby="omPlanTitle omPlanDesc">
+          <title id="omPlanTitle">Planta residencial de ejemplo</title>
+          <desc id="omPlanDesc">Sala de 24 m², habitación de 18 m² y cocina de 12 m². Usa los botones de ambiente para cambiar la selección.</desc>
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#884729"/>
+              <path d="M0 0V7" stroke="#dc9572"/>
+            </pattern>
+            <g id="tick" stroke="currentColor" stroke-width="1.6"><path d="M-4 4 4-4"/></g>
+          </defs>
+          <!-- 48 drawing units per metre. Only the three room backgrounds receive pointer events. -->
+          <g class="zones">
+            <rect class="is-selected" data-plan-room="sala" x="44" y="53" width="192" height="288"/>
+            <rect data-plan-room="habitacion" x="236" y="53" width="240" height="172.8"/>
+            <rect data-plan-room="cocina" x="236" y="225.8" width="240" height="115.2"/>
+          </g>
+          <g pointer-events="none">
+            <g stroke="currentColor" fill="none" stroke-width=".65">
+              <path d="M44 42V14M236 42V14M476 42V14M34 28H486M33 53H7M33 341H7M18 43V348M487 53H513M487 225.8H513M487 341H513M502 43V348"/>
+              <use href="#tick" x="44" y="28"/><use href="#tick" x="236" y="28"/><use href="#tick" x="476" y="28"/>
+              <use href="#tick" x="18" y="53"/><use href="#tick" x="18" y="341"/><use href="#tick" x="502" y="53"/>
+              <use href="#tick" x="502" y="225.8"/><use href="#tick" x="502" y="341"/>
+            </g>
+            <g fill="currentColor" font-size="14" text-anchor="middle" class="dimension">
+              <text x="140" y="20">4,00 m</text><text x="356" y="20">5,00 m</text>
+              <text transform="translate(13 197) rotate(-90)">6,00 m</text>
+              <text transform="translate(497 139) rotate(-90)">3,60 m</text>
+              <text transform="translate(497 283) rotate(-90)">2,40 m</text>
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="1.3">
+              <!-- Sofa, coffee table, bed, nightstands and kitchen counters. -->
+              <rect x="60" y="89" width="41" height="103" rx="5"/><rect x="67" y="97" width="32" height="41" rx="4"/>
+              <rect x="67" y="140" width="32" height="43" rx="4"/><rect x="124" y="113" width="31" height="52" rx="5"/>
+              <path d="M233 105H221V179H233M317 56V153H394V56M317 88H394M317 96H394"/>
+              <rect x="322" y="62" width="31" height="20" rx="4"/><rect x="358" y="62" width="31" height="20" rx="4"/>
+              <rect x="284" y="57" width="26" height="24"/><rect x="402" y="57" width="26" height="24"/>
+              <path d="M258 337V308H443V230M443 308 472 337M443 272H473M443 295H473M326 308V337M380 308V337"/>
+              <rect x="332" y="312" width="41" height="21" rx="3"/><path d="M351 335V325"/>
+              <circle cx="451" cy="241" r="5"/><circle cx="465" cy="241" r="5"/><circle cx="451" cy="261" r="5"/><circle cx="465" cy="261" r="5"/>
+              <!-- Hinges, openings and windows -->
+              <path d="M44 288H87A43 43 0 0 1 44 331M236 174H278A42 42 0 0 1 236 216"/>
+              <path d="M93 51H189V55H93ZM121 339H200V343H121ZM474 102H478V180H474ZM281 339H373V343H281Z"/>
+            </g>
+            <path stroke="#fcf8ef" stroke-width="5.5" fill="none" d="M44 288V53H93M189 53H476V102M476 180V341H373M281 341H200M121 341H44V331M236 53V174M236 216V242M236 298V341M236 226H476"/>
+            <g text-anchor="middle" fill="white" font-size="18" font-weight="600">
+              <text x="141" y="234">Sala</text><text x="355" y="183">Habitación</text><text x="355" y="262">Cocina</text>
+              <g font-size="16" font-weight="400"><text x="141" y="256">24 m²</text><text x="355" y="205">18 m²</text><text x="355" y="284">12 m²</text></g>
+            </g>
+          </g>
+        </svg>
+        <figcaption><span>A–02</span> Planta de ejemplo <span>54 m²</span></figcaption>
+      </figure>
+      <div class="takeoff-options">
+        <div role="group" aria-label="Ambiente del ejemplo" class="room-switch">
+          <button type="button" data-demo-room="sala" aria-pressed="true">Sala</button>
+          <button type="button" data-demo-room="habitacion" aria-pressed="false">Habitación</button>
+          <button type="button" data-demo-room="cocina" aria-pressed="false">Cocina</button>
         </div>
-        <p class="om-demo-caption">Prueba los ambientes. Las superficies son ilustrativas; tus medidas vendrán de tu plano.</p>
-        <span class="om-surface-label" aria-hidden="true">DIBUJAR / MEDIR / CONSTRUIR</span>
+        <div class="example-waste">
+          <label for="demo-waste">Merma</label>
+          <input id="demo-waste" type="range" min="0" max="30" step="1" value="10">
+          <output for="demo-waste" id="waste-label">10 %</output>
+        </div>
+        <div class="totals" aria-live="polite" aria-atomic="true">
+          <div>Área de <span id="om-demo-room-label">la sala</span><strong><span id="om-demo-area">24</span> m²</strong></div>
+          <div>Piso con merma<strong><span id="om-demo-required">26,4</span> m²</strong></div>
+        </div>
       </div>
     </section>
-    <section class="om-material-strip" aria-label="Acabados que puedes presupuestar"><p>Una herramienta.<br><strong>Distintos acabados.</strong></p><span><i data-icon="layers"></i>Pisos</span><span><i data-icon="blueprint"></i>Revestimientos</span><span><i data-icon="tune"></i>Pintura</span><span><i data-icon="ruler"></i>Zócalos</span></section>
-    <section class="om-story" aria-labelledby="omStoryTitle">
-      <div class="om-story-visual"><img src="assets/residencia-estudio.webp" width="1320" height="880" loading="lazy" alt="Maqueta arquitectónica en corte con distintos ambientes de una vivienda."><div class="om-image-caption"><span>Piensa en el espacio completo.</span><strong>Trabaja ambiente por ambiente.</strong></div></div>
-      <div class="om-story-copy"><p class="om-eyebrow">UN PROYECTO, DE PRINCIPIO A FIN</p><h2 id="omStoryTitle">El plano sigue contigo.<br>Las decisiones, también.</h2><p>Deja de separar las medidas, los productos y las partidas. El estudio mantiene el plano a la vista mientras preparas los acabados de cada habitación.</p><div class="om-flow"><div><i data-icon="blueprint"></i><section><h3>Parte de tu propio plano</h3><p>Importa los planos arquitectónicos de tu obra o continúa un proyecto guardado. Revisa la escala y los contornos de los ambientes.</p></section></div><div><i data-icon="ruler"></i><section><h3>Da contexto a cada cantidad</h3><p>Elige el trabajo, ajusta el desperdicio y comprueba la cobertura por empaque.</p></section></div><div><i data-icon="calculator"></i><section><h3>Conecta el material con su costo</h3><p>Selecciona el producto de tu proveedor y confirma su precio y unidad de venta antes de cotizar.</p></section></div></div><a class="om-text-link" href="own-plans/index.html">Conocer el estudio CAD</a></div>
+    <section class="method" aria-labelledby="method-title">
+      <div>
+        <p class="annotation">Estudio CAD</p>
+        <h2 id="method-title">Trabajar con tu plano</h2>
+        <a class="button primary" href="own-plans/index.html">Abrir estudio <i data-icon="arrow"></i></a>
+      </div>
+      <div class="questions">
+        <details open>
+          <summary>¿Qué archivo puedo subir?</summary>
+          <p>Sube un DWG o DXF de hasta 8 MiB, o abre un proyecto de ObraMétrica en JSON. Para medir sobre un PNG o JPG, usa la opción «Abrir plano» en el <a href="#estudio">tutorial interactivo</a>.</p>
+        </details>
+        <details>
+          <summary>¿Cómo verifico las medidas?</summary>
+          <p>Comprueba la escala y revisa los límites de cada ambiente antes de aprobarlo. La detección inicial es experimental. Puedes dividir ambientes o corregir su contorno en el visor.</p>
+        </details>
+        <details>
+          <summary>¿Cómo paso de metros cuadrados a cajas?</summary>
+          <p>Elige un piso o revestimiento y confirma cuántos metros cuadrados cubre cada caja. El estudio suma la merma y redondea la compra a cajas completas por ambiente.</p>
+        </details>
+        <details>
+          <summary>¿De dónde salen los precios?</summary>
+          <p>Tú eliges el proveedor. Puedes abrir la categoría en Kywi y pegar la ficha del producto. Confirma el precio, la presentación y la cobertura, o completa los datos manualmente.</p>
+        </details>
+        <details>
+          <summary>¿Puedo guardar y compartir el presupuesto?</summary>
+          <p>Exporta las partidas por ambiente a CSV e imprime el informe con tus observaciones o guárdalo en PDF. Para continuar otro día, guarda el proyecto en JSON. Al reabrirlo tendrás que verificar de nuevo la escala y los ambientes.</p>
+        </details>
+      </div>
     </section>
-    <section class="om-output" aria-labelledby="omOutputTitle"><div class="om-output-copy"><p class="om-eyebrow">CADA PARTIDA TIENE UNA HISTORIA</p><h2 id="omOutputTitle">Un presupuesto<br>que puedes explicar.</h2><p>Conserva el ambiente, las cantidades y la fuente del precio. Revisa los hallazgos, añade tus observaciones y comparte el resultado de tu trabajo.</p><ul class="om-output-list"><li><i data-icon="list"></i>Partidas separadas por ambiente</li><li><i data-icon="export"></i>CSV para trabajar con tus cantidades</li><li><i data-icon="print"></i>Informe para imprimir o guardar en PDF</li><li><i data-icon="save"></i>Proyecto guardado para continuar después</li></ul><a class="button om-secondary" href="own-plans/index.html">Preparar mi estimación</a></div><div class="om-report"><div class="om-report-head"><span>Obra<strong>Métrica</strong></span><span>VISTA ILUSTRATIVA</span></div><div class="om-report-title"><p>ESTIMACIÓN DE ACABADOS</p><h3>Todo tiene su lugar.</h3><span>Una estructura clara para revisar tu proyecto</span></div><div class="om-report-row"><span class="om-report-letter">A</span><div><strong>El ambiente</strong><span>Nombre, superficie y contorno revisado</span></div><i data-icon="rooms"></i></div><div class="om-report-row"><span class="om-report-letter">M</span><div><strong>El material</strong><span>Producto, proveedor y unidad de venta</span></div><i data-icon="layers"></i></div><div class="om-report-row"><span class="om-report-letter">C</span><div><strong>La cantidad</strong><span>Medición, desperdicio y empaques</span></div><i data-icon="ruler"></i></div><div class="om-report-row"><span class="om-report-letter">P</span><div><strong>El presupuesto</strong><span>Precios confirmados y partidas de la obra</span></div><i data-icon="calculator"></i></div><div class="om-report-bottom"><i data-icon="list"></i><span>Tus observaciones acompañan el resultado.</span></div></div></section>
-    <section class="om-faq" aria-labelledby="omFaqTitle"><div><p class="om-eyebrow">ANTES DE EMPEZAR</p><h2 id="omFaqTitle">Del plano a la obra,<br>sin perder el contexto.</h2><p>Lo que conviene saber para preparar tu primera estimación.</p></div><div class="om-questions"><details><summary>¿Qué planos puedo utilizar?</summary><p>Puedes comenzar con una planta arquitectónica de tu vivienda o proyecto. Los formatos compatibles y las instrucciones aparecen al abrir el estudio. Para planos en imagen y medición manual, puedes <a href="#estudio">abrir el tutorial interactivo</a>.</p></details><details><summary>¿De dónde salen los precios?</summary><p>De los productos y proveedores que tú eliges. Puedes abrir la categoría correspondiente de Kywi, registrar una ficha y confirmar su precio, presentación y cobertura. La importación depende de la fuente; siempre puedes completar los datos manualmente.</p></details><details><summary>¿Puedo revisar y corregir las medidas?</summary><p>Sí. El estudio mantiene la revisión de escala y ambientes antes de habilitar los cálculos. Puedes corregir los contornos y comprobar las cantidades. La detección inicial es experimental y requiere tu revisión.</p></details><details><summary>¿Puedo continuar otro día?</summary><p>Guarda tu proyecto y vuelve a abrirlo cuando lo necesites. Al reabrir, confirma otra vez la escala y los ambientes. También puedes exportar el presupuesto a CSV y preparar el informe de hallazgos.</p></details></div></section>
-    <section class="om-final" aria-labelledby="omFinalTitle"><div><p class="om-eyebrow">TU SIGUIENTE OBRA EMPIEZA AQUÍ</p><h2 id="omFinalTitle">Buenas decisiones.<br>Desde el primer plano.</h2><p>Abre tu proyecto y dale forma a tu presupuesto de acabados.</p></div><a class="button" href="own-plans/index.html">Abrir ObraMétrica</a><div class="om-final-lines" aria-hidden="true"></div></section>
   </main>
   <p id="workspaceStatus" role="status" class="page load-status" hidden>Cargando el estudio…</p>
   <main class="page hidden" id="work" tabindex="-1" inert>
@@ -186,7 +264,7 @@
   <main id="about" class="page guide hidden" tabindex="-1">
     <div class="project-head"><div><div class="project-type"><span class="dash"></span>Guía del estudio</div><h1>Cómo usar ObraMétrica</h1><p>Prepara una estimación de acabados a partir de tus propias medidas y precios.</p></div><button class="button" id="aboutDemo"><i data-icon="studio"></i>Volver al estudio</button></div>
     <div class="guide-grid"><section class="panel guide-card"><i data-icon="blueprint"></i><h2>Prepara el plano</h2><p>Abre un archivo y elige la planta que vas a medir. Confirma la unidad del dibujo o calibra dos puntos de distancia conocida en <strong>Escala y vistas</strong>.</p></section><section class="panel guide-card"><i data-icon="ruler"></i><h2>Mide los acabados</h2><p>Elige un rubro. Selecciona ambientes para sumar sus áreas o dibuja con las herramientas del visor. Para mampostería, traza la longitud del muro e indica su altura y sus vanos.</p></section><section class="panel guide-card"><i data-icon="budget"></i><h2>Arma el presupuesto</h2><p>Introduce tus precios de material, mano de obra y equipo. Agrega cada rubro al presupuesto. Desde Presupuesto puedes aplicar un recargo, exportar el CSV o preparar un informe de hallazgos con tus observaciones y guardarlo en PDF.</p></section></div>
-    <div class="guide-bottom"><section class="panel guide-formats"><h2>Formatos compatibles</h2><dl><div><dt>PNG y JPG</dt><dd>Abre la imagen en el navegador y calibra una medida antes de dibujar.</dd></div><div><dt>Proyecto JSON</dt><dd>Recupera las vistas, los rubros y el recargo guardados con ObraMétrica.</dd></div><div><dt>PDF y DXF</dt><dd>Para medirlos en el estudio, usa el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local</a>. También puedes <a href="own-plans/index.html">revisar ambientes de un DXF en línea</a>.</dd></div><div><dt>DWG</dt><dd>Para medir la geometría se requiere un conversor local compatible. Una miniatura solo permite inspección visual.</dd></div></dl></section><section class="guide-example"><i data-icon="rooms"></i><h2>Practica con Los Arrayanes</h2><p>Explora dos plantas ficticias, mide una cocina y calcula el primer rubro con precios de ejemplo.</p><button id="demoBtn" class="button">Cargar proyecto de ejemplo</button><p class="guide-note">Las cantidades requieren revisión profesional. Los precios de ejemplo son ilustrativos.</p></section></div>
+    <div class="guide-bottom"><section class="panel guide-formats"><h2>Formatos compatibles</h2><dl><div><dt>PNG y JPG</dt><dd>Abre la imagen en el navegador y calibra una medida antes de dibujar.</dd></div><div><dt>Proyecto JSON</dt><dd>Recupera las vistas, los rubros y el recargo guardados con ObraMétrica.</dd></div><div><dt>PDF y DXF</dt><dd>Para medirlos en el estudio, usa el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local</a>. También puedes <a href="own-plans/index.html">revisar ambientes de un DXF en línea</a>.</dd></div><div><dt>DWG</dt><dd>El <a href="own-plans/index.html">estudio CAD en línea</a> acepta archivos DWG. Para procesarlos en tu equipo necesitas un conversor local compatible. Una miniatura solo permite inspección visual.</dd></div></dl></section><section class="guide-example"><i data-icon="rooms"></i><h2>Practica con Los Arrayanes</h2><p>Explora dos plantas ficticias, mide una cocina y calcula el primer rubro con precios de ejemplo.</p><button id="demoBtn" class="button">Cargar proyecto de ejemplo</button><p class="guide-note">Las cantidades requieren revisión profesional. Los precios de ejemplo son ilustrativos.</p></section></div>
   </main>
   <footer class="site-foot"><span class="footer-brand"><img src="assets/mark.svg" width="22" height="22" alt="">ObraMétrica</span><span>Sistema métrico <b>·</b> Ecuador <b>·</b> USD</span></footer>
 
@@ -195,7 +273,7 @@
     <div class="modal-inner"><p id="importGuide">Abre una imagen o un proyecto JSON en este navegador.</p><div class="drop" id="drop"><span class="drop-icon"><i data-icon="upload"></i></span><label for="file">Selecciona o arrastra tu archivo</label><input type="file" id="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,.json"><small>DWG, DXF, PDF, PNG, JPG y JSON · Máximo 35 MB</small></div>
       <p id="importStatus" class="import-status hidden" role="status" aria-live="polite"></p>
       <div class="formgrid"><label>Nombre del proyecto<input id="newName" placeholder="Nombre del archivo"></label><label>Ciudad / provincia<input id="city" value="Quito, Pichincha"></label></div>
-      <a class="import-cad" href="own-plans/index.html"><i data-icon="layers"></i><span><strong>Ir a Planos CAD</strong><small>Analiza un DXF en línea o abre su proyecto JSON revisado.</small></span></a>
+      <a class="import-cad" href="own-plans/index.html"><i data-icon="layers"></i><span><strong>Ir a Planos CAD</strong><small>Analiza un DWG o DXF en línea o abre su proyecto JSON revisado.</small></span></a>
       <details class="format-note"><summary>Importación local de CAD o PDF</summary><p>Ejecuta el <a href="https://github.com/jayjayanton/ObraMetrica#ejecutar" target="_blank" rel="noreferrer">servidor local de ObraMétrica</a> para importar DXF y PDF. DWG requiere un conversor compatible. Una miniatura DWG se puede consultar sin medir.</p></details>
     </div><div class="modal-actions"><button class="hidden button" id="exampleFile">Ver miniatura de referencia</button><button class="button primary" id="importBtn">Abrir archivo</button></div>
   </dialog>

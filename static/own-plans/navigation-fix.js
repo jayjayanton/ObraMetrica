@@ -21,7 +21,7 @@
       kicker: 'PLANO · ASÍ FUNCIONA',
       title: 'Consulta y selecciona ambientes de tu plano',
       description: 'Aquí aparecerá el plano CAD que cargues. Podrás seleccionar cada habitación, revisar su contorno, comprobar la escala y confirmar las superficies para tu presupuesto.',
-      details: ['Carga un archivo DXF o un proyecto JSON guardado.', 'Confirma las unidades del dibujo y las medidas.', 'Haz clic en un ambiente para usar sus cantidades.'],
+      details: ['Carga un DWG, un DXF o un proyecto JSON guardado.', 'Confirma las unidades del dibujo y las medidas.', 'Haz clic en un ambiente para usar sus cantidades.'],
       stat: '50 m²', unit: 'Área ilustrativa', note: 'Este valor es únicamente un ejemplo; las medidas se calcularán de tu archivo.'
     },
     '#side': {
@@ -29,7 +29,7 @@
       title: 'Valida las habitaciones antes de calcular',
       description: 'Cada ambiente importado tendrá su área y perímetro, con opciones para revisar sus límites y aprobarlo.',
       details: ['Selecciona un ambiente del plano.', 'Comprueba su nombre y geometría.', 'Aprueba el ambiente después de verificar la escala.'],
-      stat: '10 × 5 m', unit: 'Habitación ilustrativa', note: 'Las mediciones se basarán en geometría verificada del DXF.'
+      stat: '10 × 5 m', unit: 'Habitación ilustrativa', note: 'Las mediciones se basarán en geometría verificada del plano.'
     },
     '#work-type': {
       kicker: 'ELIGE EL TIPO DE OBRA',

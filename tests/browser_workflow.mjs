@@ -25,6 +25,28 @@ async function svgClicks(coords){
 }
 
 try {
+ // The public estimator is independent from the CAD project.
+ for (const width of [1440, 390, 320]) {
+  await page.setViewportSize({width,height:844});
+  await page.goto(new URL('../../',url).href);
+  await page.locator('#homeTitle').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  await page.locator('[data-demo-room="habitacion"]').click();
+  assert.equal(await page.locator('#om-demo-required').innerText(),'19,8');
+  await page.locator('#demo-waste').press('ArrowRight');
+  assert.equal(await page.locator('#om-demo-required').innerText(),'19,98');
+  await page.locator('[data-plan-room="cocina"]').click();
+  assert.equal(await page.locator('#om-demo-required').innerText(),'13,32');
+  await page.locator('.entry-links a.primary').click();
+  await page.locator('#load-sample').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const nav=page.locator('.mast nav');
+  assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth),'Cart fits on screen');
+ }
+ await page.setViewportSize({width:1440,height:900});
+ console.log('PASS: public estimate, CAD entry and responsive navigation');
+
  // Normal CAD selection, scale, room approval, and multi-room cart.
  await loadSample();
  const before=await page.locator('#plan').getAttribute('viewBox');

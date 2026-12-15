@@ -23,48 +23,64 @@
         <a href="#main" aria-current="page">Proyecto</a>
         <a href="#viewer">Plano</a>
         <a href="#qty-panel">Cantidades</a>
-        <a href="#supplier-panel">Materiales</a><button type="button" class="nav-cart" id="open-cart">Carrito <span id="cart-count">0</span></button>
+        <a href="#supplier-panel">Materiales</a><button type="button" class="nav-cart" id="open-cart"><i data-icon="cart"></i><b>Carrito</b> <span id="cart-count">0</span></button>
       </nav>
       <div class="mast-actions"><a href="../index.html#guia"><i data-icon="book"></i>Guía</a><a href="#json-entry" class="button">Cambiar plano</a></div>
     </div>
   </header>
   <main class="workspace" id="main" tabindex="-1">
-    <header class="studio-hero">
-      <div><span class="eyebrow">TU ESPACIO DE TRABAJO</span><h1>Una obra bien calculada<br>empieza <em>aquí.</em></h1>
-        <p>Sube tu plano, elige el trabajo, valida cantidades y conecta los precios de tus proveedores. Todo desde un mismo proyecto.</p>
-        <div class="hero-pills"><span>Planos arquitectónicos</span><span>Medidas revisables</span><span>Costos en USD</span></div>
+    <section class="upload-stage panel" id="json-entry" aria-labelledby="upload-title">
+      <div class="upload-main">
+        <span class="eyebrow">Estudio CAD</span>
+        <h1 id="upload-title">Abrir un plano</h1>
+        <p>Arrastra una planta en DWG o DXF hasta aquí o abre un proyecto que guardaste en ObraMétrica.</p>
+        <div class="upload-buttons">
+          <label class="button primary picker" for="upload-dxf"><i data-icon="upload"></i>Subir DWG o DXF<input id="upload-dxf" type="file" accept=".dwg,.dxf" aria-label="Seleccionar DWG o DXF"></label>
+          <label class="button picker" for="load"><i data-icon="folder"></i>Abrir proyecto JSON<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
+        </div>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Máx. DWG/DXF 8 MiB · JSON 20 MiB</p>
+        <details class="upload-settings"><summary>Opciones avanzadas</summary><label for="upload-units">Unidades del plano</label>
+          <select id="upload-units"><option value="">Automático / verificar después</option><option value="1">Metros</option><option value="0.01">Centímetros</option><option value="0.001">Milímetros</option><option value="0.3048">Pies</option><option value="0.0254">Pulgadas</option></select>
+          <p>Si necesitas corregir geometría, abre el <a href="https://obrametrica-review.onrender.com" target="_blank" rel="noopener noreferrer">editor CAD avanzado</a> y reimporta su JSON aquí.</p>
+        </details>
+        <p class="small-note">Render procesa el plano temporalmente. Sube archivos confidenciales solo con autorización. La detección de ambientes es experimental. Verifica la escala y los límites antes de cotizar.</p>
       </div>
-      <aside class="hero-aside"><i data-icon="blueprint"></i><span>PLANO + MATERIALES + COSTOS</span><strong>Todo conectado.</strong><p>Tu plano permanece a la vista. Cada material conserva el ambiente y la cantidad que le corresponde.</p></aside>
-    </header>
+      <aside class="upload-side" aria-labelledby="sample-title">
+        <span id="sample-title">Proyecto de ejemplo</span>
+        <svg class="sample-sketch" viewBox="0 0 380 160" aria-hidden="true">
+          <defs>
+            <pattern id="sample-fill" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#79442f"/>
+              <path d="M0 0V6" stroke="#db956f"/>
+            </pattern>
+          </defs>
+          <g stroke="#fff9ee" stroke-width="3">
+            <rect x="22" y="38" width="160" height="96" fill="url(#sample-fill)"/>
+            <rect x="198" y="54" width="160" height="80" fill="#365450"/>
+          </g>
+          <g fill="none" stroke="#c3d2cd" stroke-width=".8">
+            <path d="M22 28V8M182 28V8M198 44V8M358 44V8M14 18H366M12 38H0M12 134H0M6 31V141M368 54H380M368 134H380M374 47V141"/>
+            <path d="M18 22l8-8M178 22l8-8M194 22l8-8M354 22l8-8M2 42l8-8M2 138l8-8M370 58l8-8M370 138l8-8" stroke-width="2"/>
+          </g>
+          <g text-anchor="middle" fill="currentColor" font-size="13" font-weight="500">
+            <text x="102" y="13">10 m</text><text x="278" y="13">10 m</text>
+            <text x="102" y="154">10 × 6 m</text><text x="278" y="154">10 × 5 m</text>
+            <g font-size="23"><text x="102" y="94">60 m²</text><text x="278" y="102">50 m²</text></g>
+          </g>
+        </svg>
+        <p>Practica con dos habitaciones ficticias. Revisa sus medidas y cotiza un piso para ambas.</p>
+        <button type="button" class="button" id="load-sample">Probar con el ejemplo <i data-icon="arrow"></i></button>
+      </aside>
+    </section>
     <section class="workflow-guide" id="how-it-works" aria-label="Guía de funcionamiento">
-      <div class="guide-heading"><div><span class="eyebrow">GUÍA · SIN CAMBIAR DE PANTALLA</span><h2>Cómo funciona ObraMétrica</h2></div><p>Estos pasos explican el proceso. Las pestañas superiores abren las herramientas de trabajo.</p></div>
+      <div class="guide-heading"><h2>Guía de trabajo</h2><p>Elige un paso para consultar sus instrucciones.</p></div>
       <div class="studio-steps" role="group" aria-label="Pasos explicativos">
         <button type="button" class="studio-step" id="step-upload" data-guide-step="upload" aria-pressed="true"><span>01</span><strong>Sube tu plano</strong><small>Planta arquitectónica</small></button>
         <button type="button" class="studio-step" id="step-work" data-guide-step="work" aria-pressed="false"><span>02</span><strong>Define el trabajo</strong><small>Acabados por ambiente</small></button>
         <button type="button" class="studio-step" id="step-review" data-guide-step="review" aria-pressed="false"><span>03</span><strong>Verifica medidas</strong><small>Escala y contornos</small></button>
         <button type="button" class="studio-step" id="step-budget" data-guide-step="budget" aria-pressed="false"><span>04</span><strong>Elige materiales</strong><small>Kywi y presupuesto</small></button>
       </div>
-      <p id="guide-detail" class="guide-detail" role="status">Sube tu plano arquitectónico o abre un proyecto guardado. El plano permanece en el estudio mientras eliges qué mejorar.</p>
-    </section>
-    <section class="upload-stage panel" id="json-entry" aria-labelledby="upload-title">
-      <div class="upload-main">
-        <span class="eyebrow">PASO 01 · PROYECTO</span><h2 id="upload-title">Comienza con tu plano</h2>
-        <p>Importa una planta arquitectónica con los ambientes de tu obra, o continúa desde un proyecto guardado.</p>
-        <div class="upload-buttons">
-          <label class="button primary picker" for="upload-dxf"><i data-icon="folder"></i>Subir plano arquitectónico<input id="upload-dxf" type="file" accept=".dwg,.dxf" aria-label="Seleccionar DWG o DXF"></label>
-          <label class="button picker" for="load"><i data-icon="save"></i>Reabrir proyecto<input id="load" type="file" accept=".json,application/json" aria-label="Seleccionar proyecto JSON"></label>
-          <button type="button" class="button" id="load-sample">Ver tutorial interactivo</button>
-        </div>
-        <p id="upload-status" class="upload-status" role="status" aria-live="polite">Formatos compatibles: planos arquitectónicos DWG y DXF (hasta 8 MiB) y proyectos guardados de ObraMétrica JSON (hasta 20 MiB). Puedes subir tu DWG directamente. Ejemplo: dos habitaciones ficticias (60 y 50 m²).</p>
-        <p class="small-note">El plano se procesa temporalmente en Render. No subas archivos confidenciales sin autorización. La detección de ambientes es experimental: verifica la escala y los límites antes de cotizar.</p>
-      </div>
-      <div class="upload-side">
-        <div class="plan-graphic" aria-hidden="true"><div class="floor-shape"><span></span><span></span><span></span><span></span></div><small>PLAN / TAKEOFF / COST</small></div>
-        <details class="upload-settings"><summary>Opciones avanzadas</summary><label for="upload-units">Unidades del plano</label>
-          <select id="upload-units"><option value="">Automático / verificar después</option><option value="1">Metros</option><option value="0.01">Centímetros</option><option value="0.001">Milímetros</option><option value="0.3048">Pies</option><option value="0.0254">Pulgadas</option></select>
-          <p>Si necesitas corregir geometría, abre el <a href="https://obrametrica-review.onrender.com" target="_blank" rel="noopener noreferrer">editor CAD avanzado</a> y reimporta su JSON aquí.</p>
-        </details>
-      </div>
+      <p id="guide-detail" class="guide-detail" role="status">Sube un DWG o DXF, o abre un proyecto guardado. Las habitaciones y sus superficies aparecerán en el estudio.</p>
     </section>
     <section class="nav-preview panel" id="nav-preview" aria-labelledby="nav-preview-title" tabindex="-1" hidden>
       <div class="nav-preview-content">
@@ -74,7 +90,7 @@
         <div id="nav-preview-details" class="nav-preview-details"></div>
         <div class="nav-preview-actions">
           <button class="primary" type="button" id="nav-preview-upload">Subir plano arquitectónico</button>
-          <button type="button" class="button" id="nav-preview-demo">Ver tutorial interactivo</button>
+          <button type="button" class="button" id="nav-preview-demo">Probar con el ejemplo</button>
         </div>
       </div>
       <div class="nav-preview-example" aria-label="Ejemplo ilustrativo; no representa un proyecto cargado">

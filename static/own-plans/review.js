@@ -82,10 +82,13 @@ function drawProject() {
   layer(P.comparison_candidates?.cnn, {class: 'cnn-overlay', fill: 'none', stroke: '#8974a4',
     'stroke-width': .04, 'stroke-dasharray': '.10 .07', 'pointer-events': 'none'});
   for (const r of P.rooms) roomPaths.set(r.id, createSvg('path', {d: path(r.geometry), 'data-id': r.id}, fragment));
+  // Give the sparse two-room example readable labels at its initial zoom.
+  // Real drawings retain the original lettering density.
+  const labelScale = P.metadata?.demo ? 3.4 : 1;
   for (const l of P.labels) {
     if (!Array.isArray(l?.point) || !l.point.slice(0, 2).every(Number.isFinite)) continue;
     for (const [text, dy, size] of [[l.name, -.05, .15], [l.printed_area_m2 == null ? '' : format(l.printed_area_m2) + ' m²', .13, .12]]) {
-      if (text) createSvg('text', {x: l.point[0], y: -l.point[1] + dy, 'font-size': size, class: 'label'}, fragment).textContent = text;
+      if (text) createSvg('text', {x: l.point[0], y: -l.point[1] + dy * labelScale, 'font-size': size * labelScale, class: 'label'}, fragment).textContent = text;
     }
   }
   plan.replaceChildren(fragment);

@@ -112,6 +112,7 @@ class FindingsReports(unittest.TestCase):
         self.page.locator("#scale").check()
         self.page.locator("#rooms button").click()
         self.page.locator("#reviewbtn").click()
+        self.page.locator('.mast nav a[href="#qty-panel"]').click()
         self.page.locator("#qty-add").click()
         dialog = self.open_report("#room-findings")
         expect(dialog).to_contain_text(re.compile(r"13[,.]20?\s*m²"))
@@ -119,8 +120,16 @@ class FindingsReports(unittest.TestCase):
         expect(line.get_by_role("cell").nth(6)).to_have_text("Pendiente")
         self.close_report()
 
+        self.page.locator('.mast nav a[href="#qty-panel"]').click()
         self.page.locator("#qty-price").fill("0")
         self.page.locator("#qty-add").click()
+        dialog = self.open_report("#room-findings")
+        line = dialog.get_by_role("row").filter(has_text="· Piso")
+        expect(line.get_by_role("cell").nth(6)).to_contain_text(re.compile(r"0[,.]00"))
+        self.close_report()
+
+        # Confirming the supplier now updates this room's existing floor line.
+        self.page.locator('.mast nav a[href="#supplier-panel"]').click()
         self.page.locator("#sp-offer-details > summary").click()
         self.page.locator("#sp-product").fill("Baldosa de prueba")
         self.page.locator("#sp-offer-material").select_option("ceramic")
@@ -132,7 +141,7 @@ class FindingsReports(unittest.TestCase):
         self.page.locator("#sp-form button[type=submit]").click()
         dialog = self.open_report("#room-findings")
         line = dialog.get_by_role("row").filter(has_text="· Piso")
-        expect(line.get_by_role("cell").nth(6)).to_contain_text(re.compile(r"0[,.]00"))
+        expect(line.get_by_role("cell").nth(6)).to_contain_text(re.compile(r"84[,.]00"))
         expect(dialog).to_contain_text("Baldosa de prueba")
         expect(dialog).to_contain_text("7 cajas")
         expect(dialog).to_contain_text(re.compile(r"84[,.]00"))

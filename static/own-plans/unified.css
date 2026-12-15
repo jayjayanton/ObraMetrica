@@ -3,12 +3,7 @@
 html{scroll-behavior:smooth}body{background:var(--paper)}
 .mast{position:sticky;top:0;z-index:10;box-shadow:0 2px 16px #152a3510}.workspace{padding-top:1.8rem}
 .eyebrow{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;color:var(--accent);margin-bottom:.55rem}
-.studio-hero{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(15rem,.75fr);gap:3rem;align-items:center;background:var(--navy);color:white;border-radius:1.1rem;padding:clamp(1.6rem,4vw,3.8rem);margin-bottom:1rem;overflow:hidden;position:relative}
-.studio-hero::after{content:"";position:absolute;border:1px solid #ffffff21;width:25rem;height:25rem;border-radius:50%;right:-8rem;bottom:-21rem;pointer-events:none}
-.studio-hero h1{font-size:clamp(2.25rem,4.7vw,4.5rem);max-width:13ch;line-height:1.06;letter-spacing:-.065em}.studio-hero h1 em{font-style:normal;color:#f0b99f}
-.studio-hero p{max-width:42rem;color:#d6e0e2;font-size:1rem;line-height:1.7;margin-top:1.15rem}
-.hero-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.55rem}.hero-pills span{padding:.35rem .65rem;font-size:.76rem;background:#ffffff10;border:1px solid #ffffff30;border-radius:100px;color:#ebf0ee}
-.hero-aside{border-left:1px solid #ffffff32;padding:1rem 0 1rem 2rem;position:relative;z-index:1}.hero-aside span{font-size:.72rem;letter-spacing:.12em;color:#c1cdd0;font-weight:750}.hero-aside strong{display:block;font-size:clamp(2rem,3vw,3.7rem);line-height:1.2;letter-spacing:-.06em;margin:.8rem 0}.hero-aside p{font-size:.9rem;line-height:1.6;margin:0}
+
 .studio-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:1.1rem}
 .studio-step{display:grid;grid-template-columns:2rem 1fr;gap:0 .7rem;align-items:center;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.65rem;background:#fff;text-decoration:none;color:var(--ink);transition:background .15s,border-color .15s}
 .studio-step:hover,.studio-step.done{background:#f4faf6;border-color:#a4c8b7}.studio-step.active{border-color:#b65f3f;background:#fff5ed}
@@ -21,10 +16,7 @@ html{scroll-behavior:smooth}body{background:var(--paper)}
 .upload-status.error{border-color:#bd543f;background:#fff3eb;color:#873723}.upload-status.busy{border-color:#c47b37;background:#fff8e9}
 .upload-main .small-note{font-size:.78rem;line-height:1.55;margin-top:.8rem;color:#64777b}
 .upload-side{padding:1.25rem 1.6rem;background:#f7f9f8;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
-.plan-graphic{position:relative;display:flex;min-height:11rem;align-items:center;justify-content:center;background-image:linear-gradient(#bfd4d71f 1px,transparent 1px),linear-gradient(90deg,#bfd4d71f 1px,transparent 1px);background-size:20px 20px}
-.plan-graphic small{position:absolute;bottom:0;letter-spacing:.13em;font-size:.66rem;color:#74878a;font-weight:700}
-.floor-shape{width:10rem;height:7rem;border:3px solid #5c7c80;position:relative;box-shadow:8px 8px 0 #b6cfd03b}
-.floor-shape span{position:absolute;background:#5c7c80}.floor-shape span:nth-child(1){left:43%;height:100%;width:3px}.floor-shape span:nth-child(2){left:0;top:47%;height:3px;width:43%}.floor-shape span:nth-child(3){right:0;top:61%;height:3px;width:57%}.floor-shape span:nth-child(4){right:27%;height:40%;width:3px}
+
 .upload-settings{font-size:.83rem}.upload-settings label{display:block;margin:.7rem 0 .25rem;font-weight:650}.upload-settings select{max-width:100%;width:100%;padding:.6rem;border:1px solid var(--line);border-radius:.4rem;background:white}.upload-settings p{font-size:.78rem;margin-top:.5rem;color:var(--muted)}
 #review-work{margin-top:1.5rem}.studio-next{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:#e8f5ed;border:1px solid #badbcc;border-radius:.55rem;padding:.8rem 1.1rem;margin-bottom:1.3rem;color:#295543}
 .studio-next strong{font-size:.83rem;text-transform:uppercase;letter-spacing:.06em}.studio-next span{font-size:.9rem}
@@ -42,13 +34,12 @@ html{scroll-behavior:smooth}body{background:var(--paper)}
 .supplier-panel{border-top:4px solid var(--accent);margin-bottom:1rem}
 #qty-rows a{color:var(--accent);font-size:.84rem}#qty-rows small{color:var(--muted);display:block;font-size:.7rem}.qty-table th,.qty-table td{vertical-align:middle}
 :target{scroll-margin-top:6.5rem}
-@media(max-width:62rem){.studio-hero{grid-template-columns:1fr}.hero-aside{border-left:none;border-top:1px solid #ffffff32;padding:1rem 0 0}.studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.job-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:46rem){.mast{position:static}.upload-stage{grid-template-columns:1fr}.upload-side{border-left:0;border-top:1px solid var(--line);padding:1rem 1.3rem}.plan-graphic{display:none}.studio-hero{gap:1rem;padding:1.6rem}.studio-hero h1{font-size:2.45rem}.studio-step{padding:.6rem}.studio-step strong{font-size:.78rem}.studio-step small{font-size:.67rem}.studio-step>span{font-size:.83rem}.studio-steps{gap:.35rem}.job-options{gap:.4rem}.job-option{padding:.55rem}.job-option strong{font-size:.8rem}.linked-source .span-2{grid-column:span 1}.scope-picker{display:grid}.upload-buttons .button{width:100%}}
+@media(max-width:62rem){.studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.job-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:46rem){.mast{position:static}.upload-stage{grid-template-columns:1fr}.upload-side{border-left:0;border-top:1px solid var(--line);padding:1rem 1.3rem}.studio-step{padding:.6rem}.studio-step strong{font-size:.78rem}.studio-step small{font-size:.67rem}.studio-step>span{font-size:.83rem}.studio-steps{gap:.35rem}.job-options{gap:.4rem}.job-option{padding:.55rem}.job-option strong{font-size:.8rem}.linked-source .span-2{grid-column:span 1}.scope-picker{display:grid}.upload-buttons .button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-
 /* Live CAD must feel like the demonstration: the drawing stays visible while users budget rooms. */
-body.project-active .studio-hero{display:none}
+
 body.project-active .workspace{padding-top:1.1rem}
 body.project-active .upload-stage{grid-template-columns:1fr;min-height:0;margin-bottom:1rem}
 body.project-active .upload-stage .upload-main{padding:1rem 1.25rem}
@@ -126,7 +117,6 @@ body.project-active #review-work{margin-top:1rem}
  .supplier-categories .supplier-choice{font-size:.7rem}
 }
 
-
 /* Navigation is functional even before a user imports a drawing. */
 .nav-preview{margin:1rem 0 1.5rem;padding:clamp(1.2rem,3vw,2.1rem);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(14rem,.75fr);gap:2rem;align-items:center;border:1px solid #cbdad9;background:#fff;scroll-margin-top:6.5rem}
 .nav-preview h2{font-size:clamp(1.6rem,2.6vw,2.25rem);line-height:1.15;max-width:23ch}
@@ -155,7 +145,6 @@ body.project-active #review-work{margin-top:1rem}
 @media(max-width:50rem){.nav-preview{grid-template-columns:1fr;gap:.85rem}.nav-preview-example{min-height:9rem}.nav-preview-example-top strong{font-size:2rem}}
 @media(max-width:36rem){.nav-preview-actions button,.nav-preview-actions .button{width:100%}}
 
-
 /* v2: navigation tabs are work tools; the four guide cards are explanations only. */
 .workflow-guide{margin:.85rem 0 1.15rem;padding:.9rem 1rem;background:#fff;border:1px solid var(--line);border-radius:.7rem}
 .guide-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.2rem .2rem .7rem}
@@ -166,7 +155,7 @@ body.project-active #review-work{margin-top:1rem}
 .workflow-guide .studio-step[aria-pressed=true]{background:#f9ede5;color:var(--ink);border-color:#b56542;box-shadow:inset 0 0 0 1px #b56542}
 .workflow-guide .studio-step[aria-pressed=true] small{color:#62524a}
 .workflow-guide .guide-detail{font-size:.86rem;line-height:1.6;color:#3e585e;background:#f3f7f5;border-radius:.4rem;padding:.75rem .9rem}
-body.section-preview .studio-hero,body.section-preview .workflow-guide,body.section-preview #json-entry{display:none!important}
+body.section-preview .workflow-guide,body.section-preview #json-entry{display:none!important}
 body.section-preview .nav-preview{margin-top:0;min-height:22rem}
 body.project-active[data-workspace-view=plan] #review-work #qty-panel,
 body.project-active[data-workspace-view=plan] #review-work #supplier-panel,
@@ -203,19 +192,16 @@ body.project-active #review-work .local-nav{display:none!important}
 body.project-active .upload-stage{min-height:0}
 @media(max-width:48rem){.guide-heading{display:block}.guide-heading p{margin-top:.4rem}.target-rooms-list{grid-template-columns:1fr}.workflow-guide .studio-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-
 /* Synthetic product button appears only in the explicitly fictional two-room project. */
 body.demo-mode #sp-import-demo{display:inline-flex;font-size:.77rem;background:#f5f1e7;border-color:#c8b894;color:#665028}
 body.demo-mode #filename{color:#a55335}
 #load-sample{background:#e7f1ed;border-color:#abc8bc;color:#285b48}
 #load-sample:hover{background:#d7e7df}
 
-
 /* Make room rename status visible beside the button instead of only in a distant sticky notice. */
 .rename-inline-feedback:not([hidden]){font-size:.8rem;line-height:1.5;font-weight:650;color:#285f48;background:#e9f6ef;border-left:3px solid #377d5b;padding:.55rem .7rem;margin:.4rem 0}
 #renamebtn{transition:background .15s}
 #renamebtn:has(+ #reviewbtn){white-space:normal}
-
 
 /* Verified-room map editing and multi-room material assignment. */
 #plan.editing{cursor:crosshair!important;touch-action:none}
@@ -262,7 +248,6 @@ body.demo-mode #filename{color:#a55335}
 body.project-active .cart-list{max-height:30rem;overflow:auto}
 @media(max-width:58rem){.edit-confirm{grid-template-columns:1fr}}
 @media(max-width:35rem){.mast nav .nav-cart{margin:.1rem 0;font-size:.73rem;padding:.2rem .4rem}}
-
 
 /* Separate the actionable selling price from list prices and financing terms. */
 #sp-price-source{background:#f0f7f3;border-left:3px solid #42816a;padding:.55rem .7rem;line-height:1.55;margin:.25rem 0 .6rem}
